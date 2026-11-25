@@ -28,7 +28,7 @@ std::unique_ptr<BindlessDescriptorSetWriter> BindlessDescriptorSetWriter::create
 
 UniformTextureHandle BindlessDescriptorSetWriter::writeTexture(
     Ref<Image> image, Ref<Sampler> sampler, VkImageView view, VkImageLayout layout) {
-  VkSampler resource = sampler.getUnderlyingResource();
+  VkSampler resource = sampler.getVkResource();
   const UniformTextureHandle handle =
       getNextHandleFromReclaimed(_nextTextureHandle, _reclaimedTextureHandles);
   _textureDependencies.emplace(*handle, TextureResources{std::move(image), std::move(sampler)});
@@ -66,7 +66,7 @@ UniformBufferHandle BindlessDescriptorSetWriter::writeBuffer(
   _bufferDependencies.emplace(*handle, BufferResources{bufferRef});
 
   const VkDescriptorBufferInfo bufferInfo = {
-    .buffer = bufferRef.getUnderlyingResource(), .offset = offset, .range = range};
+    .buffer = bufferRef.getVkResource(), .offset = offset, .range = range};
   const VkWriteDescriptorSet write = {
     .sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
     .dstSet = _descriptorSet.getVkDescriptorSet(),

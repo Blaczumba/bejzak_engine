@@ -60,7 +60,7 @@ VkSampler Sampler::getVkSampler() const noexcept {
   return _sampler;
 }
 
-VkSampler Sampler::getUnderlyingResource() const noexcept {
+VkSampler Sampler::getVkResource() const noexcept {
   return _sampler;
 }
 

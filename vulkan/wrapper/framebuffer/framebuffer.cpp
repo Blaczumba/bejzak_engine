@@ -55,7 +55,7 @@ VkFramebuffer Framebuffer::getVkFramebuffer() const noexcept {
   return _framebuffer;
 }
 
-VkFramebuffer Framebuffer::getUnderlyingResource() const noexcept {
+VkFramebuffer Framebuffer::getVkResource() const noexcept {
   return _framebuffer;
 }
 

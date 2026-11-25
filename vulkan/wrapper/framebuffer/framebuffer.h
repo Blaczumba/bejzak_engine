@@ -26,7 +26,7 @@ public:
 
   VkFramebuffer getVkFramebuffer() const noexcept;
 
-  VkFramebuffer getUnderlyingResource() const noexcept;
+  VkFramebuffer getVkResource() const noexcept;
 
   const Renderpass& getRenderpass() const;
 

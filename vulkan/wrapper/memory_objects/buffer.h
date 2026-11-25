@@ -22,7 +22,7 @@ public:
 
   VkBuffer getVkBuffer() const noexcept;
 
-  VkBuffer getUnderlyingResource() const noexcept;
+  VkBuffer getVkResource() const noexcept;
 
   const LogicalDevice& getLogicalDevice() const noexcept;
 

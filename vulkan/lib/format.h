@@ -20,4 +20,4 @@ constexpr VkFormat translateFormat(common::Format format) {
   return VK_FORMAT_UNDEFINED;
 }
 
-}  // vlkn
+}  // namespace vlkn

@@ -101,7 +101,7 @@ VkImage Image::getVkImage() const noexcept {
   return _image;
 }
 
-VkImage Image::getUnderlyingResource() const noexcept {
+VkImage Image::getVkResource() const noexcept {
   return _image;
 }
 

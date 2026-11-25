@@ -9,20 +9,18 @@ std::unique_ptr<SamplerManager> SamplerManager::create() {
 
 Ref<Sampler> SamplerManager::getOrCreateSampler(
     const LogicalDevice& logicalDevice, const SamplerMetadata& metadata) {
-  return getOrCreateResource(
-      [](const LogicalDevice& logicalDevice, const SamplerMetadata& metadata) {
-        return SamplerBuilder()
-            .withFlags(metadata.flags)
-            .withMinMagFilter(metadata.minFilter, metadata.magFilter)
-            .withMipmapMode(metadata.mipmapMode)
-            .withAddressMode(metadata.addressModeU, metadata.addressModeV, metadata.addressModeW)
-            .withMipLodBias(metadata.mipLodBias)
-            .withMaxAnisotropy(metadata.maxAnisotropy)
-            .withCompareOp(metadata.compareOp)
-            .withLodRange(metadata.minLod, metadata.maxLod)
-            .withBorderColor(metadata.borderColor)
-            .withUnnormalizedCoordinates(metadata.unnormalizedCoordinates)
-            .buildSampler(logicalDevice);
-      },
-      logicalDevice, metadata);
+  return getOrCreateResource(metadata, [&logicalDevice](const SamplerMetadata& m) {
+    return SamplerBuilder()
+        .withFlags(m.flags)
+        .withMinMagFilter(m.minFilter, m.magFilter)
+        .withMipmapMode(m.mipmapMode)
+        .withAddressMode(m.addressModeU, m.addressModeV, m.addressModeW)
+        .withMipLodBias(m.mipLodBias)
+        .withMaxAnisotropy(m.maxAnisotropy)
+        .withCompareOp(m.compareOp)
+        .withLodRange(m.minLod, m.maxLod)
+        .withBorderColor(m.borderColor)
+        .withUnnormalizedCoordinates(m.unnormalizedCoordinates)
+        .buildSampler(logicalDevice);
+  });
 }

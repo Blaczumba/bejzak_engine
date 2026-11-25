@@ -20,10 +20,11 @@ struct EyeTrackingInfo {
   glm::quat orientation;
 };
 
-// This class represents the interface for a widely supported set of functionalities across XR devices.
-// In order to map more sophisticated headsets one should create the dedicated class which inheriths from this class.
+// This class represents the interface for a widely supported set of functionalities across XR
+// devices. In order to map more sophisticated headsets one should create the dedicated class which
+// inheriths from this class.
 class XrInputManager {
- public:
+public:
   virtual std::optional<EyeProjectionInfo>* getEyeProjectionInfo() const = 0;
 
   virtual std::optional<EyeTrackingInfo>* getEyeTrackingInfo() const = 0;

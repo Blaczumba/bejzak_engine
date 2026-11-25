@@ -125,7 +125,7 @@ VkBuffer Buffer::getVkBuffer() const noexcept {
   return _buffer;
 }
 
-VkBuffer Buffer::getUnderlyingResource() const noexcept {
+VkBuffer Buffer::getVkResource() const noexcept {
   return _buffer;
 }
 

@@ -10,4 +10,4 @@ enum class Format {
   FORMAT_R8G8B8A8_UNORM
 };
 
-}
+}  // namespace common

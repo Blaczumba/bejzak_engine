@@ -68,7 +68,7 @@ Ref<Buffer> copyStagingToGpuBuffer(const LogicalDevice& logicalDevice, BufferMan
           .withUsage(VK_BUFFER_USAGE_TRANSFER_DST_BIT | usage)
           .withSize(allocationRef.getMetadata().size)
           .buildVertexInputBufferWithMetadata(logicalDevice);
-  copyBufferToBuffer(commandBuffer, bufferRef.getUnderlyingResource(), buffer.getVkBuffer(),
+  copyBufferToBuffer(commandBuffer, bufferRef.getVkResource(), buffer.getVkBuffer(),
                      allocationRef.getMetadata().offset, 0, allocationRef.getMetadata().size);
   return bufferManager->storeBuffer(std::move(buffer), metadata);
 }
@@ -286,7 +286,7 @@ void GCONTEXT_CLASS createDescriptorSets() {
   }
 
   _dynamicDescriptorSetWriter.storeDynamicBuffer(
-      _dynamicUniformBuffersCamera.getUnderlyingResource(),
+      _dynamicUniformBuffersCamera.getVkResource(),
       _dynamicUniformBuffersCamera.getMetadata().usage, size, _communicationLayer->getNumLayers());
   _dynamicDescriptorSetWriter.writeDescriptorSet(
       _logicalDevice->getVkDevice(), _dynamicDescriptorSet.getVkDescriptorSet());
@@ -598,7 +598,7 @@ void GCONTEXT_CLASS recordShadowCommandBuffer(const CommandBuffer& commandBuffer
   commandBuffer.setScissor({VkRect2D{.extent = extent}});
 
   commandBuffer.beginRenderPass(
-      VK_SUBPASS_CONTENTS_INLINE, _shadowFramebuffer.getUnderlyingResource(), extent,
+      VK_SUBPASS_CONTENTS_INLINE, _shadowFramebuffer.getVkResource(), extent,
       _shadowRenderPass.getVkRenderPass(), _shadowAttachmentLayout.getVkClearValues());
 
   commandBuffer.bindPipeline(
@@ -617,11 +617,10 @@ void GCONTEXT_CLASS recordShadowCommandBuffer(const CommandBuffer& commandBuffer
                                 std::span(reinterpret_cast<const std::byte*>(&pc), sizeof(pc)));
 
     commandBuffer.bindVertexBuffers(
-        {WeakRef<Buffer>(meshComponent.vertexBufferPrimitiveHandle).getUnderlyingResource()}, {0});
+        {WeakRef<Buffer>(meshComponent.vertexBufferPrimitiveHandle).getVkResource()}, {0});
 
     commandBuffer.bindIndexBuffer(
-        WeakRef<Buffer>(meshComponent.indexBufferHandle).getUnderlyingResource(),
-        meshComponent.indexType);
+        WeakRef<Buffer>(meshComponent.indexBufferHandle).getVkResource(), meshComponent.indexType);
     commandBuffer.drawIndexed(WeakRef<Buffer>(meshComponent.indexBufferHandle).getMetadata().size
                                   / getIndexSize(meshComponent.indexType),
                               1);
@@ -751,11 +750,11 @@ void GCONTEXT_CLASS recordOctreeSecondaryCommandBuffer(
           std::span(reinterpret_cast<const std::byte*>(&pc), sizeof(pc)));
       const auto& meshComponent = _registry.getComponent<MeshComponent>(object->getEntity());
       const VkBuffer vertexBuffers[] = {
-        WeakRef<Buffer>(meshComponent.vertexBufferHandle).getUnderlyingResource()};
+        WeakRef<Buffer>(meshComponent.vertexBufferHandle).getVkResource()};
       static constexpr VkDeviceSize offsets[] = {0};
       commandBuffer.bindVertexBuffers(vertexBuffers, offsets);
       commandBuffer.bindIndexBuffer(
-          WeakRef<Buffer>(meshComponent.indexBufferHandle).getUnderlyingResource(),
+          WeakRef<Buffer>(meshComponent.indexBufferHandle).getVkResource(),
           meshComponent.indexType);
       vkCmdDrawIndexed(commandBuffer.getVkCommandBuffer(),
                        WeakRef<Buffer>(meshComponent.indexBufferHandle).getMetadata().size
@@ -795,7 +794,7 @@ void GCONTEXT_CLASS recordCommandBuffer(
       {_computeDescriptorSet.getVkDescriptorSet()});
   DependencyInfoBuilder dependencyInfoBuilder;
   auto [fragmentShadingVkImage, fragmentShadingMetadata] =
-      _fsrProgram.fsrRef.getUnderlyingResourceWithMetadata();
+      _fsrProgram.fsrRef.getVkResourceWithMetadata();
 
   primaryCommandBuffer.pushConstants(
       _fsrProgram.fsrMapFillPipeline->getVkPipelineLayout(), VK_SHADER_STAGE_COMPUTE_BIT,
@@ -819,7 +818,7 @@ void GCONTEXT_CLASS recordCommandBuffer(
   primaryCommandBuffer.pipelineBarrier(dependencyInfoBuilder.build());
 
   const auto [framebuffer, framebufferMetadata] =
-      _fsrProgram.framebuffers[imageIndex].getUnderlyingResourceWithMetadata();
+      _fsrProgram.framebuffers[imageIndex].getVkResourceWithMetadata();
   const auto& FramebufferMetadata = _fsrProgram.framebuffers[imageIndex].getMetadata();
   const VkViewport viewports[] = {
     VkViewport{.width = static_cast<float>(framebufferMetadata.extent.width),
@@ -900,11 +899,11 @@ void GCONTEXT_CLASS recordCommandBuffer(
     const MaterialComponent& cubeMaterialComponent =
         _registry.getComponent<MaterialComponent>(_skyboxEntity);
     const VkBuffer vertexBuffers[] = {
-      WeakRef<Buffer>(cubeMeshComponent.vertexBufferPrimitiveHandle).getUnderlyingResource()};
+      WeakRef<Buffer>(cubeMeshComponent.vertexBufferPrimitiveHandle).getVkResource()};
     static constexpr VkDeviceSize offsets[] = {0};
     secondaryCommandBuffer.bindVertexBuffers(vertexBuffers, offsets);
     secondaryCommandBuffer.bindIndexBuffer(
-        WeakRef<Buffer>(cubeMeshComponent.indexBufferHandle).getUnderlyingResource(),
+        WeakRef<Buffer>(cubeMeshComponent.indexBufferHandle).getVkResource(),
         cubeMeshComponent.indexType);
 
     const PushConstantsSkybox pc = {
@@ -956,7 +955,7 @@ void GCONTEXT_CLASS recordCommandBufferFdmOffset(
                                  .build());
 
   const auto [framebuffer, framebufferMetadata] =
-      _fdmOffsetProgram.offscreenFramebuffer.getUnderlyingResourceWithMetadata();
+      _fdmOffsetProgram.offscreenFramebuffer.getVkResourceWithMetadata();
   const VkViewport viewports[] = {
     VkViewport{.width = static_cast<float>(framebufferMetadata.extent.width),
                .height = static_cast<float>(framebufferMetadata.extent.height),
@@ -1032,11 +1031,11 @@ void GCONTEXT_CLASS recordCommandBufferFdmOffset(
     const MaterialComponent& cubeMaterialComponent =
         _registry.getComponent<MaterialComponent>(_skyboxEntity);
     const VkBuffer vertexBuffers[] = {
-      WeakRef<Buffer>(cubeMeshComponent.vertexBufferPrimitiveHandle).getUnderlyingResource()};
+      WeakRef<Buffer>(cubeMeshComponent.vertexBufferPrimitiveHandle).getVkResource()};
     static constexpr VkDeviceSize offsets[] = {0};
     secondaryCommandBuffer.bindVertexBuffers(vertexBuffers, offsets);
     secondaryCommandBuffer.bindIndexBuffer(
-        WeakRef<Buffer>(cubeMeshComponent.indexBufferHandle).getUnderlyingResource(),
+        WeakRef<Buffer>(cubeMeshComponent.indexBufferHandle).getVkResource(),
         cubeMeshComponent.indexType);
 
     const PushConstantsSkybox pc = {
@@ -1091,7 +1090,7 @@ void GCONTEXT_CLASS recordCommandBufferFdmOffset(
 
   // Passthrough Renderpass.
   const auto [passthroughFramebuffer, passthroughFramebufferMetadata] =
-      _fdmOffsetProgram.framebuffers[imageIndex].getUnderlyingResourceWithMetadata();
+      _fdmOffsetProgram.framebuffers[imageIndex].getVkResourceWithMetadata();
   const VkViewport passthroughViewports[] = {
     VkViewport{.width = static_cast<float>(passthroughFramebufferMetadata.extent.width),
                .height = static_cast<float>(passthroughFramebufferMetadata.extent.height),
@@ -1587,7 +1586,7 @@ std::tuple<Image, ImageMetadata> createSkybox(
       imageMetadata.arrayLayers);
   Ref<Buffer> rfBuf = imageData.stagingBuffer;
   Ref<VirtualAllocation> rfVirt = imageData.virtualAllocation;
-  commandBuffer.copyBufferToImage(rfBuf.getUnderlyingResource(), image.getVkImage(),
+  commandBuffer.copyBufferToImage(rfBuf.getVkResource(), image.getVkImage(),
                                   internal::translateImageSubresourcesToVkBufferImageCopy(
                                       imageData.copyRegions, rfVirt.getMetadata().offset));
   commandBuffer.transitionImageLayout(
@@ -1659,7 +1658,7 @@ std::tuple<Image, ImageMetadata> createTexture2D(
       imageMetadata.arrayLayers);
   Ref<Buffer> rfBuf = imageData.stagingBuffer;
   Ref<VirtualAllocation> rfVirt = imageData.virtualAllocation;
-  commandBuffer.copyBufferToImage(rfBuf.getUnderlyingResource(), image.getVkImage(),
+  commandBuffer.copyBufferToImage(rfBuf.getVkResource(), image.getVkImage(),
                                   internal::translateImageSubresourcesToVkBufferImageCopy(
                                       imageData.copyRegions, rfVirt.getMetadata().offset));
   commandBuffer.generateMipmaps(

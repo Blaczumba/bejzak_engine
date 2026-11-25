@@ -1,9 +1,9 @@
 #pragma once
 
-#include <string_view>
+#include <tuple>
+#include <variant>
 
-#include "common/ref/ref.h"
-#include "common/util/resource_handles.h"
+#include "common/ref/ref_traits.h"
 #include "vulkan/resource_manager/hasher.h"
 #include "vulkan/wrapper/framebuffer/framebuffer.h"
 #include "vulkan/wrapper/memory_allocator/allocation.h"
@@ -11,81 +11,70 @@
 #include "vulkan/wrapper/memory_objects/image.h"
 #include "vulkan/wrapper/sampler/sampler.h"
 
-namespace {
+// Binds the Vulkan wrappers to the common reference counting. The wrappers themselves know
+// nothing about common: everything goes through common::ResourceTraits, specialized here.
 
 template <typename T>
-struct Handle;
+using VulkanObjectFor = typename common::ResourceTraits<T>::VulkanObject;
 
-template <>
-struct Handle<Sampler> {
-  using type = SamplerHandle;
-  using underlying_resource = VkSampler;
-  using metadata = SamplerMetadata;
-  using hasher = SamplerHasher;
-  static constexpr size_t size = MAX_SAMPLERS;
-  static constexpr std::string_view name = "Sampler";
-  static constexpr common::RefType erased_type = common::RefType::Sampler;
+// Adds the Vulkan accessors to Ref<Resource> and WeakRef<Resource>. Empty, so it costs nothing.
+template <typename Resource, typename Self>
+class VulkanRefAccessors {
+public:
+  VulkanObjectFor<Resource> getVkResource() const {
+    return (*self()).getVkResource();
+  }
+
+  std::tuple<VulkanObjectFor<Resource>, const common::MetadataFor<Resource>&>
+  getVkResourceWithMetadata() const {
+    const auto [resource, metadata] = self().getResourceWithMetadata();
+    return {resource.getVkResource(), metadata};
+  }
+
+private:
+  const Self& self() const noexcept {
+    return static_cast<const Self&>(*this);
+  }
+};
+
+template <typename Resource, common::RefType type, typename VulkanObjectType, typename MetadataType>
+struct VulkanResourceTraits {
+  static constexpr common::RefType erasedType = type;
+  using Metadata = MetadataType;
+  using VulkanObject = VulkanObjectType;
+
+  template <typename Self>
+  using RefExtension = VulkanRefAccessors<Resource, Self>;
 };
 
 template <>
-struct Handle<Buffer> {
-  using type = BufferHandle;
-  using underlying_resource = VkBuffer;
-  using metadata = BufferMetadata;
-  static constexpr size_t size = MAX_BUFFERS;
-  static constexpr std::string_view name = "Buffer";
-  static constexpr common::RefType erased_type = common::RefType::Buffer;
+struct common::ResourceTraits<Sampler>
+  : VulkanResourceTraits<Sampler, common::RefType::Sampler, VkSampler, SamplerMetadata> {
+  using Hasher = SamplerHasher;
 };
 
 template <>
-struct Handle<Image> {
-  using type = ImageHandle;
-  using underlying_resource = VkImage;
-  using metadata = ImageMetadata;
-  static constexpr size_t size = MAX_IMAGES;
-  static constexpr std::string_view name = "Image";
-  static constexpr common::RefType erased_type = common::RefType::Image;
-};
+struct common::ResourceTraits<Buffer>
+  : VulkanResourceTraits<Buffer, common::RefType::Buffer, VkBuffer, BufferMetadata> {};
 
 template <>
-struct Handle<VirtualAllocation> {
-  using type = VirtualAllocationHandle;
-  using underlying_resource = std::variant<VmaVirtualAllocation>;
-  using metadata = VirtualAllocationMetadata;
-  static constexpr size_t size = MAX_VIRTUAL_ALLOCATIONS;
-  static constexpr std::string_view name = "VirtualAllocation";
-  static constexpr common::RefType erased_type = common::RefType::VirtualAllocation;
-};
+struct common::ResourceTraits<Image>
+  : VulkanResourceTraits<Image, common::RefType::Image, VkImage, ImageMetadata> {};
 
 template <>
-struct Handle<Framebuffer> {
-  using type = FramebufferHandle;
-  using underlying_resource = VkFramebuffer;
-  using metadata = FramebufferMetadata;
-  static constexpr size_t size = MAX_FRAMEBUFFERS;
-  static constexpr std::string_view name = "Framebuffer";
-  static constexpr common::RefType erased_type = common::RefType::Framebuffer;
-};
+struct common::ResourceTraits<VirtualAllocation>
+  : VulkanResourceTraits<VirtualAllocation, common::RefType::VirtualAllocation,
+                         std::variant<VmaVirtualAllocation>, VirtualAllocationMetadata> {};
 
-}  // namespace
+template <>
+struct common::ResourceTraits<Framebuffer>
+  : VulkanResourceTraits<Framebuffer, common::RefType::Framebuffer, VkFramebuffer,
+                         FramebufferMetadata> {};
 
-template <typename T>
-using HandleFor = typename Handle<T>::type;
-
-template <typename T>
-using UnderlyingResourceFor = typename Handle<T>::underlying_resource;
-
-template <typename T>
-using MetadataFor = typename Handle<T>::metadata;
-
-template <typename T>
-using HasherFor = typename Handle<T>::hasher;
-
-template <typename T>
-constexpr std::string_view NAME_OF = Handle<T>::name;
-
-template <typename T>
-constexpr size_t MAX_NUMBER_OF = Handle<T>::size;
-
-template <typename T>
-constexpr common::RefType ErasedTypeOf = Handle<T>::erased_type;
+// The Vulkan layer keeps using the unqualified names it used before.
+using common::ErasedTypeOf;
+using common::HandleFor;
+using common::HasherFor;
+using common::MAX_NUMBER_OF;
+using common::MetadataFor;
+using common::NAME_OF;
