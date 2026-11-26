@@ -19,10 +19,6 @@
 
 namespace common {
 
-// Holds the reference counts of one RefType and is what common::Ref<type> points to.
-//
-// Counting is non-virtual and gets inlined into Ref: copying or dropping a Ref is a single atomic
-// operation with no indirect call. Only the drop to zero dispatches to the concrete counter.
 template <RefType type>
 class ReferenceCounterBase {
 public:
@@ -70,7 +66,6 @@ private:
   std::array<std::atomic<uint16_t>, RefTypeTraits<type>::maxCount> _refCounts{};
 };
 
-// Typed access to a counter that stores `Resource` together with its metadata.
 template <typename Resource>
 class ReferenceCounter : public ReferenceCounterBase<ErasedTypeOf<Resource>> {
 public:

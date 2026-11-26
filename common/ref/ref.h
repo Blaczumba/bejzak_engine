@@ -124,14 +124,11 @@ const ReferenceCounter<Resource>& typedCounter(
 
 }  // namespace
 
-// It is a common::Ref<ErasedTypeOf<Resource>> plus typed accessors, with no extra state, so handing
-// it to the common layer is a plain derived-to-base conversion and the way back is free too.
-// Members a layer wants on top (e.g. getVkResource()) come from
-// ResourceTraits<Resource>::RefExtension.
 template <typename Resource>
-class COMMON_REF_EMPTY_BASES ResourceRef
-  : public RefExtensionFor<Resource, ResourceRef<Resource>>, // Inherited Backend part.
-    public Ref<ErasedTypeOf<Resource>> { // Inherited Ref part.
+class COMMON_REF_EMPTY_BASES ResourceRef  // Should be treated as its own inside the concrete API
+                                          // part.
+  : public RefExtensionFor<Resource, ResourceRef<Resource>>,  // Inherited Backend part.
+    public Ref<ErasedTypeOf<Resource>> {                      // Inherited Ref part.
   using Base = Ref<ErasedTypeOf<Resource>>;
 
 public:
@@ -186,8 +183,7 @@ private:
 };
 
 template <typename Resource>
-class [[nodiscard]] WeakResourceRef
-  : public RefExtensionFor<Resource, WeakResourceRef<Resource>> {
+class [[nodiscard]] WeakResourceRef : public RefExtensionFor<Resource, WeakResourceRef<Resource>> {
 public:
   using Handle = HandleFor<Resource>;
 

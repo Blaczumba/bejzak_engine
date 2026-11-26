@@ -1,7 +1,7 @@
 #pragma once
 
-#include "vulkan/resource_manager/ref.h"
 #include "common/ref/allocation_strategy.h"
+#include "vulkan/resource_manager/ref.h"
 #include "vulkan/wrapper/logical_device/logical_device.h"
 #include "vulkan/wrapper/memory_objects/image.h"
 

@@ -5,10 +5,10 @@
 #include <vector>
 #include <vulkan/vulkan.h>
 
+#include "common/ref/allocation_strategy.h"
 #include "common/util/resource_handles.h"
 #include "lib/buffer/buffer.h"
 #include "vulkan/resource_manager/ref.h"
-#include "common/ref/allocation_strategy.h"
 #include "vulkan/wrapper/framebuffer/framebuffer.h"
 #include "vulkan/wrapper/memory_objects/image.h"
 
