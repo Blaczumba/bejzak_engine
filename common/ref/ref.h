@@ -97,7 +97,7 @@ private:
   }
 };
 
-namespace detail {
+namespace {
 
 struct NoRefExtension {};
 
@@ -122,17 +122,15 @@ const ReferenceCounter<Resource>& typedCounter(
   return static_cast<const ReferenceCounter<Resource>&>(*counter);
 }
 
-}  // namespace detail
+}  // namespace
 
-// Typed owning reference (Ref<Buffer> in the Vulkan layer).
-//
 // It is a common::Ref<ErasedTypeOf<Resource>> plus typed accessors, with no extra state, so handing
 // it to the common layer is a plain derived-to-base conversion and the way back is free too.
 // Members a layer wants on top (e.g. getVkResource()) come from
 // ResourceTraits<Resource>::RefExtension.
 template <typename Resource>
 class COMMON_REF_EMPTY_BASES ResourceRef
-  : public detail::RefExtensionFor<Resource, ResourceRef<Resource>>,
+  : public RefExtensionFor<Resource, ResourceRef<Resource>>,
     public Ref<ErasedTypeOf<Resource>> {
   using Base = Ref<ErasedTypeOf<Resource>>;
 
@@ -183,13 +181,13 @@ public:
 
 private:
   const ReferenceCounter<Resource>& counter() const {
-    return detail::typedCounter<Resource>(this->_counter);
+    return typedCounter<Resource>(this->_counter);
   }
 };
 
 template <typename Resource>
 class [[nodiscard]] WeakResourceRef
-  : public detail::RefExtensionFor<Resource, WeakResourceRef<Resource>> {
+  : public RefExtensionFor<Resource, WeakResourceRef<Resource>> {
 public:
   using Handle = HandleFor<Resource>;
 
@@ -230,7 +228,7 @@ public:
 
 private:
   const ReferenceCounter<Resource>& counter() const {
-    return detail::typedCounter<Resource>(_counter);
+    return typedCounter<Resource>(_counter);
   }
 
   ReferenceCounterBase<ErasedTypeOf<Resource>>* _counter;
