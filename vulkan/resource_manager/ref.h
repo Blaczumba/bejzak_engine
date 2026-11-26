@@ -4,9 +4,6 @@
 #include "common/ref/reference_counter.h"
 #include "vulkan/resource_manager/handle.h"
 
-// The implementation lives in common; these aliases keep the Vulkan layer's names.
-using common::ReferenceCounter;
-
 template <typename Resource>
 using Ref = common::ResourceRef<Resource>;
 
@@ -22,3 +19,6 @@ static_assert(sizeof(WeakRef<Image>) == sizeof(common::Ref<common::RefType::Imag
 
 static_assert(sizeof(Ref<Sampler>) == sizeof(common::Ref<common::RefType::Sampler>));
 static_assert(sizeof(WeakRef<Sampler>) == sizeof(common::Ref<common::RefType::Sampler>));
+
+static_assert(sizeof(Ref<Framebuffer>) == sizeof(common::Ref<common::RefType::Framebuffer>));
+static_assert(sizeof(WeakRef<Framebuffer>) == sizeof(common::Ref<common::RefType::Framebuffer>));

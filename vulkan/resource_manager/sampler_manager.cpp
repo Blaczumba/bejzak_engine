@@ -1,6 +1,5 @@
 #include "sampler_manager.h"
 
-#include "vulkan/resource_manager/reference_counter_with_hashing.h"
 #include "vulkan/wrapper/sampler/sampler.h"
 
 std::unique_ptr<SamplerManager> SamplerManager::create() {

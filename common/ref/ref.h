@@ -130,8 +130,8 @@ const ReferenceCounter<Resource>& typedCounter(
 // ResourceTraits<Resource>::RefExtension.
 template <typename Resource>
 class COMMON_REF_EMPTY_BASES ResourceRef
-  : public RefExtensionFor<Resource, ResourceRef<Resource>>,
-    public Ref<ErasedTypeOf<Resource>> {
+  : public RefExtensionFor<Resource, ResourceRef<Resource>>, // Inherited Backend part.
+    public Ref<ErasedTypeOf<Resource>> { // Inherited Ref part.
   using Base = Ref<ErasedTypeOf<Resource>>;
 
 public:

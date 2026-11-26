@@ -8,7 +8,7 @@
 #include "common/util/resource_handles.h"
 #include "lib/buffer/buffer.h"
 #include "vulkan/resource_manager/ref.h"
-#include "vulkan/resource_manager/resource_manager_allocation_strategy.h"
+#include "common/ref/allocation_strategy.h"
 #include "vulkan/wrapper/framebuffer/framebuffer.h"
 #include "vulkan/wrapper/memory_objects/image.h"
 
@@ -28,6 +28,6 @@ private:
     VkImageView swapchainImageView;
   };
 
-  AllocationStrategy<Framebuffer, AllocationPolicy::POOL_BASED> _allocationStrategy;
+  common::AllocationStrategy<Framebuffer, common::AllocationPolicy::POOL_BASED> _allocationStrategy;
   std::unordered_map<VkFramebuffer, FramebufferDependencies> _dependencies;
 };

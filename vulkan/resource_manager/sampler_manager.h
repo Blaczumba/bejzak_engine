@@ -3,11 +3,11 @@
 #include "common/util/resource_handles.h"
 #include "vulkan/resource_manager/hasher.h"
 #include "vulkan/resource_manager/ref.h"
-#include "vulkan/resource_manager/reference_counter_with_hashing.h"
+#include "common/ref/reference_counter_with_hashing.h"
 #include "vulkan/wrapper/logical_device/logical_device.h"
 #include "vulkan/wrapper/sampler/sampler.h"
 
-class SamplerManager final : public ReferenceCounterWithHashing<Sampler> {
+class SamplerManager final : public common::ReferenceCounterWithHashing<Sampler> {
   SamplerManager() = default;
 
 public:

@@ -22,8 +22,8 @@
 #include "lib/sparse/sparse_map.h"
 #include "lib/types/memory.h"
 #include "vulkan/resource_manager/buffer_manager.h"
-#include "vulkan/resource_manager/reference_counter_with_metadata.h"
-#include "vulkan/resource_manager/resource_manager_allocation_strategy.h"
+#include "common/ref/reference_counter_with_metadata.h"
+#include "common/ref/allocation_strategy.h"
 #include "vulkan/wrapper/logical_device/logical_device.h"
 #include "vulkan/wrapper/memory_allocator/allocation.h"
 #include "vulkan/wrapper/memory_objects/buffer.h"
@@ -38,7 +38,7 @@ class AssetManager : public common::AssetManager {
     };
     std::deque<BufferBlock> bufferBlocks;  // We want pointer stability.
     std::optional<BufferBlock> blockToBeReclaimed;
-    AllocationStrategy<VirtualAllocation, AllocationPolicy::POOL_BASED> virtualAllocationStrategy;
+    common::AllocationStrategy<VirtualAllocation, common::AllocationPolicy::POOL_BASED> virtualAllocationStrategy;
   };
 
   AssetManager(const LogicalDevice& logicalDevice, BufferManager& bufferManager,
