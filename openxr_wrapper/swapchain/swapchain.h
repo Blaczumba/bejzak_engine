@@ -3,8 +3,6 @@
 #include <openxr/openxr.h>
 #include <vector>
 
-#include "openxr_wrapper/session/session.h"
-
 namespace xrw {
 
 class Swapchain {
@@ -50,7 +48,7 @@ public:
 
   SwapchainBuilder&& withMipCount(uint32_t mipCount) && noexcept;
 
-  Swapchain build(const Session& session) &&;
+  Swapchain build(XrSession session) &&;
 
 private:
   XrSwapchainCreateInfo _createInfo{

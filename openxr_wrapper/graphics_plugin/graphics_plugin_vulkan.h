@@ -39,7 +39,7 @@ public:
 
   ~GraphicsPluginVulkan() override;
 
-  const XrBaseInStructure* getGraphicsBinding() const override;
+  const XrBaseInStructure* getBinding() const override;
 
   std::optional<int64_t> selectFirstSupportedSwapchainFormat(XrSession session,
                                                              std::initializer_list<common::Format> formats) const override;

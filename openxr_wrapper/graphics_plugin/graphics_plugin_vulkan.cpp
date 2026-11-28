@@ -287,7 +287,7 @@ GraphicsPluginVulkan::~GraphicsPluginVulkan() {
   }
 }
 
-const XrBaseInStructure* GraphicsPluginVulkan::getGraphicsBinding() const {
+const XrBaseInStructure* GraphicsPluginVulkan::getBinding() const {
   return reinterpret_cast<const XrBaseInStructure*>(&_graphicsBinding);
 }
 

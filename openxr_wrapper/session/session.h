@@ -3,26 +3,26 @@
 #include <memory>
 #include <openxr/openxr.h>
 
-#include "openxr_wrapper/platform/platform.h"
-#include "openxr_wrapper/system/system.h"
-
 namespace xrw {
 
 class Session {
-  XrSession _session;
-
-  const System& _system;
-
-  Session(XrSession session, const System& instance);
+  Session(XrSession session) noexcept;
 
 public:
-  ~Session() = default;
+  ~Session();
 
-  static std::unique_ptr<Session> create(const System& system, GraphicsPlugin& graphicsPlugin);
+  static Session create(XrInstance instance, XrSystemId systemId, const XrBaseInStructure* graphicsBinding);
+
+  static std::unique_ptr<Session> createPtr(XrInstance instance, XrSystemId systemId, const XrBaseInStructure* graphicsBinding);
+
+  Session(Session&& other) noexcept;
+
+  Session& operator=(Session&& other) noexcept;
 
   XrSession getXrSession() const;
 
-  const System& getSystem() const;
+ private:
+  XrSession _session = XR_NULL_HANDLE;
 };
 
 }  // namespace xrw

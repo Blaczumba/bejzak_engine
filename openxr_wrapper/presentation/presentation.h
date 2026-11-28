@@ -18,6 +18,7 @@
 #include "openxr_wrapper/swapchain/swapchain.h"
 #include "presentation_graphics_communication/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
+#include "openxr_wrapper/core/core.h"
 
 namespace xrw {
 
@@ -75,11 +76,9 @@ private:
 };
 
 class Presentation final : public common::Presentation {
-  Presentation(const engine::System& system, std::unique_ptr<Platform> platform,
-               std::unique_ptr<GraphicsPlugin> graphicsPlugin,
+  Presentation(const engine::System& system, Core&& core,
                std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
-               std::unique_ptr<Instance> instance, std::unique_ptr<System> xrsystem,
-               XrViewConfigurationType viewConfigType, std::unique_ptr<Session> session,
+               XrViewConfigurationType viewConfigType,
                std::vector<Swapchain>&& swapchains);
 
 public:
@@ -114,7 +113,7 @@ private:
     assert(!_factories.contains(typeid(T))
            && "The factor has already been added to the xrw::Presentation.");
     assert(!extensionName.empty());
-    if (_instance->isExtensionEnabled(extensionName)) {
+    if (_core.isExtensionEnabled(std::string(extensionName))) {
       _factories.emplace(typeid(T), std::move(factory));
     }
   }
@@ -145,12 +144,8 @@ private:
 
   const engine::System& _system;
 
-  std::unique_ptr<Platform> _platform;
+  Core _core;
   std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;
-  std::unique_ptr<GraphicsPlugin> _graphicsPlugin;
-  std::unique_ptr<Instance> _instance;
-  std::unique_ptr<System> _xrsystem;
-  std::unique_ptr<Session> _session;
   const XrViewConfigurationType _viewConfigType;
   EyeProjection _eyeProjection;
   std::vector<Swapchain> _swapchains;

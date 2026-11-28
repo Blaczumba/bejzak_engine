@@ -1,5 +1,6 @@
 #include "system.h"
 
+#include <cassert>
 #include <memory>
 #include <openxr/openxr.h>
 
@@ -7,27 +8,36 @@
 
 namespace xrw {
 
-System::System(XrSystemId systemId, const Instance& instance)
-  : _systemId(systemId), _instance(instance) {}
+System::System(XrSystemId systemId) noexcept : _systemId(systemId) {}
 
-std::unique_ptr<System> System::create(const Instance& instance) {
+System System::create(XrInstance instance) {
+  assert(instance != XR_NULL_HANDLE && "System cannot be created with null XrInstance.");
+  XrSystemGetInfo systemInfo = {
+      .type = XR_TYPE_SYSTEM_GET_INFO,
+      .formFactor = XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY,
+  };
+
+  XrSystemId systemId;
+  CHECK_XRCMD(xrGetSystem(instance, &systemInfo, &systemId),
+              "Failed to create XrSystemId.");
+  return System(systemId);
+}
+
+std::unique_ptr<System> System::createPtr(XrInstance instance) {
+  assert(instance != XR_NULL_HANDLE && "System cannot be created with null XrInstance.");
   XrSystemGetInfo systemInfo = {
     .type = XR_TYPE_SYSTEM_GET_INFO,
     .formFactor = XR_FORM_FACTOR_HEAD_MOUNTED_DISPLAY,
   };
 
   XrSystemId systemId;
-  CHECK_XRCMD(xrGetSystem(instance.getXrInstance(), &systemInfo, &systemId),
+  CHECK_XRCMD(xrGetSystem(instance, &systemInfo, &systemId),
               "Failed to create XrSystemId.");
-  return std::unique_ptr<System>(new System(systemId, instance));
+  return std::unique_ptr<System>(new System(systemId));
 }
 
 XrSystemId System::getXrSystemId() const {
   return _systemId;
-}
-
-const Instance& System::getInstance() const {
-  return _instance;
 }
 
 }  // namespace xrw

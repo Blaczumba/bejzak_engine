@@ -1,8 +1,6 @@
 #include "swapchain.h"
 
 #include "common/util/engine_exception.h"
-#include "lib/buffer/buffer.h"
-#include "openxr_wrapper/graphics_plugin/graphics_plugin.h"
 #include "openxr_wrapper/util/check.h"
 
 namespace xrw {
@@ -97,8 +95,8 @@ SwapchainBuilder&& SwapchainBuilder::withMipCount(uint32_t mipCount) && noexcept
   return std::move(*this);
 }
 
-Swapchain SwapchainBuilder::build(const Session& session) && {
-  return Swapchain::create(session.getXrSession(), _createInfo);
+Swapchain SwapchainBuilder::build(XrSession session) && {
+  return Swapchain::create(session, _createInfo);
 }
 
 }  // namespace xrw

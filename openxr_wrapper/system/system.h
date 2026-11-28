@@ -3,25 +3,22 @@
 #include <memory>
 #include <openxr/openxr.h>
 
-#include "openxr_wrapper/instance/instance.h"
-
 namespace xrw {
 
 class System {
-  XrSystemId _systemId;
-
-  const Instance& _instance;
-
-  System(XrSystemId systemId, const Instance& instance);
+  System(XrSystemId systemId) noexcept;
 
 public:
   ~System() = default;
 
-  static std::unique_ptr<System> create(const Instance& instance);
+  static System create(XrInstance instance);
+
+  static std::unique_ptr<System> createPtr(XrInstance instance);
 
   XrSystemId getXrSystemId() const;
 
-  const Instance& getInstance() const;
+ private:
+  XrSystemId _systemId = XR_NULL_SYSTEM_ID;
 };
 
 }  // namespace xrw

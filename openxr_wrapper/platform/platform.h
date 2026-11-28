@@ -8,9 +8,9 @@ namespace xrw {
 
 class Platform {
 public:
-  virtual const XrBaseInStructure* getInstanceCreateExtension() const = 0;
+  virtual const XrBaseInStructure* getBinding() const = 0;
 
-  virtual std::span<const char* const> getInstanceExtensions() const = 0;
+  virtual std::span<const char* const> getExtensions() const = 0;
 
   virtual bool shouldClose() const = 0;
 

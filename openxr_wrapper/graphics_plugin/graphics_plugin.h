@@ -17,7 +17,7 @@ class GraphicsPlugin {
 public:
   virtual ~GraphicsPlugin() = default;
 
-  virtual const XrBaseInStructure* getGraphicsBinding() const = 0;
+  virtual const XrBaseInStructure* getBinding() const = 0;
 
   virtual std::optional<int64_t> selectFirstSupportedSwapchainFormat(XrSession session,
                                                                      std::initializer_list<common::Format> formats) const = 0;

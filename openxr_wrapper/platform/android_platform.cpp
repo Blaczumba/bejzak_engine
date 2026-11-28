@@ -78,12 +78,12 @@ AndroidPlatform::AndroidPlatform(struct android_app* app) : _app(app) {
     .applicationActivity = _app->activity->clazz};
 }
 
-std::span<const char* const> AndroidPlatform::getInstanceExtensions() const {
+std::span<const char* const> AndroidPlatform::getExtensions() const {
   static constexpr std::array platformExtensions = {XR_KHR_ANDROID_CREATE_INSTANCE_EXTENSION_NAME};
   return platformExtensions;
 }
 
-const XrBaseInStructure* AndroidPlatform::getInstanceCreateExtension() const {
+const XrBaseInStructure* AndroidPlatform::getBinding() const {
   return reinterpret_cast<const XrBaseInStructure*>(&_instance_create_info_android);
 }
 

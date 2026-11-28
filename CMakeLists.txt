@@ -160,5 +160,5 @@ target_link_libraries(${ENGINE_NAME} INTERFACE
         OpenxrGraphicsPlugin OpenxrPlatform OpenxrInstance
         OpenxrSystem OpenxrSession OpenxrSwapchain
         OpenxrSpace OpenxrPresentation OpenxrAction
-        OpenXR::headers
+        OpenxrCore OpenXR::headers
 )

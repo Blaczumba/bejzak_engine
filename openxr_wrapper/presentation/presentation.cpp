@@ -294,22 +294,18 @@ std::span<const EyeProjection::View> EyeProjection::Data::getViews() const noexc
 }
 
 Presentation::Presentation(
-    const engine::System& system, std::unique_ptr<Platform> platform,
-    std::unique_ptr<GraphicsPlugin> graphicsPlugin,
+    const engine::System& system, Core&& core,
     std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
-    std::unique_ptr<Instance> instance, std::unique_ptr<System> xrsystem,
-    XrViewConfigurationType viewConfigType, std::unique_ptr<Session> session,
-    std::vector<Swapchain>&& swapchains)
-  : _system(system), _platform(std::move(platform)), _graphicsPlugin(std::move(graphicsPlugin)),
-    _communicationLayer(communicationLayer), _instance(std::move(instance)),
-    _xrsystem(std::move(xrsystem)), _viewConfigType(viewConfigType), _session(std::move(session)),
+    XrViewConfigurationType viewConfigType, std::vector<Swapchain>&& swapchains)
+  : _system(system), _core(std::move(core)),
+    _communicationLayer(communicationLayer), _viewConfigType(viewConfigType),
     _eyeProjection(viewConfigType), _swapchains(std::move(swapchains)) {
-  _space = Space::create(_session->getXrSession(), XR_REFERENCE_SPACE_TYPE_LOCAL);
-  _actionSet = ActionSet::create(_instance->getXrInstance(), "eye-gaze", "EyeGaze", 1000);
+  _space = Space::create(_core.getXrSession(), XR_REFERENCE_SPACE_TYPE_LOCAL);
+  _actionSet = ActionSet::create(_core.getXrInstance(), "eye-gaze", "EyeGaze", 1000);
   addFactory<engine::EyeTrackingInfo>(
       [this] {
         return std::make_unique<EyeTrackingAction>(
-            _instance->getXrInstance(), _session->getXrSession(), _actionSet.getActionSet());
+            _core.getXrInstance(), _core.getXrSession(), _actionSet.getActionSet());
       },
       XR_EXT_EYE_GAZE_INTERACTION_EXTENSION_NAME);
   _eyeTrackingInfo = static_cast<const std::optional<engine::EyeTrackingInfo>*>(
@@ -319,27 +315,23 @@ Presentation::Presentation(
 std::unique_ptr<common::Presentation> Presentation::create(
     const engine::System& system, std::unique_ptr<Platform> platform,
     common::GraphicsApi graphicsApi) {
-  std::unique_ptr<Instance> instance =
-      Instance::create("BejzakEngine", *platform, getGraphicsOpnexrInstanceExtensions(graphicsApi));
-  std::unique_ptr<System> xrsystem = System::create(*instance);
-  std::unique_ptr<GraphicsPlugin> graphicsPlugin =
-      createGraphicsPlugin(graphicsApi, instance->getXrInstance(), xrsystem->getXrSystemId());
+  Core core = Core::create(graphicsApi, std::move(platform));
+
   std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer =
       engine::PresentationGraphicsCommunication::create(2);  // TODO: Based on selected
                                                              // viewConfigType map swapchain model
                                                              // for graphics layer.
-  std::unique_ptr<Session> session = Session::create(*xrsystem, *graphicsPlugin);
   XrViewConfigurationType viewConfigType = getFirstSupportedViewConfigType(
-      instance->getXrInstance(), xrsystem->getXrSystemId(),
+      core.getXrInstance(), core.getXrSystemId(),
       {XR_VIEW_CONFIGURATION_TYPE_PRIMARY_QUAD_VARJO, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO,
        XR_VIEW_CONFIGURATION_TYPE_PRIMARY_MONO});
-  std::optional<int64_t> format = graphicsPlugin->selectFirstSupportedSwapchainFormat(session->getXrSession(),
+  std::optional<int64_t> format = core.getGraphicsPlugin().selectFirstSupportedSwapchainFormat(core.getXrSession(),
                                                                                       {common::Format::FORMAT_B8G8R8A8_SRGB, common::Format::FORMAT_R8G8B8A8_SRGB});
   if (!format.has_value()) {
     throw std::runtime_error("Could not find the supported format for the swapchain.");
   }
-  const std::vector<SwapchainGroup> swapchainGroups = createSwapchainGroups(instance->getXrInstance(),
-                                                                            xrsystem->getXrSystemId(), viewConfigType);
+  const std::vector<SwapchainGroup> swapchainGroups = createSwapchainGroups(core.getXrInstance(),
+                                                                            core.getXrSystemId(), viewConfigType);
   std::vector<Swapchain> swapchains;
   swapchains.reserve(swapchainGroups.size());
   for (const SwapchainGroup& swapchainGroup : swapchainGroups) {
@@ -353,23 +345,22 @@ std::unique_ptr<common::Presentation> Presentation::create(
         .withFaceCount(1)
         .withArraySize(static_cast<uint32_t>(viewIndices.size()))
         .withMipCount(1)
-        .build(*session));
-    graphicsPlugin->createSwapchainContext(
+        .build(core.getXrSession()));
+    core.getGraphicsPlugin().createSwapchainContext(
         swapchain.getSwapchain(), *format, configurationView.recommendedImageRectWidth,
         configurationView.recommendedImageRectHeight, viewIndices.size());
   }
   return std::unique_ptr<common::Presentation>(new Presentation(
-      system, std::move(platform), std::move(graphicsPlugin), communicationLayer,
-      std::move(instance), std::move(xrsystem), viewConfigType, std::move(session),
+      system, std::move(core), communicationLayer, viewConfigType,
       std::move(swapchains)));
 }
 
 bool Presentation::shouldClose() {
-  return _platform->shouldClose();
+  return _core.getPlatform().shouldClose();
 }
 
 bool Presentation::pollActionsAndEvents() {
-  _platform->pollPlatformEvents(_sessionRunning);
+  _core.getPlatform().pollPlatformEvents(_sessionRunning);
   pollEvents();
   if (!_sessionRunning) {
     return false;
@@ -382,7 +373,7 @@ bool Presentation::pollActionsAndEvents() {
     XrActionsSyncInfo syncInfo{.type = XR_TYPE_ACTIONS_SYNC_INFO,
                                .countActiveActionSets = 1,
                                .activeActionSets = &activeActionSet};
-    CHECK_XRCMD(xrSyncActions(_session->getXrSession(), &syncInfo), "Failed to sync actions.");
+    CHECK_XRCMD(xrSyncActions(_core.getXrSession(), &syncInfo), "Failed to sync actions.");
   }
 
   return true;
@@ -397,18 +388,18 @@ bool Presentation::beginFrame() {
     .type = XR_TYPE_FRAME_STATE,
   };
   CHECK_XRCMD(
-      xrWaitFrame(_session->getXrSession(), &frameWaitInfo, &frameState), "Failed to xrWaitFrame.");
+      xrWaitFrame(_core.getXrSession(), &frameWaitInfo, &frameState), "Failed to xrWaitFrame.");
 
   const XrFrameBeginInfo frameBeginInfo{
     .type = XR_TYPE_FRAME_BEGIN_INFO,
   };
-  CHECK_XRCMD(xrBeginFrame(_session->getXrSession(), &frameBeginInfo), "Failed to xrBeginFrame.");
+  CHECK_XRCMD(xrBeginFrame(_core.getXrSession(), &frameBeginInfo), "Failed to xrBeginFrame.");
 
   _predictedDisplayTime = frameState.predictedDisplayTime;
   _eyeProjection.update(
-      _session->getXrSession(), _space->getXrSpace(), frameState.predictedDisplayTime);
+      _core.getXrSession(), _space->getXrSpace(), frameState.predictedDisplayTime);
   const PresentationAction::Context context{
-    .session = _session->getXrSession(),
+    .session = _core.getXrSession(),
     .space = _space->getXrSpace(),
     .predictedDisplayTime = frameState.predictedDisplayTime,
     .sessionFocused = _sessionFocused};
@@ -443,7 +434,7 @@ void Presentation::endFrame() {
     .environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE,
     .layerCount = layer != nullptr ? 1u : 0u,
     .layers = layer};
-  CHECK_XRCMD(xrEndFrame(_session->getXrSession(), &frameEndInfo), "Failed to xrEndFrame.");
+  CHECK_XRCMD(xrEndFrame(_core.getXrSession(), &frameEndInfo), "Failed to xrEndFrame.");
 }
 
 const void* Presentation::registerActionImpl(std::type_index index) {
@@ -465,10 +456,10 @@ std::unique_ptr<common::GraphicsContext> Presentation::createGraphicsContext() {
   _graphicsContextCreated = true;
 
   std::unique_ptr<common::GraphicsContext> graphicsContext =
-      _graphicsPlugin->createGraphicsContext(_communicationLayer, _system.getFileLoader());
+      _core.getGraphicsPlugin().createGraphicsContext(_communicationLayer, _system.getFileLoader());
   for (const Swapchain& swapchain : _swapchains) {
     graphicsContext->createPresentingResources(
-        _graphicsPlugin->getSwapchainContext(swapchain.getSwapchain()));
+        _core.getGraphicsPlugin().getSwapchainContext(swapchain.getSwapchain()));
   }
   graphicsContext->initializeResources();
   return graphicsContext;
@@ -482,7 +473,7 @@ Presentation::getPresentationGraphicsCommunicationLayer() {
 const XrEventDataBaseHeader* Presentation::tryReadNextEvent() {
   auto baseHeader = reinterpret_cast<XrEventDataBaseHeader*>(&_eventDataBuffer);
   baseHeader->type = XR_TYPE_EVENT_DATA_BUFFER;
-  XrResult result = xrPollEvent(_instance->getXrInstance(), &_eventDataBuffer);
+  XrResult result = xrPollEvent(_core.getXrInstance(), &_eventDataBuffer);
   if (result == XR_SUCCESS) {
     if (baseHeader->type == XR_TYPE_EVENT_DATA_EVENTS_LOST) {
       auto eventsLost = reinterpret_cast<XrEventDataEventsLost*>(baseHeader);
@@ -499,7 +490,7 @@ const XrEventDataBaseHeader* Presentation::tryReadNextEvent() {
 void Presentation::handleSessionStateChangedEvent(
     const XrEventDataSessionStateChanged& stateChangedEvent) {
   if ((stateChangedEvent.session != XR_NULL_HANDLE)
-      && (stateChangedEvent.session != _session->getXrSession())) {
+      && (stateChangedEvent.session != _core.getXrSession())) {
     spdlog::error("XrEventDataSessionStateChanged for unknown session");
     return;
   }
@@ -510,14 +501,14 @@ void Presentation::handleSessionStateChangedEvent(
         const XrSessionBeginInfo sessionBeginInfo = {
           .type = XR_TYPE_SESSION_BEGIN_INFO, .primaryViewConfigurationType = _viewConfigType};
 
-        xrBeginSession(_session->getXrSession(), &sessionBeginInfo);
+        xrBeginSession(_core.getXrSession(), &sessionBeginInfo);
         _sessionRunning = true;
         break;
       }
     case XR_SESSION_STATE_STOPPING:
       {
         _sessionRunning = false;
-        xrEndSession(_session->getXrSession());
+        xrEndSession(_core.getXrSession());
         break;
       }
     case XR_SESSION_STATE_FOCUSED:
@@ -571,11 +562,11 @@ void Presentation::pollActions() {
   XrActionStateBoolean quitValue = {.type = XR_TYPE_ACTION_STATE_BOOLEAN};
 
   // TODO: CHECK_XRCMD
-  xrGetActionStateBoolean(_session->getXrSession(), &getInfo, &quitValue);
+  xrGetActionStateBoolean(_core.getXrSession(), &getInfo, &quitValue);
   if ((quitValue.isActive == XR_TRUE) && (quitValue.changedSinceLastSync == XR_TRUE)
       && (quitValue.currentState == XR_TRUE)) {
     // TODO: CHECK_XRCMD
-    xrRequestExitSession(_session->getXrSession());
+    xrRequestExitSession(_core.getXrSession());
   }
 }
 

@@ -24,9 +24,9 @@ class AndroidPlatform : public Platform {
 public:
   explicit AndroidPlatform(struct android_app* app);
 
-  std::span<const char* const> getInstanceExtensions() const override;
+  std::span<const char* const> getExtensions() const override;
 
-  const XrBaseInStructure* getInstanceCreateExtension() const override;
+  const XrBaseInStructure* getBinding() const override;
 
   bool shouldClose() const override;
 
