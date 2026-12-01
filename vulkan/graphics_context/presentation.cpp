@@ -31,7 +31,8 @@ Presentation::Presentation(
 
 std::unique_ptr<common::Presentation> Presentation::create(
     engine::System& system, std::shared_ptr<Window> window) {
-  std::vector<const char*> requiredExtensions = window->getVulkanExtensions();
+  std::vector<const char*> requiredExtensions;
+  requiredExtensions.append_range(window->getVulkanExtensions());
 #ifdef VALIDATION_LAYERS_ENABLED
   requiredExtensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 #endif  // VALIDATION_LAYERS_ENABLED
@@ -107,12 +108,7 @@ Presentation::getPresentationGraphicsCommunicationLayer() {
   return *_communicationLayer;
 }
 
-bool Presentation::shouldClose() {
-  return !_window->open();
-}
-
 bool Presentation::pollActionsAndEvents() {
-  _window->pollEvents();
   return true;
 }
 
@@ -123,6 +119,10 @@ bool Presentation::beginFrame() {
 
 void Presentation::endFrame() {
   _presentationContext->present();
+}
+
+common::Presentation::State Presentation::getState() const noexcept {
+  return common::Presentation::State::READY;
 }
 
 }  // namespace vlkn

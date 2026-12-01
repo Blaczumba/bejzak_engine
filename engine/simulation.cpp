@@ -4,13 +4,14 @@
 
 namespace engine {
 
-Simulation::Simulation(common::Presentation& presentation, FrameComposer& frameComposer,
+Simulation::Simulation(Window& window, common::Presentation& presentation, FrameComposer& frameComposer,
                        InputManager& inputManager) noexcept
-  : _presentation(presentation), _frameComposer(frameComposer),
+  : _window(window), _presentation(presentation), _frameComposer(frameComposer),
     _graphicsContext(_presentation.createGraphicsContext()), _inputManager(inputManager) {}
 
 void Simulation::run() {
-  while (!_presentation.shouldClose()) {
+  while (!_window.shouldClose()) {
+    _window.pollEvents();
     if (!_presentation.pollActionsAndEvents()) {
       continue;
     }

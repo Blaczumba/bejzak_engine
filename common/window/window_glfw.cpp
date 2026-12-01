@@ -1,5 +1,7 @@
 #include "window_glfw.h"
 
+#include <span>
+
 #include "common/input_manager/mouse_keyboard_manager_glfw.h"
 
 WindowGlfw::WindowGlfw(
@@ -17,20 +19,12 @@ WindowGlfw::~WindowGlfw() {
   glfwTerminate();
 }
 
-bool WindowGlfw::open() const {
+bool WindowGlfw::shouldClose() const {
   return !glfwWindowShouldClose(_window);
-}
-
-void WindowGlfw::close() const {
-  glfwSetWindowShouldClose(_window, true);
 }
 
 void WindowGlfw::pollEvents() {
   glfwPollEvents();
-}
-
-void WindowGlfw::setWindowSize(int width, int height) {
-  glfwSetWindowSize(_window, width, height);
 }
 
 Extent2D WindowGlfw::getFramebufferSize() const {
@@ -40,10 +34,10 @@ Extent2D WindowGlfw::getFramebufferSize() const {
   return {static_cast<uint32_t>(width), static_cast<uint32_t>(height)};
 }
 
-std::vector<const char*> WindowGlfw::getVulkanExtensions() const {
+std::span<const char* const> WindowGlfw::getVulkanExtensions() const {
   uint32_t glfwExtensionCount;
   const char** glfwExtensions = glfwGetRequiredInstanceExtensions(&glfwExtensionCount);
-  return std::vector<const char*>(glfwExtensions, glfwExtensions + glfwExtensionCount);
+  return std::span<const char* const>{glfwExtensions, glfwExtensionCount};
 }
 
 void* WindowGlfw::getNativeHandler() const {

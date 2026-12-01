@@ -3,7 +3,6 @@
 #include <android/asset_manager.h>
 #include <android/asset_manager_jni.h>
 #include <android_native_app_glue.h>
-#include <jni.h>
 #ifdef XR_USE_GRAPHICS_API_VULKAN
   #include <vulkan/vulkan.h>
 #endif
@@ -22,19 +21,14 @@ struct AndroidAppState {
 
 class AndroidPlatform : public Platform {
 public:
-  explicit AndroidPlatform(struct android_app* app);
+  explicit AndroidPlatform(struct android_app* app) noexcept;
 
   std::span<const char* const> getExtensions() const override;
 
   const XrBaseInStructure* getBinding() const override;
 
-  bool shouldClose() const override;
-
-  void pollPlatformEvents(bool applicationRunning) override;
-
 private:
   struct android_app* _app;
-  JNIEnv* _env;
 
   AndroidAppState _appState;
 

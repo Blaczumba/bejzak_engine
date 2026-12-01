@@ -2,7 +2,14 @@ add_library(CommonWindow INTERFACE window.h)
 
 target_link_libraries(CommonWindow INTERFACE CommonInputManager)
 
-if((WIN32 OR UNIX) AND NOT ANDROID)
+if(ANDROID)
+    add_library(CommonWindowAndroid window_android.h window_android.cpp)
+    target_link_libraries(CommonWindowAndroid PUBLIC NativeAppGlue android)
+    target_include_directories(CommonWindowAndroid PUBLIC ${PROJECT_SOURCE_DIR})
+    target_include_directories(CommonWindowAndroid PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+
+    target_link_libraries(CommonWindow INTERFACE CommonWindowAndroid)
+elseif(WIN32 OR UNIX)
 	add_library(CommonWindowGLFW window_glfw.h window_glfw.cpp)
 	target_link_libraries(CommonWindowGLFW PUBLIC glfw)
 	target_link_libraries(CommonWindowGLFW PUBLIC CommonInputManagerGlfw)

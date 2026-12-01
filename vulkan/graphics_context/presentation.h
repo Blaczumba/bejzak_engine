@@ -31,13 +31,13 @@ public:
 
   ~Presentation() override = default;
 
-  bool shouldClose() override;
-
   bool pollActionsAndEvents() override;
 
   bool beginFrame() override;
 
   void endFrame() override;
+
+  common::Presentation::State getState() const noexcept override;
 
 private:
   const void* registerActionImpl(std::type_index index) override {

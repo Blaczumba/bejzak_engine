@@ -355,12 +355,7 @@ std::unique_ptr<common::Presentation> Presentation::create(
       std::move(swapchains)));
 }
 
-bool Presentation::shouldClose() {
-  return _core.getPlatform().shouldClose();
-}
-
 bool Presentation::pollActionsAndEvents() {
-  _core.getPlatform().pollPlatformEvents(_sessionRunning);
   pollEvents();
   if (!_sessionRunning) {
     return false;
@@ -435,6 +430,17 @@ void Presentation::endFrame() {
     .layerCount = layer != nullptr ? 1u : 0u,
     .layers = layer};
   CHECK_XRCMD(xrEndFrame(_core.getXrSession(), &frameEndInfo), "Failed to xrEndFrame.");
+}
+
+common::Presentation::State Presentation::getState() const noexcept {
+  uint32_t mask = common::Presentation::State::NONE;
+  if (_sessionRunning) {
+    mask |= common::Presentation::State::READY;
+  }
+  if (_sessionFocused) {
+    mask |= common::Presentation::State::FOCUSED;
+  }
+  return static_cast<common::Presentation::State>(mask);
 }
 
 const void* Presentation::registerActionImpl(std::type_index index) {

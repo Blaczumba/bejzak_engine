@@ -92,13 +92,13 @@ public:
 
   engine::PresentationGraphicsCommunication& getPresentationGraphicsCommunicationLayer() override;
 
-  bool shouldClose() override;
-
   bool pollActionsAndEvents() override;
 
   bool beginFrame() override;
 
   void endFrame() override;
+
+  State getState() const noexcept override;
 
 private:
   // TODO should not be compile time constant.
