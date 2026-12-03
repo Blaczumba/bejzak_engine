@@ -4,6 +4,7 @@
 
 #include "common/abstractions/asset_manager.h"
 #include "common/abstractions/contexts.h"
+#include "common/abstractions/presentation_plugin.h"
 #include "common/camera/camera.h"
 
 namespace common {
@@ -27,8 +28,6 @@ public:
   virtual void createPresentingResources(const PresentResources& presentResources) = 0;
 
   virtual void waitDeviceIdle() const = 0;
-
-private:
 };
 
 }  // namespace common

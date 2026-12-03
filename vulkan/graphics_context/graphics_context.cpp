@@ -25,7 +25,7 @@
 #include "lib/bitwise.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 #include "vulkan/graphics_context/graphics_context_lib.h"
-#include "vulkan/graphics_context/presentation_lib.h"
+#include "vulkan/graphics_context/presentation_plugin.h"
 #include "vulkan/resource_manager/asset_manager.h"
 #include "vulkan/resource_manager/bindless_descriptor_set_writer.h"
 #include "vulkan/resource_manager/framebuffer_manager.h"
@@ -1132,12 +1132,12 @@ GCONTEXT_CLASS GraphicsContext(
     std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
     PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const FileLoader& fileLoader,
     std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
-    std::shared_ptr<PresentationContext> presentationContext)
+    std::shared_ptr<PresentationPlugin> presentationPlugin)
   : _instance(std::move(instance)), _debugMessenger(std::move(debugMessenger)),
     _physicalDevice(std::move(physicalDevice)), _logicalDevice(std::move(logicalDevice)),
     _extendedFeatures(std::move(extendedFeatures)), _fileLoader(fileLoader),
     _communicationLayer(std::move(communicationLayer)),
-    _presentationContext(std::move(presentationContext)) {
+    _presentationPlugin(std::move(presentationPlugin)) {
   _communicationLayer->setMultiview(
       _physicalDevice->hasAvailableExtension(VK_KHR_MULTIVIEW_EXTENSION_NAME));
   _singleTimeCommandPool =
@@ -1196,11 +1196,11 @@ std::unique_ptr<common::GraphicsContext> GCONTEXT_CLASS create(
     std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
     PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const FileLoader& fileLoader,
     std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
-    std::shared_ptr<PresentationContext> presentationContext) {
+    std::shared_ptr<PresentationPlugin> presentationPlugin) {
   return std::unique_ptr<GraphicsContext<SYNCED_OUTSIDE>>(new GraphicsContext<SYNCED_OUTSIDE>(
       std::move(instance), std::move(debugMessenger), std::move(physicalDevice),
       std::move(logicalDevice), std::move(extendedFeatures), std::move(fileLoader),
-      std::move(communicationLayer), std::move(presentationContext)));
+      std::move(communicationLayer), std::move(presentationPlugin)));
 }
 
 GCONTEXT_TEMPLATE
@@ -1239,7 +1239,7 @@ void GCONTEXT_CLASS draw() {
 
   static SubmitInfoOwningBuilder submitInfoBuilder;
   if constexpr (!SYNCED_OUTSIDE) {
-    _presentationContext->synchronizeSubmit(&submitInfoBuilder);
+    _presentationPlugin->synchronizeSubmit(&submitInfoBuilder);
   }
 
   CHECK_VKCMD(submitInfoBuilder
@@ -1253,7 +1253,7 @@ void GCONTEXT_CLASS draw() {
   }
 
   if constexpr (!SYNCED_OUTSIDE) {
-    _presentationContext->setCurrentFrame(_currentFrame);
+    _presentationPlugin->setCurrentFrame(_currentFrame);
   }
 }
 

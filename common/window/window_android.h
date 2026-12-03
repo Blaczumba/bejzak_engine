@@ -6,7 +6,7 @@
 #include "common/window/window.h"
 
 class WindowAndroid : public Window {
- public:
+public:
   WindowAndroid(android_app& app, std::function<bool()>&& timeout) noexcept;
 
   ~WindowAndroid() override = default;
@@ -21,7 +21,7 @@ class WindowAndroid : public Window {
 
   void* getNativeHandler() const override;
 
- private:
+private:
   android_app& _app;
 
   const std::function<bool()> _timeout;

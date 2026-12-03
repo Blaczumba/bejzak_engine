@@ -65,6 +65,7 @@ SemaphoreBuilder& SemaphoreBuilder::withType(VkSemaphoreType type, uint64_t init
     .semaphoreType = type,
     .initialValue = (type == VK_SEMAPHORE_TYPE_BINARY) ? 0 : initialValue};
   chainExtendedField(&_pNext, *_typeInfo);
+  return *this;
 }
 
 Semaphore SemaphoreBuilder::build(

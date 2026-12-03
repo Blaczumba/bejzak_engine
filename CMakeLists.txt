@@ -109,6 +109,7 @@ add_subdirectory(lib)
 
 add_subdirectory(common)
 add_subdirectory(engine)
+add_subdirectory(presentation)
 set(COMMON_ENGINE_NAME ${ENGINE_NAME}COMMON)
 add_library(${COMMON_ENGINE_NAME} INTERFACE)
 target_include_directories(${COMMON_ENGINE_NAME} INTERFACE
@@ -122,7 +123,7 @@ target_link_libraries(${COMMON_ENGINE_NAME} INTERFACE
     CommonAbstractions CommonRef CommonNetworking
 
     # Move it to other place
-    Engine
+    Engine Presentation
 )
 target_link_libraries(${ENGINE_NAME} INTERFACE ${COMMON_ENGINE_NAME})
 

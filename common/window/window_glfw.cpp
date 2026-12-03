@@ -20,7 +20,7 @@ WindowGlfw::~WindowGlfw() {
 }
 
 bool WindowGlfw::shouldClose() const {
-  return !glfwWindowShouldClose(_window);
+  return glfwWindowShouldClose(_window);
 }
 
 void WindowGlfw::pollEvents() {

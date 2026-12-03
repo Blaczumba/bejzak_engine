@@ -2,11 +2,11 @@
 
 #include <GLFW/glfw3.h>
 #include <memory>
-#include <string_view>
 #include <span>
+#include <string_view>
 
-#include "window.h"
 #include "common/input_manager/mouse_keyboard_manager.h"
+#include "window.h"
 
 class MouseKeyboardManagerGlfw;
 

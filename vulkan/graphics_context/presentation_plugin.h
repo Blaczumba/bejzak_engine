@@ -1,0 +1,50 @@
+#pragma once
+
+#include <array>
+#include <span>
+#include <vulkan/vulkan.h>
+
+#include "common/abstractions/presentation_plugin.h"
+#include "vulkan/wrapper/builders/submit_info_builder.h"
+#include "vulkan/wrapper/logical_device/logical_device.h"
+#include "vulkan/wrapper/swapchain/swapchain.h"
+#include "vulkan/wrapper/synchronization/semaphore.h"
+
+namespace vlkn {
+
+constexpr size_t MAX_FRAMES_IN_FLIGHT = 3;
+
+class PresentationPlugin : public common::PresentationPlugin {
+  PresentationPlugin(Swapchain&& swapchain, std::span<Semaphore> imageAvailableSemaphores,
+                     lib::Buffer<Semaphore>&& renderFinishedSemaphores);
+
+public:
+  PresentationPlugin() noexcept = default;
+
+  static PresentationPlugin create(
+      const LogicalDevice& logicalDevice, VkSurfaceKHR surface, uint32_t width, uint32_t height);
+
+  static std::unique_ptr<PresentationPlugin> createPtr(
+      const LogicalDevice& logicalDevice, VkSurfaceKHR surface, uint32_t width, uint32_t height);
+
+  uint32_t acquireNextImage() override;
+
+  void present() const override;
+
+  common::PresentResources getPresentResources() override;
+
+  void synchronizeSubmit(SubmitInfoOwningBuilder* submitInfoBuilder) const;
+
+  void setCurrentFrame(uint8_t frame);
+
+private:
+  Swapchain _swapchain;
+
+  uint8_t _currentFrame = 0;
+  std::array<Semaphore, MAX_FRAMES_IN_FLIGHT> _imageAvailableSemaphores;
+  uint32_t _imageIndex = 0;
+  // TODO: Change to std::inplace_vector.
+  lib::Buffer<Semaphore> _renderFinishedSemaphores;
+};
+
+}  // namespace vlkn

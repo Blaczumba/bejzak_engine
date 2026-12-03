@@ -18,7 +18,7 @@
 #include "common/scene/octree.h"
 #include "common/util/primitives.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
-#include "vulkan/graphics_context/presentation_lib.h"
+#include "vulkan/graphics_context/presentation_plugin.h"
 #include "vulkan/resource_manager/asset_manager.h"
 #include "vulkan/resource_manager/bindless_descriptor_set_writer.h"
 #include "vulkan/resource_manager/buffer_manager.h"
@@ -62,7 +62,7 @@ class GraphicsContext final : public common::GraphicsContext {
       std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
       PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const FileLoader& fileLoader,
       std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
-      std::shared_ptr<PresentationContext> presentationContext = nullptr);
+      std::shared_ptr<PresentationPlugin> presentationPlugin);
 
 public:
   static std::unique_ptr<common::GraphicsContext> create(
@@ -70,7 +70,7 @@ public:
       std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
       PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const FileLoader& fileLoader,
       std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
-      std::shared_ptr<PresentationContext> presentationContext);
+      std::shared_ptr<PresentationPlugin> presentationPlugin = nullptr);
 
   ~GraphicsContext();
 
@@ -94,7 +94,7 @@ private:
   std::shared_ptr<PhysicalDevice> _physicalDevice;
   std::shared_ptr<LogicalDevice> _logicalDevice;
   PhysicalDeviceOptionalExtendedFeatures _extendedFeatures;
-  std::shared_ptr<PresentationContext> _presentationContext;
+  std::shared_ptr<PresentationPlugin> _presentationPlugin;
   std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;
 
   const FileLoader& _fileLoader;
