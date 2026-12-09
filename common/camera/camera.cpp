@@ -49,17 +49,18 @@ void Camera::rotate(float theta, float phi) {
   _up = glm::normalize(glm::cross(_right, _front));
 }
 
-void Camera::updateFromKeyboard(const MouseKeyboardManager& mouseKeyboardManager, float deltaTime) {
-  if (mouseKeyboardManager.isPressed(Keyboard::Key::W)) {
+void Camera::updateFromKeyboard(
+    const platform::MouseKeyboardManager& mouseKeyboardManager, float deltaTime) {
+  if (mouseKeyboardManager.isPressed(platform::Keyboard::Key::W)) {
     move(deltaTime * _front);
   }
-  if (mouseKeyboardManager.isPressed(Keyboard::Key::S)) {
+  if (mouseKeyboardManager.isPressed(platform::Keyboard::Key::S)) {
     move(-deltaTime * _front);
   }
-  if (mouseKeyboardManager.isPressed(Keyboard::Key::A)) {
+  if (mouseKeyboardManager.isPressed(platform::Keyboard::Key::A)) {
     move(-deltaTime * _right);
   }
-  if (mouseKeyboardManager.isPressed(Keyboard::Key::D)) {
+  if (mouseKeyboardManager.isPressed(platform::Keyboard::Key::D)) {
     move(deltaTime * _right);
   }
 

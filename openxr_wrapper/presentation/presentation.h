@@ -8,17 +8,17 @@
 
 #include "common/abstractions/graphics_context.h"
 #include "common/abstractions/presentation.h"
-#include "engine/system.h"
 #include "openxr_wrapper/action/action.h"
 #include "openxr_wrapper/action/action_set.h"
+#include "openxr_wrapper/core/core.h"
 #include "openxr_wrapper/graphics_plugin/graphics_plugin.h"
 #include "openxr_wrapper/instance/instance.h"
 #include "openxr_wrapper/session/session.h"
 #include "openxr_wrapper/space/space.h"
 #include "openxr_wrapper/swapchain/swapchain.h"
+#include "platform/system.h"
 #include "presentation_graphics_communication/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
-#include "openxr_wrapper/core/core.h"
 
 namespace xrw {
 
@@ -76,14 +76,13 @@ private:
 };
 
 class Presentation final : public common::Presentation {
-  Presentation(const engine::System& system, Core&& core,
+  Presentation(const platform::System& system, Core&& core,
                std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
-               XrViewConfigurationType viewConfigType,
-               std::vector<Swapchain>&& swapchains);
+               XrViewConfigurationType viewConfigType, std::vector<Swapchain>&& swapchains);
 
 public:
   static std::unique_ptr<common::Presentation> create(
-      const engine::System& system, std::unique_ptr<Platform> platform,
+      const platform::System& system, std::unique_ptr<Platform> platform,
       common::GraphicsApi graphicsApi);
 
   ~Presentation() = default;
@@ -142,7 +141,7 @@ private:
 
   const std::optional<engine::EyeTrackingInfo>* _eyeTrackingInfo = nullptr;
 
-  const engine::System& _system;
+  const platform::System& _system;
 
   Core _core;
   std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;

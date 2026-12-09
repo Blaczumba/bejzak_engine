@@ -5,6 +5,8 @@
 
 #include "common/util/types.h"
 
+namespace platform {
+
 class Window {
 public:
   virtual ~Window() = default;
@@ -19,3 +21,5 @@ public:
 
   virtual void* getNativeHandler() const = 0;
 };
+
+}  // namespace platform

@@ -3,6 +3,7 @@
 #if ANDROID
   #include <jni.h>
 #endif
+#include <initializer_list>
 #include <memory>
 #include <openxr/openxr.h>
 #include <vulkan/vulkan.h>  // Vulkan needs to be included before openxr_platform.h
@@ -11,7 +12,6 @@
 #include <span>
 #include <unordered_map>
 #include <vector>
-#include <initializer_list>
 
 #include "common/abstractions/contexts.h"
 #include "common/abstractions/graphics_context.h"
@@ -41,10 +41,11 @@ public:
 
   const XrBaseInStructure* getBinding() const override;
 
-  std::optional<int64_t> selectFirstSupportedSwapchainFormat(XrSession session,
-                                                             std::initializer_list<common::Format> formats) const override;
+  std::optional<int64_t> selectFirstSupportedSwapchainFormat(
+      XrSession session, std::initializer_list<common::Format> formats) const override;
 
-  std::optional<int64_t> isSupportedSwapchainFormat(XrSession session, common::Format format) const override;
+  std::optional<int64_t> isSupportedSwapchainFormat(
+      XrSession session, common::Format format) const override;
 
   void createSwapchainContext(XrSwapchain swapchain, int64_t format, uint32_t width,
                               uint32_t height, uint32_t layerCount) override;
@@ -57,7 +58,7 @@ public:
 
   std::unique_ptr<common::GraphicsContext> createGraphicsContext(
       std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
-      const FileLoader& fileLoader) override;
+      const platform::FileLoader& fileLoader) override;
 
 private:
   std::shared_ptr<Instance> _instance;

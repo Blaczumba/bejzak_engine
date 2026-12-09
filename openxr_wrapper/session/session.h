@@ -11,9 +11,11 @@ class Session {
 public:
   ~Session();
 
-  static Session create(XrInstance instance, XrSystemId systemId, const XrBaseInStructure* graphicsBinding);
+  static Session create(
+      XrInstance instance, XrSystemId systemId, const XrBaseInStructure* graphicsBinding);
 
-  static std::unique_ptr<Session> createPtr(XrInstance instance, XrSystemId systemId, const XrBaseInStructure* graphicsBinding);
+  static std::unique_ptr<Session> createPtr(
+      XrInstance instance, XrSystemId systemId, const XrBaseInStructure* graphicsBinding);
 
   Session(Session&& other) noexcept;
 
@@ -21,7 +23,7 @@ public:
 
   XrSession getXrSession() const;
 
- private:
+private:
   XrSession _session = XR_NULL_HANDLE;
 };
 

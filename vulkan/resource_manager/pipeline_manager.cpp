@@ -11,9 +11,10 @@
 #include "vulkan/wrapper/pipeline/graphics_pipeline_builder.h"
 #include "vulkan/wrapper/util/vertex_input_description_builder.h"
 
-PipelineManager::PipelineManager(const FileLoader& fileLoader) : _fileLoader(fileLoader) {}
+PipelineManager::PipelineManager(const platform::FileLoader& fileLoader)
+  : _fileLoader(fileLoader) {}
 
-std::unique_ptr<PipelineManager> PipelineManager::create(const FileLoader& fileLoader) {
+std::unique_ptr<PipelineManager> PipelineManager::create(const platform::FileLoader& fileLoader) {
   return std::unique_ptr<PipelineManager>(new PipelineManager(fileLoader));
 }
 

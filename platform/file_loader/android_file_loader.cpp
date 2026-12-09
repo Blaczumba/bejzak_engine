@@ -1,10 +1,12 @@
-#include "android_file_loader.h"
+#include "platform/file_loader/android_file_loader.h"
 
 #include <android/asset_manager.h>
 #include <exception>
 #include <format>
 
 #include "lib/buffer/buffer.h"
+
+namespace platform {
 
 AndroidFileLoader::AndroidFileLoader(AAssetManager* assetManager) : _assetManager(assetManager) {}
 
@@ -48,3 +50,5 @@ std::string AndroidFileLoader::loadFileToString(std::string_view filePath) const
 
   return buffer;
 }
+
+}  // namespace platform

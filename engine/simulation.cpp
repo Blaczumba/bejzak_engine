@@ -4,8 +4,8 @@
 
 namespace engine {
 
-Simulation::Simulation(Window& window, common::Presentation& presentation, FrameComposer& frameComposer,
-                       InputManager& inputManager) noexcept
+Simulation::Simulation(platform::Window& window, common::Presentation& presentation,
+                       FrameComposer& frameComposer, InputManager& inputManager) noexcept
   : _window(window), _presentation(presentation), _frameComposer(frameComposer),
     _graphicsContext(_presentation.createGraphicsContext()), _inputManager(inputManager) {}
 

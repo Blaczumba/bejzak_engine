@@ -2,10 +2,11 @@
 
 #include <memory>
 
-#include "common/file/file_loader.h"
+#include "platform/file_loader/file_loader.h"
 
-namespace engine {
+namespace platform {
 
+// TODO: Probably it should be abstract class.
 class System {
 public:
   System(std::unique_ptr<FileLoader> fileLoader) noexcept;
@@ -16,4 +17,4 @@ private:
   std::unique_ptr<FileLoader> _fileLoader;
 };
 
-}  // namespace engine
+}  // namespace platform

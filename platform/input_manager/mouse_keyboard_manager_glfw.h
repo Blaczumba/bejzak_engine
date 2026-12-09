@@ -2,16 +2,16 @@
 
 #include <memory>
 
-#include "common/window/window_glfw.h"
-#include "mouse_keyboard_manager.h"
+#include "platform/input_manager/mouse_keyboard_manager.h"
+#include "platform/window/window_glfw.h"
 
-class WindowGlfw;
+namespace platform {
 
 class MouseKeyboardManagerGlfw : public MouseKeyboardManager {
-  std::shared_ptr<const Window> _window;
+  std::shared_ptr<const platform::Window> _window;
 
 public:
-  MouseKeyboardManagerGlfw(std::shared_ptr<const WindowGlfw> window);
+  MouseKeyboardManagerGlfw(std::shared_ptr<const platform::WindowGlfw> window);
 
   bool isPressed(Keyboard::Key key) const override;
 
@@ -25,3 +25,5 @@ public:
 
   void freeCursor() const override;
 };
+
+}  // namespace platform

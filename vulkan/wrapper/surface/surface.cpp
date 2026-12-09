@@ -4,21 +4,20 @@
 #include <vulkan/vulkan.h>
 
 #include "common/util/engine_exception.h"
-#include "common/window/window.h"
-#include "vulkan/vulkan.h"
+#include "platform/window/window.h"
 #include "vulkan/wrapper/instance/instance.h"
 #include "vulkan/wrapper/util/check.h"
 
 #if (defined(WIN32) || defined(__unix__)) && !defined(ANDROID)
-  #include "common/window/window_glfw.h"
+  #include "platform/window/window_glfw.h"
 #endif
 
 Surface::Surface(VkSurfaceKHR surface, const Instance& instance) noexcept
   : _surface(surface), _instance(&instance) {}
 
-Surface Surface::create(const Instance& instance, const Window& window) {
+Surface Surface::create(const Instance& instance, const platform::Window& window) {
 #if (defined(WIN32) || defined(__unix__)) && !defined(ANDROID)
-  if (dynamic_cast<const WindowGlfw*>(&window) != nullptr) {
+  if (dynamic_cast<const platform::WindowGlfw*>(&window) != nullptr) {
     VkSurfaceKHR surface;
     CHECK_VKCMD(glfwCreateWindowSurface(
                     instance.getVkInstance(), static_cast<GLFWwindow*>(window.getNativeHandler()),

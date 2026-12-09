@@ -1,10 +1,11 @@
-#include "mouse_keyboard_manager_glfw.h"
+#include "platform/input_manager/mouse_keyboard_manager_glfw.h"
 
 #include <array>
 #include <GLFW/glfw3.h>
 
-#include "mouse_keyboard_manager.h"
+#include "platform/input_manager/mouse_keyboard_manager.h"
 
+namespace platform {
 namespace Keyboard {
 namespace {
 
@@ -152,7 +153,8 @@ constexpr std::array<Key, 349> fromGlfwToKey = [] {
 }  // namespace
 }  // namespace Keyboard
 
-MouseKeyboardManagerGlfw::MouseKeyboardManagerGlfw(std::shared_ptr<const WindowGlfw> window)
+MouseKeyboardManagerGlfw::MouseKeyboardManagerGlfw(
+    std::shared_ptr<const platform::WindowGlfw> window)
   : _window(std::move(window)) {}
 
 bool MouseKeyboardManagerGlfw::isPressed(Keyboard::Key key) const {
@@ -192,3 +194,5 @@ void MouseKeyboardManagerGlfw::freeCursor() const {
   glfwSetInputMode(
       static_cast<GLFWwindow*>(_window->getNativeHandler()), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 }
+
+}  // namespace platform

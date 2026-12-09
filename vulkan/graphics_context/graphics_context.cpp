@@ -1130,7 +1130,7 @@ GCONTEXT_TEMPLATE
 GCONTEXT_CLASS GraphicsContext(
     std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
     std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
-    PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const FileLoader& fileLoader,
+    PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const platform::FileLoader& fileLoader,
     std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
     std::shared_ptr<PresentationPlugin> presentationPlugin)
   : _instance(std::move(instance)), _debugMessenger(std::move(debugMessenger)),
@@ -1194,7 +1194,7 @@ GCONTEXT_TEMPLATE
 std::unique_ptr<common::GraphicsContext> GCONTEXT_CLASS create(
     std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
     std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
-    PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const FileLoader& fileLoader,
+    PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const platform::FileLoader& fileLoader,
     std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
     std::shared_ptr<PresentationPlugin> presentationPlugin) {
   return std::unique_ptr<GraphicsContext<SYNCED_OUTSIDE>>(new GraphicsContext<SYNCED_OUTSIDE>(

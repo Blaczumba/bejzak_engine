@@ -3,6 +3,7 @@
 #include "common/abstractions/graphics_context.h"
 #include "common/abstractions/presentation.h"
 #include "common/abstractions/presentation_plugin.h"
+#include "platform/system.h"
 #include "presentation/graphics_plugin.h"
 
 namespace presentation {
@@ -10,7 +11,7 @@ namespace presentation {
 class NativeSwapchainPresentation : public common::Presentation {
 public:
   NativeSwapchainPresentation(
-      const engine::System& system, std::unique_ptr<GraphicsPlugin> graphicsPlugin);
+      const platform::System& system, std::unique_ptr<GraphicsPlugin> graphicsPlugin);
 
   std::unique_ptr<common::GraphicsContext> createGraphicsContext() override;
 
@@ -29,7 +30,7 @@ private:
     return nullptr;
   }
 
-  const engine::System& _system;
+  const platform::System& _system;
   std::unique_ptr<GraphicsPlugin> _graphicsPlugin;
   common::PresentationPlugin& _presentationPlugin;
   std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;

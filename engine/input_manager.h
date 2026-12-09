@@ -3,7 +3,7 @@
 #include <bitset>
 
 #include "common/abstractions/presentation.h"
-#include "common/input_manager/mouse_keyboard_manager.h"
+#include "platform/input_manager/mouse_keyboard_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace engine {
@@ -13,9 +13,9 @@ public:
   InputManager(common::Presentation& presentation) noexcept;
 
   void setMouseKeyboardManager(
-      std::unique_ptr<const MouseKeyboardManager> mouseKeyboardManager) noexcept;
+      std::unique_ptr<const platform::MouseKeyboardManager> mouseKeyboardManager) noexcept;
 
-  const MouseKeyboardManager* getMouseKeyboardManager() const noexcept;
+  const platform::MouseKeyboardManager* getMouseKeyboardManager() const noexcept;
 
   // TODO: Set and get other managers like gamepad, joystick etc.
 
@@ -27,7 +27,7 @@ public:
 private:
   common::Presentation& _presentation;
 
-  std::unique_ptr<const MouseKeyboardManager> _mouseKeyboardManager;
+  std::unique_ptr<const platform::MouseKeyboardManager> _mouseKeyboardManager;
 };
 
 template <typename T>

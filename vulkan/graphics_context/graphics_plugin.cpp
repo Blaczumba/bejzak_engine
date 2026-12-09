@@ -9,7 +9,7 @@
 namespace vlkn {
 
 GraphicsPlugin::GraphicsPlugin(
-    std::shared_ptr<Window> window, std::shared_ptr<Instance> instance,
+    std::shared_ptr<platform::Window> window, std::shared_ptr<Instance> instance,
     std::shared_ptr<DebugMessenger> debugMessenger, Surface&& surface,
     std::shared_ptr<PhysicalDevice> physicalDevice,
     PhysicalDeviceOptionalExtendedFeatures optionalExtendedFeatures,
@@ -20,7 +20,7 @@ GraphicsPlugin::GraphicsPlugin(
     _optionalExtendedFeatures(optionalExtendedFeatures), _logicalDevice(logicalDevice),
     _presentationPlugin(std::move(presentationPlugin)) {}
 
-std::unique_ptr<GraphicsPlugin> GraphicsPlugin::create(std::shared_ptr<Window> window) {
+std::unique_ptr<GraphicsPlugin> GraphicsPlugin::create(std::shared_ptr<platform::Window> window) {
   std::vector<const char*> requiredExtensions;
   requiredExtensions.append_range(window->getVulkanExtensions());
 #ifdef VALIDATION_LAYERS_ENABLED
@@ -77,7 +77,7 @@ common::PresentationPlugin& GraphicsPlugin::getPresentationPlugin() {
 }
 
 std::unique_ptr<common::GraphicsContext> GraphicsPlugin::createGraphicsContext(
-    const engine::System& system,
+    const platform::System& system,
     std::shared_ptr<engine::PresentationGraphicsCommunication> cummunication) {
   auto graphicsContext = GraphicsContext<false>::create(
       _instance, _debugMessenger, _physicalDevice, _logicalDevice, _optionalExtendedFeatures,

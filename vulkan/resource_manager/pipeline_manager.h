@@ -4,10 +4,10 @@
 #include <string_view>
 #include <unordered_map>
 
-#include "common/file/file_loader.h"
 #include "common/util/resource_handles.h"
 #include "lib/sparse/sparse_map.h"
 #include "lib/types/strong_int.h"
+#include "platform/file_loader/file_loader.h"
 #include "vulkan/resource_manager/hasher.h"
 #include "vulkan/wrapper/descriptor_set/descriptor_set_layout.h"
 #include "vulkan/wrapper/pipeline/graphics_pipeline_builder.h"
@@ -38,10 +38,10 @@ class PipelineManager {
 
   using PipelineMap = lib::SparseMap<PipelineResource, MAX_PIPELINES>;
 
-  PipelineManager(const FileLoader& fileLoader);
+  PipelineManager(const platform::FileLoader& fileLoader);
 
 public:
-  static std::unique_ptr<PipelineManager> create(const FileLoader& fileLoader);
+  static std::unique_ptr<PipelineManager> create(const platform::FileLoader& fileLoader);
 
   ~PipelineManager() = default;
 
@@ -97,7 +97,7 @@ private:
   PipelineMap _pipelines;
   std::vector<PipelineHandle> _freePipelineIndices;
 
-  const FileLoader& _fileLoader;
+  const platform::FileLoader& _fileLoader;
 
   std::unordered_map<std::string_view, Shader> _shaders;
   std::unordered_map<DescriptorSetType, std::pair<DescriptorSetLayout, DescriptorSetLayoutMetadata>>

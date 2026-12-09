@@ -2,7 +2,9 @@
 
 #include <span>
 
-#include "common/input_manager/mouse_keyboard_manager_glfw.h"
+#include "platform/input_manager/mouse_keyboard_manager_glfw.h"
+
+namespace platform {
 
 WindowGlfw::WindowGlfw(
     std::string_view windowName, uint32_t width, uint32_t height, bool fullscreen) {
@@ -47,3 +49,5 @@ void* WindowGlfw::getNativeHandler() const {
 std::unique_ptr<const MouseKeyboardManager> WindowGlfw::createMouseKeyboardManager() const {
   return std::make_unique<const MouseKeyboardManagerGlfw>(shared_from_this());
 }
+
+}  // namespace platform

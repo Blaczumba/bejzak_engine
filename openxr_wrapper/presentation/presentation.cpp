@@ -6,12 +6,12 @@
 #include <spdlog/spdlog.h>
 
 #include "common/camera/camera.h"
-#include "common/file/file_loader.h"
 #include "common/util/engine_exception.h"
 #include "openxr_wrapper/action/action.h"
 #include "openxr_wrapper/action/action_set.h"
 #include "openxr_wrapper/graphics_plugin/graphics_plugin_vulkan.h"
 #include "openxr_wrapper/util/check.h"
+#include "platform/file_loader/file_loader.h"
 #include "presentation_graphics_communication/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
@@ -62,15 +62,16 @@ struct SwapchainGroup {
 bool areConfigurationViewsCompatible(
     const XrViewConfigurationView& a, const XrViewConfigurationView& b) {
   return a.recommendedImageRectWidth == b.recommendedImageRectWidth
-      && a.recommendedImageRectHeight == b.recommendedImageRectHeight
-      && a.recommendedSwapchainSampleCount == b.recommendedSwapchainSampleCount;
+         && a.recommendedImageRectHeight == b.recommendedImageRectHeight
+         && a.recommendedSwapchainSampleCount == b.recommendedSwapchainSampleCount;
 }
 
-std::vector<SwapchainGroup> createSwapchainGroups(XrInstance instance, XrSystemId system, XrViewConfigurationType viewConfigType) {
+std::vector<SwapchainGroup> createSwapchainGroups(
+    XrInstance instance, XrSystemId system, XrViewConfigurationType viewConfigType) {
   uint32_t viewCount = 0;
-  CHECK_XRCMD(xrEnumerateViewConfigurationViews(
-      instance, system, viewConfigType, 0, &viewCount, nullptr),
-              "Failed to xrEnumerateViewConfigurationViews.");
+  CHECK_XRCMD(
+      xrEnumerateViewConfigurationViews(instance, system, viewConfigType, 0, &viewCount, nullptr),
+      "Failed to xrEnumerateViewConfigurationViews.");
   lib::Buffer<XrViewConfigurationView> configurationViews(
       viewCount, XrViewConfigurationView{XR_TYPE_VIEW_CONFIGURATION_VIEW});
   CHECK_XRCMD(xrEnumerateViewConfigurationViews(instance, system, viewConfigType, viewCount,
@@ -294,12 +295,12 @@ std::span<const EyeProjection::View> EyeProjection::Data::getViews() const noexc
 }
 
 Presentation::Presentation(
-    const engine::System& system, Core&& core,
+    const platform::System& system, Core&& core,
     std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
     XrViewConfigurationType viewConfigType, std::vector<Swapchain>&& swapchains)
-  : _system(system), _core(std::move(core)),
-    _communicationLayer(communicationLayer), _viewConfigType(viewConfigType),
-    _eyeProjection(viewConfigType), _swapchains(std::move(swapchains)) {
+  : _system(system), _core(std::move(core)), _communicationLayer(communicationLayer),
+    _viewConfigType(viewConfigType), _eyeProjection(viewConfigType),
+    _swapchains(std::move(swapchains)) {
   _space = Space::create(_core.getXrSession(), XR_REFERENCE_SPACE_TYPE_LOCAL);
   _actionSet = ActionSet::create(_core.getXrInstance(), "eye-gaze", "EyeGaze", 1000);
   addFactory<engine::EyeTrackingInfo>(
@@ -313,7 +314,7 @@ Presentation::Presentation(
 }
 
 std::unique_ptr<common::Presentation> Presentation::create(
-    const engine::System& system, std::unique_ptr<Platform> platform,
+    const platform::System& system, std::unique_ptr<Platform> platform,
     common::GraphicsApi graphicsApi) {
   Core core = Core::create(graphicsApi, std::move(platform));
 
@@ -325,34 +326,36 @@ std::unique_ptr<common::Presentation> Presentation::create(
       core.getXrInstance(), core.getXrSystemId(),
       {XR_VIEW_CONFIGURATION_TYPE_PRIMARY_QUAD_VARJO, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO,
        XR_VIEW_CONFIGURATION_TYPE_PRIMARY_MONO});
-  std::optional<int64_t> format = core.getGraphicsPlugin().selectFirstSupportedSwapchainFormat(core.getXrSession(),
-                                                                                      {common::Format::FORMAT_B8G8R8A8_SRGB, common::Format::FORMAT_R8G8B8A8_SRGB});
+  std::optional<int64_t> format = core.getGraphicsPlugin().selectFirstSupportedSwapchainFormat(
+      core.getXrSession(),
+      {common::Format::FORMAT_B8G8R8A8_SRGB, common::Format::FORMAT_R8G8B8A8_SRGB});
   if (!format.has_value()) {
     throw std::runtime_error("Could not find the supported format for the swapchain.");
   }
-  const std::vector<SwapchainGroup> swapchainGroups = createSwapchainGroups(core.getXrInstance(),
-                                                                            core.getXrSystemId(), viewConfigType);
+  const std::vector<SwapchainGroup> swapchainGroups =
+      createSwapchainGroups(core.getXrInstance(), core.getXrSystemId(), viewConfigType);
   std::vector<Swapchain> swapchains;
   swapchains.reserve(swapchainGroups.size());
   for (const SwapchainGroup& swapchainGroup : swapchainGroups) {
     const XrViewConfigurationView& configurationView = swapchainGroup.configurationView;
     std::span<const uint32_t> viewIndices = swapchainGroup.viewIndices;
-    Swapchain& swapchain = swapchains.emplace_back(SwapchainBuilder()
-        .withUsage(XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT)
-        .withFormat(*format)
-        .withSampleCount(configurationView.recommendedSwapchainSampleCount)
-        .withExtent(configurationView.recommendedImageRectWidth, configurationView.recommendedImageRectHeight)
-        .withFaceCount(1)
-        .withArraySize(static_cast<uint32_t>(viewIndices.size()))
-        .withMipCount(1)
-        .build(core.getXrSession()));
+    Swapchain& swapchain = swapchains.emplace_back(
+        SwapchainBuilder()
+            .withUsage(XR_SWAPCHAIN_USAGE_COLOR_ATTACHMENT_BIT)
+            .withFormat(*format)
+            .withSampleCount(configurationView.recommendedSwapchainSampleCount)
+            .withExtent(configurationView.recommendedImageRectWidth,
+                        configurationView.recommendedImageRectHeight)
+            .withFaceCount(1)
+            .withArraySize(static_cast<uint32_t>(viewIndices.size()))
+            .withMipCount(1)
+            .build(core.getXrSession()));
     core.getGraphicsPlugin().createSwapchainContext(
         swapchain.getSwapchain(), *format, configurationView.recommendedImageRectWidth,
         configurationView.recommendedImageRectHeight, viewIndices.size());
   }
   return std::unique_ptr<common::Presentation>(new Presentation(
-      system, std::move(core), communicationLayer, viewConfigType,
-      std::move(swapchains)));
+      system, std::move(core), communicationLayer, viewConfigType, std::move(swapchains)));
 }
 
 bool Presentation::pollActionsAndEvents() {

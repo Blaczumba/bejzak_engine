@@ -3,8 +3,10 @@
 #include <android/asset_manager.h>
 #include <string>
 
-#include "file_loader.h"
 #include "lib/buffer/buffer.h"
+#include "platform/file_loader/file_loader.h"
+
+namespace platform {
 
 class AndroidFileLoader : public FileLoader {
 public:
@@ -19,3 +21,5 @@ public:
 private:
   AAssetManager* _assetManager;
 };
+
+}  // namespace platform

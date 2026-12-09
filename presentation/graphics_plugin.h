@@ -4,7 +4,7 @@
 
 #include "common/abstractions/contexts.h"
 #include "common/abstractions/presentation_plugin.h"
-#include "engine/system.h"
+#include "platform/system.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace presentation {
@@ -16,7 +16,7 @@ public:
   virtual common::PresentationPlugin& getPresentationPlugin() = 0;
 
   virtual std::unique_ptr<common::GraphicsContext> createGraphicsContext(
-      const engine::System& system,
+      const platform::System& system,
       std::shared_ptr<engine::PresentationGraphicsCommunication> cummunication) = 0;
 };
 

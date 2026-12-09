@@ -5,8 +5,10 @@
 #include <string>
 #include <string_view>
 
-#include "file_loader.h"
 #include "lib/buffer/buffer.h"
+#include "platform/file_loader/file_loader.h"
+
+namespace platform {
 
 class StandardFileLoader : public FileLoader {
 public:
@@ -16,3 +18,5 @@ public:
 
   ~StandardFileLoader() override = default;
 };
+
+}  // namespace platform

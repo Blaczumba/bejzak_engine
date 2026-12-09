@@ -4,7 +4,6 @@
 #include <typeindex>
 
 #include "common/abstractions/graphics_context.h"
-#include "common/file/file_loader.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace common {

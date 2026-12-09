@@ -3,8 +3,7 @@
 #include <memory>
 #include <vulkan/vulkan.h>
 
-#include "common/window/window.h"
-#include "vulkan/vulkan.h"
+#include "platform/window/window.h"
 #include "vulkan/wrapper/instance/instance.h"
 
 class Surface {
@@ -13,7 +12,7 @@ class Surface {
 public:
   Surface() = default;
 
-  static Surface create(const Instance& instance, const Window& window);
+  static Surface create(const Instance& instance, const platform::Window& window);
 
   Surface(Surface&& other) noexcept;
 

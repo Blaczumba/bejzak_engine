@@ -3,7 +3,9 @@
 #include <android_native_app_glue.h>
 #include <span>
 
-#include "common/window/window.h"
+#include "platform/window/window.h"
+
+namespace platform {
 
 class WindowAndroid : public Window {
 public:
@@ -26,3 +28,5 @@ private:
 
   const std::function<bool()> _timeout;
 };
+
+}  // namespace platform

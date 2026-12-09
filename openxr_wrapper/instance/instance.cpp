@@ -2,9 +2,9 @@
 
 #include <cassert>
 #include <memory>
-#include <utility>
-#include <unordered_set>
 #include <openxr/openxr.h>
+#include <unordered_set>
+#include <utility>
 
 #include "openxr_wrapper/platform/platform.h"
 #include "openxr_wrapper/util/check.h"
@@ -19,15 +19,15 @@ Instance::~Instance() {
   }
 }
 
-Instance Instance::create(
-    std::string_view engineName, const XrBaseInStructure* platformBinding, std::span<const char* const> extensions) {
+Instance Instance::create(std::string_view engineName, const XrBaseInStructure* platformBinding,
+                          std::span<const char* const> extensions) {
   assert(engineName.size() < XR_MAX_APPLICATION_NAME_SIZE);
   XrInstanceCreateInfo create_info = {
-      .type = XR_TYPE_INSTANCE_CREATE_INFO,
-      .next = platformBinding,
-      .applicationInfo = {.apiVersion = XR_CURRENT_API_VERSION},
-      .enabledExtensionCount = static_cast<uint32_t>(extensions.size()),
-      .enabledExtensionNames = extensions.data()};
+    .type = XR_TYPE_INSTANCE_CREATE_INFO,
+    .next = platformBinding,
+    .applicationInfo = {.apiVersion = XR_CURRENT_API_VERSION},
+    .enabledExtensionCount = static_cast<uint32_t>(extensions.size()),
+    .enabledExtensionNames = extensions.data()};
   std::memcpy(create_info.applicationInfo.applicationName, engineName.data(), engineName.size());
   XrInstance instance;
   CHECK_XRCMD(xrCreateInstance(&create_info, &instance), "Failed to create XrInstance.");
@@ -35,21 +35,23 @@ Instance Instance::create(
 }
 
 std::unique_ptr<Instance> Instance::createPtr(
-    std::string_view engineName, const XrBaseInStructure* platformExtension, std::span<const char* const> extensions) {
+    std::string_view engineName, const XrBaseInStructure* platformExtension,
+    std::span<const char* const> extensions) {
   assert(engineName.size() < XR_MAX_APPLICATION_NAME_SIZE);
   XrInstanceCreateInfo create_info = {
-      .type = XR_TYPE_INSTANCE_CREATE_INFO,
-      .next = platformExtension,
-      .applicationInfo = {.apiVersion = XR_CURRENT_API_VERSION},
-      .enabledExtensionCount = static_cast<uint32_t>(extensions.size()),
-      .enabledExtensionNames = extensions.data()};
+    .type = XR_TYPE_INSTANCE_CREATE_INFO,
+    .next = platformExtension,
+    .applicationInfo = {.apiVersion = XR_CURRENT_API_VERSION},
+    .enabledExtensionCount = static_cast<uint32_t>(extensions.size()),
+    .enabledExtensionNames = extensions.data()};
   std::memcpy(create_info.applicationInfo.applicationName, engineName.data(), engineName.size());
   XrInstance instance;
   CHECK_XRCMD(xrCreateInstance(&create_info, &instance), "Failed to create XrInstance.");
   return std::unique_ptr<Instance>(new Instance(instance));
 }
 
-Instance::Instance(Instance&& other) noexcept : _instance(std::exchange(other._instance, XR_NULL_HANDLE)) {}
+Instance::Instance(Instance&& other) noexcept
+  : _instance(std::exchange(other._instance, XR_NULL_HANDLE)) {}
 
 Instance& Instance::operator=(Instance&& other) noexcept {
   if (this == &other) {

@@ -4,6 +4,7 @@
 #include <functional>
 #include <glm/glm.hpp>
 
+namespace platform {
 namespace Keyboard {
 
 enum class Key : uint16_t {
@@ -170,3 +171,5 @@ public:
 
   virtual void freeCursor() const = 0;
 };
+
+}  // namespace platform

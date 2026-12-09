@@ -1,12 +1,11 @@
 #include "presentation/native_swapchain_presentation.h"
 
 #include "presentation/graphics_plugin.h"
-#include "vulkan/graphics_context/graphics_context.h"
 
 namespace presentation {
 
 NativeSwapchainPresentation::NativeSwapchainPresentation(
-    const engine::System& system, std::unique_ptr<GraphicsPlugin> graphicsPlugin)
+    const platform::System& system, std::unique_ptr<GraphicsPlugin> graphicsPlugin)
   : _system(system), _graphicsPlugin(std::move(graphicsPlugin)),
     _presentationPlugin(_graphicsPlugin->getPresentationPlugin()),
     _communicationLayer(engine::PresentationGraphicsCommunication::create(1)) {}

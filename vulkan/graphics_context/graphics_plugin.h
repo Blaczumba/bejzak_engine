@@ -1,10 +1,9 @@
 #pragma once
 
 #include <memory>
-#include <vulkan/vulkan.h>
 
 #include "common/abstractions/graphics_context.h"
-#include "common/window/window.h"
+#include "platform/window/window.h"
 #include "presentation/graphics_plugin.h"
 #include "vulkan/graphics_context/presentation_plugin.h"
 #include "vulkan/wrapper/debug_messenger/debug_messenger.h"
@@ -16,7 +15,7 @@
 namespace vlkn {
 
 class GraphicsPlugin : public presentation::GraphicsPlugin {
-  GraphicsPlugin(std::shared_ptr<Window> window, std::shared_ptr<Instance> instance,
+  GraphicsPlugin(std::shared_ptr<platform::Window> window, std::shared_ptr<Instance> instance,
                  std::shared_ptr<DebugMessenger> debugMessenger, Surface&& surface,
                  std::shared_ptr<PhysicalDevice> physicalDevice,
                  PhysicalDeviceOptionalExtendedFeatures optionalExtendedFeatures,
@@ -24,18 +23,18 @@ class GraphicsPlugin : public presentation::GraphicsPlugin {
                  std::shared_ptr<PresentationPlugin> presentationPlugin) noexcept;
 
 public:
-  static std::unique_ptr<GraphicsPlugin> create(std::shared_ptr<Window> window);
+  static std::unique_ptr<GraphicsPlugin> create(std::shared_ptr<platform::Window> window);
 
   ~GraphicsPlugin() = default;
 
   common::PresentationPlugin& getPresentationPlugin() override;
 
   std::unique_ptr<common::GraphicsContext> createGraphicsContext(
-      const engine::System& system,
+      const platform::System& system,
       std::shared_ptr<engine::PresentationGraphicsCommunication> cummunication) override;
 
 private:
-  std::shared_ptr<Window> _window;
+  std::shared_ptr<platform::Window> _window;
 
   std::shared_ptr<Instance> _instance;
   std::shared_ptr<DebugMessenger> _debugMessenger;

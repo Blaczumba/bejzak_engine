@@ -6,7 +6,7 @@
 
 #include "lib/buffer/buffer.h"
 
-namespace common {
+namespace platform {
 
 struct Fov {
   float angleLeft;
@@ -30,4 +30,4 @@ public:
   virtual std::optional<EyeTrackingInfo>* getEyeTrackingInfo() const = 0;
 };
 
-}  // namespace common
+}  // namespace platform

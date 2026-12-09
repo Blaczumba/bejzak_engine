@@ -65,7 +65,7 @@ struct PrimitiveAssets {
 
 struct LoadContext {
   AssetManager& assetManager;
-  const FileLoader& fileLoader;
+  const platform::FileLoader& fileLoader;
   std::shared_ptr<SharedData> sharedData;
   std::string baseDir;
   std::string sourceName;  // file path (or base dir) used to key embedded images
@@ -392,7 +392,7 @@ void processNode(LoadContext& ctx, int nodeIndex, const glm::mat4& parentTransfo
 }
 
 std::vector<AssetData> collectAssets(
-    AssetManager& assetManager, const FileLoader& fileLoader,
+    AssetManager& assetManager, const platform::FileLoader& fileLoader,
     std::shared_ptr<SharedData> sharedData, std::string baseDir, std::string sourceName) {
   LoadContext ctx{
     .assetManager = assetManager,
@@ -426,7 +426,8 @@ std::string lowercaseExtension(const std::string& filePath) {
 }  // namespace
 
 std::vector<AssetData> LoadGltfFromFile(
-    common::AssetManager& assetManager, const FileLoader& fileLoader, const std::string& filePath) {
+    common::AssetManager& assetManager, const platform::FileLoader& fileLoader,
+    const std::string& filePath) {
   auto sharedData = std::make_shared<SharedData>();
   tinygltf::TinyGLTF loader;
   std::string error, warning;
@@ -451,8 +452,8 @@ std::vector<AssetData> LoadGltfFromFile(
 }
 
 std::vector<AssetData> LoadGltfFromString(
-    common::AssetManager& assetManager, const FileLoader& fileLoader, const std::string& dataString,
-    const std::string& baseDir) {
+    common::AssetManager& assetManager, const platform::FileLoader& fileLoader,
+    const std::string& dataString, const std::string& baseDir) {
   auto sharedData = std::make_shared<SharedData>();
   tinygltf::TinyGLTF loader;
   std::string error, warning;

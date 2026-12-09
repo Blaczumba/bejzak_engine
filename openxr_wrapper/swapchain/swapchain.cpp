@@ -59,7 +59,7 @@ XrExtent2Di Swapchain::getXrExtent2Di() const noexcept {
   return {static_cast<int32_t>(_width), static_cast<int32_t>(_height)};
 }
 
-SwapchainBuilder&& SwapchainBuilder::withUsage(XrSwapchainUsageFlags usage) && noexcept  {
+SwapchainBuilder&& SwapchainBuilder::withUsage(XrSwapchainUsageFlags usage) && noexcept {
   _createInfo.usageFlags = usage;
   return std::move(*this);
 }

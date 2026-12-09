@@ -6,8 +6,8 @@
 #include <string>
 
 #include "common/abstractions/asset_manager.h"
-#include "common/file/file_loader.h"
 #include "common/model_loader/model_loader.h"
+#include "platform/file_loader/file_loader.h"
 
 namespace common {
 
@@ -16,10 +16,11 @@ void setAssetmanager(AAssetManager* assetManager);
 #endif
 
 std::vector<AssetData> LoadGltfFromFile(
-    common::AssetManager& assetManager, const FileLoader& fileLaoder, const std::string& filePath);
+    common::AssetManager& assetManager, const platform::FileLoader& fileLoader,
+    const std::string& filePath);
 
 std::vector<AssetData> LoadGltfFromString(
-    common::AssetManager& assetManager, const FileLoader& fileLaoder, const std::string& dataString,
-    const std::string& baseDir);
+    common::AssetManager& assetManager, const platform::FileLoader& fileLoader,
+    const std::string& dataString, const std::string& baseDir);
 
 }  // namespace common

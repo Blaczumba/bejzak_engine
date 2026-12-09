@@ -1,12 +1,12 @@
 #include "openxr_wrapper/core/core.h"
 
 #include <cassert>
+#include <format>
 #include <memory>
 #include <ranges>
-#include <format>
 
 #ifdef XR_USE_GRAPHICS_API_VULKAN
-#include "openxr_wrapper/graphics_plugin/graphics_plugin_vulkan.h"
+  #include "openxr_wrapper/graphics_plugin/graphics_plugin_vulkan.h"
 #endif
 #include "lib/buffer/buffer.h"
 #include "openxr_wrapper/util/check.h"
@@ -22,8 +22,7 @@ std::span<const char* const> getGraphicsExtensions() {
   throw std::runtime_error("No supported graphics API detected.");
 }
 
-std::unique_ptr<GraphicsPlugin> createGraphicsPlugin(
-    XrInstance instance, XrSystemId system) {
+std::unique_ptr<GraphicsPlugin> createGraphicsPlugin(XrInstance instance, XrSystemId system) {
 #ifdef XR_USE_GRAPHICS_API_VULKAN
   return GraphicsPluginVulkan::create(instance, system);
 #endif
@@ -52,18 +51,23 @@ std::unordered_set<std::string> getSupportedOpenXRExtensions() {
   return extensionSet;
 }
 
-std::vector<const char*> mergeExtensions(const std::unordered_set<std::string>& supportedExtensions, std::span<const char* const> platformExtensions, std::span<const char* const> graphicsExtensions, std::span<const char* const> userExtensions) {
+std::vector<const char*> mergeExtensions(
+    const std::unordered_set<std::string>& supportedExtensions,
+    std::span<const char* const> platformExtensions,
+    std::span<const char* const> graphicsExtensions, std::span<const char* const> userExtensions) {
   std::vector<const char*> extensions;
   extensions.reserve(platformExtensions.size() + graphicsExtensions.size() + userExtensions.size());
   for (const char* const extension : platformExtensions) {
     if (!supportedExtensions.contains(extension)) {
-      throw std::runtime_error(std::format("OpenXR does not support {} which is a platform extension.", extension));
+      throw std::runtime_error(
+          std::format("OpenXR does not support {} which is a platform extension.", extension));
     }
     extensions.push_back(extension);
   }
   for (const char* const extension : graphicsExtensions) {
     if (!supportedExtensions.contains(extension)) {
-      throw std::runtime_error(std::format("OpenXR does not support {} which is a graphics extension.", extension));
+      throw std::runtime_error(
+          std::format("OpenXR does not support {} which is a graphics extension.", extension));
     }
     extensions.push_back(extension);
   }
@@ -78,27 +82,33 @@ std::vector<const char*> mergeExtensions(const std::unordered_set<std::string>& 
 
 }  // namespace
 
-Core::Core(std::unique_ptr<Platform> platform, Instance&& instance, System&& system, std::unique_ptr<GraphicsPlugin> graphicsPlugin, Session&& session, std::unordered_set<std::string>&& enabledExtensions) noexcept
-  : _platform(std::move(platform)), _instance(std::move(instance)), _system(std::move(system)), _graphicsPlugin(std::move(graphicsPlugin)),
-    _session(std::move(session)), _extensions(std::move(enabledExtensions)) {}
+Core::Core(std::unique_ptr<Platform> platform, Instance&& instance, System&& system,
+           std::unique_ptr<GraphicsPlugin> graphicsPlugin, Session&& session,
+           std::unordered_set<std::string>&& enabledExtensions) noexcept
+  : _platform(std::move(platform)), _instance(std::move(instance)), _system(std::move(system)),
+    _graphicsPlugin(std::move(graphicsPlugin)), _session(std::move(session)),
+    _extensions(std::move(enabledExtensions)) {}
 
 Core Core::create(common::GraphicsApi graphicsApi, std::unique_ptr<Platform> platform) {
   const std::unordered_set<std::string> supportedExtensions = getSupportedOpenXRExtensions();
   static constexpr const char* userExtensions[] = {XR_EXT_EYE_GAZE_INTERACTION_EXTENSION_NAME};
-  std::vector<const char*> extensions = mergeExtensions(supportedExtensions, platform->getExtensions(), getGraphicsExtensions(), userExtensions);
-  Instance instance =
-      Instance::create("BejzakEngine", platform->getBinding(), extensions);
+  std::vector<const char*> extensions = mergeExtensions(
+      supportedExtensions, platform->getExtensions(), getGraphicsExtensions(), userExtensions);
+  Instance instance = Instance::create("BejzakEngine", platform->getBinding(), extensions);
   System system = System::create(instance.getXrInstance());
   std::unique_ptr<GraphicsPlugin> graphicsPlugin =
       createGraphicsPlugin(instance.getXrInstance(), system.getXrSystemId());
-  Session session = Session::create(instance.getXrInstance(),
-                                    system.getXrSystemId(), graphicsPlugin->getBinding());
-  return Core(std::move(platform), std::move(instance), std::move(system), std::move(graphicsPlugin), std::move(session), {extensions.cbegin(), extensions.cend()});
+  Session session = Session::create(
+      instance.getXrInstance(), system.getXrSystemId(), graphicsPlugin->getBinding());
+  return Core(std::move(platform), std::move(instance), std::move(system),
+              std::move(graphicsPlugin), std::move(session),
+              {extensions.cbegin(), extensions.cend()});
 }
 
-Core::Core(Core&& other) noexcept : _platform(std::move(other._platform)), _instance(std::move(other._instance)),
-  _system(std::move(other._system)), _graphicsPlugin(std::move(other._graphicsPlugin)),
-                                    _session(std::move(other._session)), _extensions(std::move(other._extensions)) {}
+Core::Core(Core&& other) noexcept
+  : _platform(std::move(other._platform)), _instance(std::move(other._instance)),
+    _system(std::move(other._system)), _graphicsPlugin(std::move(other._graphicsPlugin)),
+    _session(std::move(other._session)), _extensions(std::move(other._extensions)) {}
 
 Core& Core::operator=(Core&& other) noexcept {
   if (this == &other) {
@@ -127,7 +137,8 @@ XrSystemId Core::getXrSystemId() const noexcept {
 }
 
 GraphicsPlugin& Core::getGraphicsPlugin() const noexcept {
-  assert(_graphicsPlugin != nullptr && "Graphics Plugin must be initiated during the creation of xrw::Core.");
+  assert(_graphicsPlugin != nullptr
+         && "Graphics Plugin must be initiated during the creation of xrw::Core.");
   return *_graphicsPlugin;
 }
 

@@ -108,6 +108,7 @@ add_library(${ENGINE_NAME} INTERFACE)
 add_subdirectory(lib)
 
 add_subdirectory(common)
+add_subdirectory(platform)
 add_subdirectory(engine)
 add_subdirectory(presentation)
 set(COMMON_ENGINE_NAME ${ENGINE_NAME}COMMON)
@@ -116,11 +117,13 @@ target_include_directories(${COMMON_ENGINE_NAME} INTERFACE
     ${PROJECT_SOURCE_DIR}
 )
 target_link_libraries(${COMMON_ENGINE_NAME} INTERFACE
-    CommonCamera CommonInputManager CommonECS
+    CommonCamera CommonECS
     CommonObject CommonUtil
-    CommonScene CommonFileLoader
+    CommonScene CommonFile
     CommonModelLoader CommonMath CommonBuffer
     CommonAbstractions CommonRef CommonNetworking
+
+    PlatformWindow PlatformInputManager PlatformFileLoader
 
     # Move it to other place
     Engine Presentation

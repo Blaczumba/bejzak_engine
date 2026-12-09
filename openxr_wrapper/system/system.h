@@ -17,7 +17,7 @@ public:
 
   XrSystemId getXrSystemId() const;
 
- private:
+private:
   XrSystemId _systemId = XR_NULL_SYSTEM_ID;
 };
 

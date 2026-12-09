@@ -10,13 +10,13 @@
 #include <unordered_set>
 #include <vulkan/vulkan.h>
 
-#include "common/util/engine_exception.h"
 #include "common/format.h"
-#include "vulkan/lib/format.h"
+#include "common/util/engine_exception.h"
 #include "lib/buffer/buffer.h"
 #include "openxr_wrapper/util/check.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 #include "vulkan/graphics_context/graphics_context.h"
+#include "vulkan/lib/format.h"
 #include "vulkan/wrapper/command_buffer/command_buffer.h"
 #include "vulkan/wrapper/debug_messenger/debug_messenger.h"
 #include "vulkan/wrapper/debug_messenger/debug_messenger_utils.h"
@@ -220,9 +220,8 @@ lib::Buffer<int64_t> enumerateSwapchainFormats(XrSession session) {
   CHECK_XRCMD(xrEnumerateSwapchainFormats(session, 0, &formatCount, nullptr),
               "Failed to xrEnumerateSwapchainFormats.");
   lib::Buffer<int64_t> swapchainFormats(formatCount);
-  CHECK_XRCMD(xrEnumerateSwapchainFormats(
-      session, static_cast<uint32_t>(swapchainFormats.size()),
-      &formatCount, swapchainFormats.data()),
+  CHECK_XRCMD(xrEnumerateSwapchainFormats(session, static_cast<uint32_t>(swapchainFormats.size()),
+                                          &formatCount, swapchainFormats.data()),
               "Failed to xrEnumerateSwapchainFormats.");
   return swapchainFormats;
 }
@@ -291,8 +290,8 @@ const XrBaseInStructure* GraphicsPluginVulkan::getBinding() const {
   return reinterpret_cast<const XrBaseInStructure*>(&_graphicsBinding);
 }
 
-std::optional<int64_t> GraphicsPluginVulkan::selectFirstSupportedSwapchainFormat(XrSession session,
-                                                                                 std::initializer_list<common::Format> formats) const {
+std::optional<int64_t> GraphicsPluginVulkan::selectFirstSupportedSwapchainFormat(
+    XrSession session, std::initializer_list<common::Format> formats) const {
   lib::Buffer<int64_t> swapchainFormats = enumerateSwapchainFormats(session);
   for (common::Format format : formats) {
     const int64_t translatedFormat = vlkn::translateFormat(format);
@@ -305,9 +304,11 @@ std::optional<int64_t> GraphicsPluginVulkan::selectFirstSupportedSwapchainFormat
   return std::nullopt;
 }
 
-std::optional<int64_t> GraphicsPluginVulkan::isSupportedSwapchainFormat(XrSession session, common::Format format) const {
+std::optional<int64_t> GraphicsPluginVulkan::isSupportedSwapchainFormat(
+    XrSession session, common::Format format) const {
   lib::Buffer<int64_t> swapchainFormats = enumerateSwapchainFormats(session);
-  auto it = std::find(swapchainFormats.cbegin(), swapchainFormats.cend(), vlkn::translateFormat(format));
+  auto it =
+      std::find(swapchainFormats.cbegin(), swapchainFormats.cend(), vlkn::translateFormat(format));
   if (it != swapchainFormats.cend()) {
     return *it;
   }
@@ -370,7 +371,7 @@ void GraphicsPluginVulkan::createResources() {}
 
 std::unique_ptr<common::GraphicsContext> GraphicsPluginVulkan::createGraphicsContext(
     std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
-    const FileLoader& fileLoader) {
+    const platform::FileLoader& fileLoader) {
   return vlkn::GraphicsContext<true>::create(
       _instance, _debugMessenger, _physicalDevice, _logicalDevice, _extendedFeatures, fileLoader,
       std::move(communicationLayer), nullptr);

@@ -5,10 +5,10 @@
 #include <span>
 #include <string_view>
 
-#include "common/input_manager/mouse_keyboard_manager.h"
-#include "window.h"
+#include "platform/input_manager/mouse_keyboard_manager.h"
+#include "platform/window/window.h"
 
-class MouseKeyboardManagerGlfw;
+namespace platform {
 
 class WindowGlfw : public Window, public std::enable_shared_from_this<const WindowGlfw> {
   GLFWwindow* _window;
@@ -30,3 +30,5 @@ public:
 
   std::unique_ptr<const MouseKeyboardManager> createMouseKeyboardManager() const;
 };
+
+}  // namespace platform

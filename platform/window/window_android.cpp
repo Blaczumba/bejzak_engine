@@ -1,7 +1,9 @@
-#include "common/window/window_android.h"
+#include "platform/window/window_android.h"
 
 #include <android_native_app_glue.h>
 #include <span>
+
+namespace platform {
 
 WindowAndroid::WindowAndroid(android_app& app, std::function<bool()>&& timeout) noexcept
   : _app(app), _timeout(std::move(timeout)) {}
@@ -38,3 +40,5 @@ std::span<const char* const> WindowAndroid::getVulkanExtensions() const {
 void* WindowAndroid::getNativeHandler() const {
   return _app.window;
 }
+
+}  // namespace platform

@@ -60,7 +60,8 @@ class GraphicsContext final : public common::GraphicsContext {
   GraphicsContext(
       std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
       std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
-      PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const FileLoader& fileLoader,
+      PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
+      const platform::FileLoader& fileLoader,
       std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
       std::shared_ptr<PresentationPlugin> presentationPlugin);
 
@@ -68,7 +69,8 @@ public:
   static std::unique_ptr<common::GraphicsContext> create(
       std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
       std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
-      PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const FileLoader& fileLoader,
+      PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
+      const platform::FileLoader& fileLoader,
       std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
       std::shared_ptr<PresentationPlugin> presentationPlugin = nullptr);
 
@@ -97,7 +99,7 @@ private:
   std::shared_ptr<PresentationPlugin> _presentationPlugin;
   std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;
 
-  const FileLoader& _fileLoader;
+  const platform::FileLoader& _fileLoader;
 
   uint8_t _currentFrame = 0;
 

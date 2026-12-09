@@ -1,9 +1,9 @@
-#include "engine/system.h"
+#include "platform/system.h"
 
 #include <cassert>
 #include <memory>
 
-namespace engine {
+namespace platform {
 
 System::System(std::unique_ptr<FileLoader> fileLoader) noexcept
   : _fileLoader(std::move(fileLoader)) {}
@@ -13,4 +13,4 @@ const FileLoader& System::getFileLoader() const noexcept {
   return *_fileLoader;
 }
 
-}  // namespace engine
+}  // namespace platform

@@ -23,7 +23,7 @@ public:
   void setPosition(const glm::vec3& pos);
 
   void updateFromKeyboard(
-      const MouseKeyboardManager& mouseKeyboardManager, float deltaTime) override;
+      const platform::MouseKeyboardManager& mouseKeyboardManager, float deltaTime) override;
 
 private:
   void move(glm::vec3 direction);

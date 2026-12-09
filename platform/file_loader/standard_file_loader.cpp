@@ -1,4 +1,4 @@
-#include "standard_file_loader.h"
+#include "platform/file_loader/standard_file_loader.h"
 
 #include <format>
 #include <fstream>
@@ -6,6 +6,8 @@
 #include <string_view>
 
 #include "lib/buffer/buffer.h"
+
+namespace platform {
 
 lib::Buffer<std::byte> StandardFileLoader::loadFileToBuffer(std::string_view filePath) const {
   std::ifstream file(filePath.data(), std::ios::ate | std::ios::binary);
@@ -41,3 +43,5 @@ std::string StandardFileLoader::loadFileToString(std::string_view filePath) cons
 
   return buffer;
 }
+
+}  // namespace platform
