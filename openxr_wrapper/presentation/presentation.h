@@ -7,7 +7,6 @@
 #include <span>
 
 #include "common/abstractions/graphics_context.h"
-#include "common/abstractions/presentation.h"
 #include "openxr_wrapper/action/action.h"
 #include "openxr_wrapper/action/action_set.h"
 #include "openxr_wrapper/core/core.h"
@@ -17,6 +16,7 @@
 #include "openxr_wrapper/space/space.h"
 #include "openxr_wrapper/swapchain/swapchain.h"
 #include "platform/system.h"
+#include "presentation/presentation.h"
 #include "presentation_graphics_communication/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
@@ -75,13 +75,13 @@ private:
   std::optional<Data> _data;
 };
 
-class Presentation final : public common::Presentation {
+class Presentation final : public presentation::Presentation {
   Presentation(const platform::System& system, Core&& core,
                std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
                XrViewConfigurationType viewConfigType, std::vector<Swapchain>&& swapchains);
 
 public:
-  static std::unique_ptr<common::Presentation> create(
+  static std::unique_ptr<presentation::Presentation> create(
       const platform::System& system, std::unique_ptr<Platform> platform,
       common::GraphicsApi graphicsApi);
 

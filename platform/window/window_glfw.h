@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <expected>
 #include <GLFW/glfw3.h>
 #include <memory>
 #include <span>
@@ -10,13 +12,28 @@
 
 namespace platform {
 
-class WindowGlfw : public Window, public std::enable_shared_from_this<const WindowGlfw> {
-  GLFWwindow* _window;
+class WindowGlfw final : public Window {
+  WindowGlfw(GLFWwindow* window) noexcept;
 
 public:
-  WindowGlfw(std::string_view windowName, uint32_t width, uint32_t height, bool fullscreen);
+  WindowGlfw() noexcept = default;
 
   ~WindowGlfw() override;
+
+  WindowGlfw(WindowGlfw&& other) noexcept;
+
+  WindowGlfw& operator=(WindowGlfw&& other) noexcept;
+
+  enum class Error : uint8_t {
+    LIBRARY_INIT_FAILED = 0,
+    WINDOW_CREATION_FAILED = 1
+  };
+
+  static std::expected<WindowGlfw, Error> create(
+      std::string_view windowName, uint32_t width, uint32_t height, bool fullscreen);
+
+  static std::expected<std::unique_ptr<WindowGlfw>, Error> createPtr(
+      std::string_view windowName, uint32_t width, uint32_t height, bool fullscreen);
 
   bool shouldClose() const override;
 
@@ -29,6 +46,9 @@ public:
   void* getNativeHandler() const override;
 
   std::unique_ptr<const MouseKeyboardManager> createMouseKeyboardManager() const;
+
+private:
+  GLFWwindow* _window = nullptr;
 };
 
 }  // namespace platform

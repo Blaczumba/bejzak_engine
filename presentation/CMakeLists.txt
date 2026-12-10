@@ -1,4 +1,4 @@
-add_library(Presentation graphics_plugin.h native_swapchain_presentation.h native_swapchain_presentation.cpp)
+add_library(Presentation presentation.h graphics_plugin.h native_swapchain_presentation.h native_swapchain_presentation.cpp)
 
 target_link_libraries(Presentation PRIVATE CommonAbstractions Platform)
 

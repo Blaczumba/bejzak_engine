@@ -2,7 +2,7 @@
 
 #include <bitset>
 
-#include "common/abstractions/presentation.h"
+#include "presentation/presentation.h"
 #include "platform/input_manager/mouse_keyboard_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
@@ -10,7 +10,7 @@ namespace engine {
 
 class InputManager {
 public:
-  InputManager(common::Presentation& presentation) noexcept;
+  InputManager(presentation::Presentation& presentation) noexcept;
 
   void setMouseKeyboardManager(
       std::unique_ptr<const platform::MouseKeyboardManager> mouseKeyboardManager) noexcept;
@@ -25,7 +25,7 @@ public:
   std::optional<T>* registerListeningFor();
 
 private:
-  common::Presentation& _presentation;
+  presentation::Presentation& _presentation;
 
   std::unique_ptr<const platform::MouseKeyboardManager> _mouseKeyboardManager;
 };

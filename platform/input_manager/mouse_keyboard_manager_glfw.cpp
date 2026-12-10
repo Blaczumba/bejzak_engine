@@ -1,6 +1,7 @@
 #include "platform/input_manager/mouse_keyboard_manager_glfw.h"
 
 #include <array>
+#include <cassert>
 #include <GLFW/glfw3.h>
 
 #include "platform/input_manager/mouse_keyboard_manager.h"
@@ -153,46 +154,42 @@ constexpr std::array<Key, 349> fromGlfwToKey = [] {
 }  // namespace
 }  // namespace Keyboard
 
-MouseKeyboardManagerGlfw::MouseKeyboardManagerGlfw(
-    std::shared_ptr<const platform::WindowGlfw> window)
-  : _window(std::move(window)) {}
+MouseKeyboardManagerGlfw::MouseKeyboardManagerGlfw(const platform::WindowGlfw& window)
+  : _window(static_cast<GLFWwindow*>(window.getNativeHandler())) {
+  assert(_window != nullptr
+         && "WindowGlfw must be initialized before creating MouseKeyboardManagerGlfw.");
+}
 
 bool MouseKeyboardManagerGlfw::isPressed(Keyboard::Key key) const {
-  return glfwGetKey(static_cast<GLFWwindow*>(_window->getNativeHandler()),
-                    Keyboard::fromKeyToGlfw[static_cast<uint16_t>(key)])
-         == GLFW_PRESS;
+  return glfwGetKey(_window, Keyboard::fromKeyToGlfw[static_cast<uint16_t>(key)]) == GLFW_PRESS;
 }
 
 glm::vec2 MouseKeyboardManagerGlfw::getMousePosition() const {
   double x, y;
-  glfwGetCursorPos(static_cast<GLFWwindow*>(_window->getNativeHandler()), &x, &y);
+  glfwGetCursorPos(_window, &x, &y);
   return glm::vec2{x, y};
 }
 
 void MouseKeyboardManagerGlfw::setKeyboardCallback(Keyboard::Callback callback) const {
   static Keyboard::Callback keyCallback = callback;
-  glfwSetKeyCallback(static_cast<GLFWwindow*>(_window->getNativeHandler()),
-                     [](GLFWwindow* win, int key, int scancode, int action, int mods) {
-                       keyCallback(Keyboard::fromGlfwToKey[key], action);
-                     });
+  glfwSetKeyCallback(_window, [](GLFWwindow* win, int key, int scancode, int action, int mods) {
+    keyCallback(Keyboard::fromGlfwToKey[key], action);
+  });
 }
 
 void MouseKeyboardManagerGlfw::setMouseMoveCallback(Mouse::MoveCallback callback) const {
   static Mouse::MoveCallback mouseCallback = callback;
-  glfwSetCursorPosCallback(static_cast<GLFWwindow*>(_window->getNativeHandler()),
-                           [](GLFWwindow* win, double xPos, double yPos) {
-                             mouseCallback(xPos, yPos);
-                           });
+  glfwSetCursorPosCallback(_window, [](GLFWwindow* win, double xPos, double yPos) {
+    mouseCallback(xPos, yPos);
+  });
 }
 
 void MouseKeyboardManagerGlfw::absorbCursor() const {
-  glfwSetInputMode(
-      static_cast<GLFWwindow*>(_window->getNativeHandler()), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+  glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
 }
 
 void MouseKeyboardManagerGlfw::freeCursor() const {
-  glfwSetInputMode(
-      static_cast<GLFWwindow*>(_window->getNativeHandler()), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+  glfwSetInputMode(_window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 }
 
 }  // namespace platform

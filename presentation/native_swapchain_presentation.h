@@ -1,14 +1,14 @@
 #pragma once
 
 #include "common/abstractions/graphics_context.h"
-#include "common/abstractions/presentation.h"
 #include "common/abstractions/presentation_plugin.h"
 #include "platform/system.h"
 #include "presentation/graphics_plugin.h"
+#include "presentation/presentation.h"
 
 namespace presentation {
 
-class NativeSwapchainPresentation : public common::Presentation {
+class NativeSwapchainPresentation : public Presentation {
 public:
   NativeSwapchainPresentation(
       const platform::System& system, std::unique_ptr<GraphicsPlugin> graphicsPlugin);

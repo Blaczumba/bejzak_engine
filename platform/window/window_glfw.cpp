@@ -1,24 +1,102 @@
 #include "window_glfw.h"
 
+#include <expected>
+#include <memory>
+#include <mutex>
 #include <span>
+#include <utility>
 
 #include "platform/input_manager/mouse_keyboard_manager_glfw.h"
 
 namespace platform {
+namespace {
 
-WindowGlfw::WindowGlfw(
+class GlfwLibraryState {
+public:
+  GlfwLibraryState() = default;
+
+  ~GlfwLibraryState() {
+    if (_initialized) {
+      glfwTerminate();
+    }
+  }
+
+  bool tryInitialize() {
+    std::lock_guard<std::mutex> lock(_mutex);
+    if (!_initialized) {
+      if (glfwInit() == GLFW_FALSE) {
+        return false;
+      }
+      glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+      _initialized = true;
+    }
+    return true;
+  }
+
+private:
+  std::mutex _mutex;
+  bool _initialized{false};
+} glfwGlobalState;
+
+std::expected<GLFWwindow*, WindowGlfw::Error> createGlfwWindow(
     std::string_view windowName, uint32_t width, uint32_t height, bool fullscreen) {
-  glfwInit();
-  glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-  _window = glfwCreateWindow(
+  if (!glfwGlobalState.tryInitialize()) {
+    return std::unexpected(WindowGlfw::Error::LIBRARY_INIT_FAILED);
+  }
+  GLFWwindow* window = glfwCreateWindow(
       width, height, windowName.data(), fullscreen ? glfwGetPrimaryMonitor() : nullptr, nullptr);
+  if (!window) {
+    return std::unexpected(WindowGlfw::Error::WINDOW_CREATION_FAILED);
+  }
+  return window;
+}
 
+}  // namespace
+
+WindowGlfw::WindowGlfw(GLFWwindow* window) noexcept : _window(window) {
   glfwSetWindowUserPointer(_window, this);
 }
 
 WindowGlfw::~WindowGlfw() {
-  glfwDestroyWindow(_window);
-  glfwTerminate();
+  if (_window) {
+    glfwDestroyWindow(_window);
+  }
+}
+
+WindowGlfw::WindowGlfw(WindowGlfw&& other) noexcept
+  : _window(std::exchange(other._window, nullptr)) {}
+
+WindowGlfw& WindowGlfw::operator=(WindowGlfw&& other) noexcept {
+  if (this == &other) {
+    return *this;
+  }
+
+  if (_window) {
+    glfwDestroyWindow(_window);
+  }
+
+  _window = std::exchange(other._window, nullptr);
+  return *this;
+}
+
+std::expected<WindowGlfw, WindowGlfw::Error> WindowGlfw::create(
+    std::string_view windowName, uint32_t width, uint32_t height, bool fullscreen) {
+  std::expected<GLFWwindow*, Error> windowOrError =
+      createGlfwWindow(windowName, width, height, fullscreen);
+  if (windowOrError.has_value()) {
+    return WindowGlfw(windowOrError.value());
+  }
+  return std::unexpected(windowOrError.error());
+}
+
+std::expected<std::unique_ptr<WindowGlfw>, WindowGlfw::Error> WindowGlfw::createPtr(
+    std::string_view windowName, uint32_t width, uint32_t height, bool fullscreen) {
+  std::expected<GLFWwindow*, Error> windowOrError =
+      createGlfwWindow(windowName, width, height, fullscreen);
+  if (windowOrError.has_value()) {
+    return std::unique_ptr<WindowGlfw>(new WindowGlfw(windowOrError.value()));
+  }
+  return std::unexpected(windowOrError.error());
 }
 
 bool WindowGlfw::shouldClose() const {
@@ -47,7 +125,7 @@ void* WindowGlfw::getNativeHandler() const {
 }
 
 std::unique_ptr<const MouseKeyboardManager> WindowGlfw::createMouseKeyboardManager() const {
-  return std::make_unique<const MouseKeyboardManagerGlfw>(shared_from_this());
+  return std::make_unique<const MouseKeyboardManagerGlfw>(*this);
 }
 
 }  // namespace platform

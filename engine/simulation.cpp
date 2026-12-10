@@ -1,10 +1,10 @@
 #include "engine/simulation.h"
 
-#include "common/abstractions/presentation.h"
+#include "presentation/presentation.h"
 
 namespace engine {
 
-Simulation::Simulation(platform::Window& window, common::Presentation& presentation,
+Simulation::Simulation(platform::Window& window, presentation::Presentation& presentation,
                        FrameComposer& frameComposer, InputManager& inputManager) noexcept
   : _window(window), _presentation(presentation), _frameComposer(frameComposer),
     _graphicsContext(_presentation.createGraphicsContext()), _inputManager(inputManager) {}

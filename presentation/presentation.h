@@ -1,12 +1,14 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <typeindex>
 
 #include "common/abstractions/graphics_context.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
-namespace common {
+namespace presentation {
 
 class Presentation {
 public:
@@ -20,7 +22,7 @@ public:
 
   virtual ~Presentation() = default;
 
-  virtual std::unique_ptr<GraphicsContext> createGraphicsContext() = 0;
+  virtual std::unique_ptr<common::GraphicsContext> createGraphicsContext() = 0;
 
   virtual engine::PresentationGraphicsCommunication&
   getPresentationGraphicsCommunicationLayer() = 0;
@@ -42,4 +44,4 @@ protected:
   virtual const void* registerActionImpl(std::type_index index) = 0;
 };
 
-}  // namespace common
+}  // namespace presentation

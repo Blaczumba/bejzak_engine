@@ -7,7 +7,7 @@
 
 namespace platform {
 
-class WindowAndroid : public Window {
+class WindowAndroid final : public Window {
 public:
   WindowAndroid(android_app& app, std::function<bool()>&& timeout) noexcept;
 

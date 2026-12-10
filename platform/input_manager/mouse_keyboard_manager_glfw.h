@@ -1,17 +1,15 @@
 #pragma once
 
-#include <memory>
+#include <GLFW/glfw3.h>
 
 #include "platform/input_manager/mouse_keyboard_manager.h"
 #include "platform/window/window_glfw.h"
 
 namespace platform {
 
-class MouseKeyboardManagerGlfw : public MouseKeyboardManager {
-  std::shared_ptr<const platform::Window> _window;
-
+class MouseKeyboardManagerGlfw final : public MouseKeyboardManager {
 public:
-  MouseKeyboardManagerGlfw(std::shared_ptr<const platform::WindowGlfw> window);
+  MouseKeyboardManagerGlfw(const platform::WindowGlfw& window);
 
   bool isPressed(Keyboard::Key key) const override;
 
@@ -24,6 +22,9 @@ public:
   void absorbCursor() const override;
 
   void freeCursor() const override;
+
+private:
+  GLFWwindow* _window;
 };
 
 }  // namespace platform

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "common/abstractions/presentation.h"
+#include "presentation/presentation.h"
 #include "engine/frame_composer.h"
 #include "engine/input_manager.h"
 #include "engine/timer.h"
@@ -10,7 +10,7 @@ namespace engine {
 
 class Simulation {
 public:
-  Simulation(platform::Window& window, common::Presentation& presentation,
+  Simulation(platform::Window& window, presentation::Presentation& presentation,
              FrameComposer& frameComposer, InputManager& inputManager) noexcept;
 
   void run();
@@ -19,7 +19,7 @@ private:
   void update(float deltaTime);
 
   platform::Window& _window;
-  common::Presentation& _presentation;
+  presentation::Presentation& _presentation;
   FrameComposer& _frameComposer;
   std::unique_ptr<common::GraphicsContext> _graphicsContext;
 

@@ -313,7 +313,7 @@ Presentation::Presentation(
       registerActionImpl(typeid(engine::EyeTrackingInfo)));
 }
 
-std::unique_ptr<common::Presentation> Presentation::create(
+std::unique_ptr<presentation::Presentation> Presentation::create(
     const platform::System& system, std::unique_ptr<Platform> platform,
     common::GraphicsApi graphicsApi) {
   Core core = Core::create(graphicsApi, std::move(platform));
@@ -354,7 +354,7 @@ std::unique_ptr<common::Presentation> Presentation::create(
         swapchain.getSwapchain(), *format, configurationView.recommendedImageRectWidth,
         configurationView.recommendedImageRectHeight, viewIndices.size());
   }
-  return std::unique_ptr<common::Presentation>(new Presentation(
+  return std::unique_ptr<presentation::Presentation>(new Presentation(
       system, std::move(core), communicationLayer, viewConfigType, std::move(swapchains)));
 }
 
@@ -435,15 +435,15 @@ void Presentation::endFrame() {
   CHECK_XRCMD(xrEndFrame(_core.getXrSession(), &frameEndInfo), "Failed to xrEndFrame.");
 }
 
-common::Presentation::State Presentation::getState() const noexcept {
-  uint32_t mask = common::Presentation::State::NONE;
+presentation::Presentation::State Presentation::getState() const noexcept {
+  uint32_t mask = presentation::Presentation::State::NONE;
   if (_sessionRunning) {
-    mask |= common::Presentation::State::READY;
+    mask |= presentation::Presentation::State::READY;
   }
   if (_sessionFocused) {
-    mask |= common::Presentation::State::FOCUSED;
+    mask |= presentation::Presentation::State::FOCUSED;
   }
-  return static_cast<common::Presentation::State>(mask);
+  return static_cast<presentation::Presentation::State>(mask);
 }
 
 const void* Presentation::registerActionImpl(std::type_index index) {

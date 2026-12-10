@@ -9,20 +9,20 @@
 namespace vlkn {
 
 GraphicsPlugin::GraphicsPlugin(
-    std::shared_ptr<platform::Window> window, std::shared_ptr<Instance> instance,
+    std::shared_ptr<Instance> instance,
     std::shared_ptr<DebugMessenger> debugMessenger, Surface&& surface,
     std::shared_ptr<PhysicalDevice> physicalDevice,
     PhysicalDeviceOptionalExtendedFeatures optionalExtendedFeatures,
     std::shared_ptr<LogicalDevice> logicalDevice,
     std::shared_ptr<PresentationPlugin> presentationPlugin) noexcept
-  : _window(window), _instance(instance), _debugMessenger(debugMessenger),
+  : _instance(instance), _debugMessenger(debugMessenger),
     _surface(std::move(surface)), _physicalDevice(physicalDevice),
     _optionalExtendedFeatures(optionalExtendedFeatures), _logicalDevice(logicalDevice),
     _presentationPlugin(std::move(presentationPlugin)) {}
 
-std::unique_ptr<GraphicsPlugin> GraphicsPlugin::create(std::shared_ptr<platform::Window> window) {
+std::unique_ptr<GraphicsPlugin> GraphicsPlugin::create(platform::Window& window) {
   std::vector<const char*> requiredExtensions;
-  requiredExtensions.append_range(window->getVulkanExtensions());
+  requiredExtensions.append_range(window.getVulkanExtensions());
 #ifdef VALIDATION_LAYERS_ENABLED
   requiredExtensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 #endif  // VALIDATION_LAYERS_ENABLED
@@ -33,7 +33,7 @@ std::unique_ptr<GraphicsPlugin> GraphicsPlugin::create(std::shared_ptr<platform:
 #ifdef VALIDATION_LAYERS_ENABLED
   debugMessenger = DebugMessenger::createPtr(*instance, debugCallback1);
 #endif
-  Surface surface = Surface::create(*instance, *window);
+  Surface surface = Surface::create(*instance, window);
   std::shared_ptr<PhysicalDevice> physicalDevice =
       PhysicalDevice::create(*instance, surface.getVkSurface());
 
@@ -63,11 +63,11 @@ std::unique_ptr<GraphicsPlugin> GraphicsPlugin::create(std::shared_ptr<platform:
 #endif  // VALIDATION_LAYERS_ENABLED
           .buildPtr(*physicalDevice);
 
-  const auto [width, height] = window->getFramebufferSize();
+  const auto [width, height] = window.getFramebufferSize();
   std::unique_ptr<PresentationPlugin> presentationPlugin =
       PresentationPlugin::createPtr(*logicalDevice, surface.getVkSurface(), width, height);
   return std::unique_ptr<GraphicsPlugin>(new GraphicsPlugin(
-      std::move(window), std::move(instance), std::move(debugMessenger), std::move(surface),
+      std::move(instance), std::move(debugMessenger), std::move(surface),
       std::move(physicalDevice), extendedFeatures, std::move(logicalDevice),
       std::move(presentationPlugin)));
 }
