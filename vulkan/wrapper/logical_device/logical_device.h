@@ -111,7 +111,7 @@ private:
   std::optional<VkPhysicalDeviceFeatures2> _physicalDeviceFeatures2;
   lib::Buffer<const char*> _validationLayers;
   lib::Buffer<const char*> _extensions;
-  ResourceDestroyerType _resourceDestroyerType = ResourceDestroyerType::SYNCHRONOUS;
+  ResourceDestroyerType _resourceDestroyerType = ResourceDestroyerType::DEFERRED;
   VkDeviceCreateInfo _deviceCreateInfo{
     .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .pNext = nullptr};
 };

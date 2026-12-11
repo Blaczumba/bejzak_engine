@@ -62,7 +62,7 @@ class GraphicsContext final : public common::GraphicsContext {
       std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
       PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
       const platform::FileLoader& fileLoader,
-      std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
+      engine::PresentationGraphicsCommunication& cummunicationLayer,
       std::shared_ptr<PresentationPlugin> presentationPlugin);
 
 public:
@@ -71,7 +71,7 @@ public:
       std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
       PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
       const platform::FileLoader& fileLoader,
-      std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
+      engine::PresentationGraphicsCommunication& cummunicationLayer,
       std::shared_ptr<PresentationPlugin> presentationPlugin = nullptr);
 
   ~GraphicsContext();
@@ -97,7 +97,7 @@ private:
   std::shared_ptr<LogicalDevice> _logicalDevice;
   PhysicalDeviceOptionalExtendedFeatures _extendedFeatures;
   std::shared_ptr<PresentationPlugin> _presentationPlugin;
-  std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;
+  engine::PresentationGraphicsCommunication& _communicationLayer;
 
   const platform::FileLoader& _fileLoader;
 

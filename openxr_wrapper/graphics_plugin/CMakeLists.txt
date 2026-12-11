@@ -1,4 +1,4 @@
-add_library(OpenxrGraphicsPlugin INTERFACE graphics_plugin.h)
+add_library(OpenxrGraphicsPlugin INTERFACE graphics_plugin.h graphics_plugin_factory.h graphics_plugin_factory.cpp)
 
 if (Vulkan_FOUND)
     # TODO: for VR headset it is necessary (refactor it to accept any SDK version)

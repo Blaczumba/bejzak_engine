@@ -5,14 +5,9 @@
 namespace presentation {
 
 NativeSwapchainPresentation::NativeSwapchainPresentation(
-    const platform::System& system, std::unique_ptr<GraphicsPlugin> graphicsPlugin)
-  : _system(system), _graphicsPlugin(std::move(graphicsPlugin)),
-    _presentationPlugin(_graphicsPlugin->getPresentationPlugin()),
+    const platform::System& system, common::PresentationPlugin& presentationPlugin)
+  : _system(system), _presentationPlugin(presentationPlugin),
     _communicationLayer(engine::PresentationGraphicsCommunication::create(1)) {}
-
-std::unique_ptr<common::GraphicsContext> NativeSwapchainPresentation::createGraphicsContext() {
-  return _graphicsPlugin->createGraphicsContext(_system, _communicationLayer);
-}
 
 engine::PresentationGraphicsCommunication&
 NativeSwapchainPresentation::getPresentationGraphicsCommunicationLayer() {

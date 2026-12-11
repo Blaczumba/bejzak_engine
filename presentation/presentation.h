@@ -22,8 +22,6 @@ public:
 
   virtual ~Presentation() = default;
 
-  virtual std::unique_ptr<common::GraphicsContext> createGraphicsContext() = 0;
-
   virtual engine::PresentationGraphicsCommunication&
   getPresentationGraphicsCommunicationLayer() = 0;
 

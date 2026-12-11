@@ -82,12 +82,9 @@ class Presentation final : public presentation::Presentation {
 
 public:
   static std::unique_ptr<presentation::Presentation> create(
-      const platform::System& system, std::unique_ptr<Platform> platform,
-      common::GraphicsApi graphicsApi);
+      const platform::System& system, const Platform& platform, GraphicsPlugin& graphicsPlugin);
 
   ~Presentation() = default;
-
-  std::unique_ptr<common::GraphicsContext> createGraphicsContext() override;
 
   engine::PresentationGraphicsCommunication& getPresentationGraphicsCommunicationLayer() override;
 

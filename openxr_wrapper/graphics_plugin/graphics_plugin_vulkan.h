@@ -16,6 +16,7 @@
 #include "common/abstractions/contexts.h"
 #include "common/abstractions/graphics_context.h"
 #include "graphics_plugin.h"
+#include "presentation/graphics_plugin.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 #include "vulkan/wrapper/command_buffer/command_buffer.h"
 #include "vulkan/wrapper/debug_messenger/debug_messenger.h"
@@ -35,11 +36,11 @@ class GraphicsPluginVulkan final : public GraphicsPlugin {
       std::shared_ptr<LogicalDevice> logicalDevice) noexcept;
 
 public:
-  static std::unique_ptr<GraphicsPlugin> create(XrInstance xrInstance, XrSystemId xrSystemId);
+  static std::unique_ptr<GraphicsPluginVulkan> create(XrInstance xrInstance, XrSystemId xrSystemId);
 
   ~GraphicsPluginVulkan() override;
 
-  const XrBaseInStructure* getBinding() const override;
+  const XrBaseInStructure& getBinding() const override;
 
   std::optional<int64_t> selectFirstSupportedSwapchainFormat(
       XrSession session, std::initializer_list<common::Format> formats) const override;
@@ -52,13 +53,9 @@ public:
 
   common::PresentResources getSwapchainContext(XrSwapchain swapchain) override;
 
-  void initialize(XrInstance xrInstance, XrSystemId systemId) override;
-
-  void createResources() override;
-
   std::unique_ptr<common::GraphicsContext> createGraphicsContext(
-      std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
-      const platform::FileLoader& fileLoader) override;
+      const platform::System& system,
+      engine::PresentationGraphicsCommunication& cummunicationLayer) override;
 
 private:
   std::shared_ptr<Instance> _instance;

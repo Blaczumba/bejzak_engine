@@ -5,6 +5,7 @@
 #include <openxr/openxr.h>
 #include <openxr/openxr_platform.h>
 #include <optional>
+#include <ranges>
 #include <span>
 #include <spdlog/spdlog.h>
 #include <unordered_set>
@@ -244,7 +245,7 @@ GraphicsPluginVulkan::GraphicsPluginVulkan(
     .queueFamilyIndex = _physicalDevice->getQueueFamilyIndices().universalFamily};
 }
 
-std::unique_ptr<GraphicsPlugin> GraphicsPluginVulkan::create(
+std::unique_ptr<GraphicsPluginVulkan> GraphicsPluginVulkan::create(
     XrInstance xrInstance, XrSystemId xrSystemId) {
   static constexpr const char* extensions[] = {
     VK_EXT_DEBUG_UTILS_EXTENSION_NAME, VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME};
@@ -286,8 +287,8 @@ GraphicsPluginVulkan::~GraphicsPluginVulkan() {
   }
 }
 
-const XrBaseInStructure* GraphicsPluginVulkan::getBinding() const {
-  return reinterpret_cast<const XrBaseInStructure*>(&_graphicsBinding);
+const XrBaseInStructure& GraphicsPluginVulkan::getBinding() const {
+  return reinterpret_cast<const XrBaseInStructure&>(_graphicsBinding);
 }
 
 std::optional<int64_t> GraphicsPluginVulkan::selectFirstSupportedSwapchainFormat(
@@ -361,20 +362,19 @@ common::PresentResources GraphicsPluginVulkan::getSwapchainContext(XrSwapchain s
   if (it == _presentResources.cend()) {
     throw EngineException(std::format("XrSwapchain {} does not exist.", (size_t)swapchain));
   }
-
   return it->second;
 }
 
-void GraphicsPluginVulkan::initialize(XrInstance xrInstance, XrSystemId systemId) {}
-
-void GraphicsPluginVulkan::createResources() {}
-
 std::unique_ptr<common::GraphicsContext> GraphicsPluginVulkan::createGraphicsContext(
-    std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
-    const platform::FileLoader& fileLoader) {
-  return vlkn::GraphicsContext<true>::create(
-      _instance, _debugMessenger, _physicalDevice, _logicalDevice, _extendedFeatures, fileLoader,
-      std::move(communicationLayer), nullptr);
+    const platform::System& system, engine::PresentationGraphicsCommunication& communicationLayer) {
+  auto graphicsContext = vlkn::GraphicsContext<true>::create(
+      _instance, _debugMessenger, _physicalDevice, _logicalDevice, _extendedFeatures,
+      system.getFileLoader(), communicationLayer, nullptr);
+  for (const common::PresentResources& resources : std::views::values(_presentResources)) {
+    graphicsContext->createPresentingResources(resources);
+  }
+  graphicsContext->initializeResources();
+  return graphicsContext;
 }
 
 }  // namespace xrw

@@ -13,36 +13,29 @@
 namespace xrw {
 
 class Core {
-  Core(std::unique_ptr<Platform> platform, Instance&& instance, System&& system,
-       std::unique_ptr<GraphicsPlugin> graphicsPlugin, Session&& session,
+  Core(Instance&& instance, System&& system, Session&& session,
        std::unordered_set<std::string>&& enabledExtensions) noexcept;
 
 public:
   ~Core() = default;
 
-  static Core create(common::GraphicsApi graphicsApi, std::unique_ptr<Platform> platform);
+  static Core create(const Platform& platform, const XrBaseInStructure& graphicsBinding);
 
   Core(Core&& other) noexcept;
 
   Core& operator=(Core&& other) noexcept;
 
-  Platform& getPlatform() const noexcept;
-
   XrInstance getXrInstance() const noexcept;
 
   XrSystemId getXrSystemId() const noexcept;
-
-  GraphicsPlugin& getGraphicsPlugin() const noexcept;
 
   XrSession getXrSession() const noexcept;
 
   bool isExtensionEnabled(const std::string& extension) const noexcept;
 
 private:
-  std::unique_ptr<Platform> _platform;
   Instance _instance;
   System _system;
-  std::unique_ptr<GraphicsPlugin> _graphicsPlugin;
   Session _session;
 
   std::unordered_set<std::string> _extensions;

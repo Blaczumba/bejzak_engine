@@ -24,17 +24,18 @@ void FrameComposerDefault::renderLayer(
                        glm::vec3(0.0f), 5.5f, 0.01f);
   static glm::mat4 tempViewMat(1.0f);
 
-  const platform::MouseKeyboardManager& mouseKeyboardManager = *_inputManager.getMouseKeyboardManager();
+  const platform::MouseKeyboardManager& mouseKeyboardManager =
+      *_inputManager.getMouseKeyboardManager();
   camera.updateFromKeyboard(mouseKeyboardManager, deltaTime);
   glm::vec2 mousePos = mouseKeyboardManager.getMousePosition();
   const glm::vec3 viewDir = common::getWorldSpaceViewDirection(
       mousePos.x, mousePos.y, screenWidth, screenHeight, glm::inverse(tempViewMat),
       glm::inverse(camera.getProjectionMatrix()));
   _communicationLayer.setCameraContexts({
-    common::CameraContext{
-                          camera.getPosition(),
-                          mouseKeyboardManager.isPressed(platform::Keyboard::Key::R) ? tempViewMat = camera.getViewMatrix() :
-                                                         tempViewMat, camera.getProjectionMatrix(), viewDir}
+    common::CameraContext{camera.getPosition(),
+                          mouseKeyboardManager.isPressed(platform::Keyboard::Key::R) ?
+                              tempViewMat = camera.getViewMatrix() :
+                              tempViewMat, camera.getProjectionMatrix(), viewDir}
   });
   _communicationLayer.setScreenPoses({
     {mousePos.x, mousePos.y}

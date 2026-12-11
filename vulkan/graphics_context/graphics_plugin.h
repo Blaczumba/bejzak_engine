@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <tuple>
 
 #include "common/abstractions/graphics_context.h"
 #include "platform/window/window.h"
@@ -15,23 +16,21 @@
 namespace vlkn {
 
 class GraphicsPlugin : public presentation::GraphicsPlugin {
-  GraphicsPlugin(std::shared_ptr<Instance> instance,
-                 std::shared_ptr<DebugMessenger> debugMessenger, Surface&& surface,
-                 std::shared_ptr<PhysicalDevice> physicalDevice,
+  GraphicsPlugin(std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
+                 Surface&& surface, std::shared_ptr<PhysicalDevice> physicalDevice,
                  PhysicalDeviceOptionalExtendedFeatures optionalExtendedFeatures,
                  std::shared_ptr<LogicalDevice> logicalDevice,
                  std::shared_ptr<PresentationPlugin> presentationPlugin) noexcept;
 
 public:
-  static std::unique_ptr<GraphicsPlugin> create(platform::Window& window);
+  ~GraphicsPlugin() override = default;
 
-  ~GraphicsPlugin() = default;
-
-  common::PresentationPlugin& getPresentationPlugin() override;
+  static std::tuple<std::unique_ptr<GraphicsPlugin>, std::shared_ptr<PresentationPlugin>> create(
+      platform::Window& window);
 
   std::unique_ptr<common::GraphicsContext> createGraphicsContext(
       const platform::System& system,
-      std::shared_ptr<engine::PresentationGraphicsCommunication> cummunication) override;
+      engine::PresentationGraphicsCommunication& cummunicationLayer) override;
 
 private:
   std::shared_ptr<Instance> _instance;

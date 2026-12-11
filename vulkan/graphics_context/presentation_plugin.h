@@ -21,6 +21,12 @@ class PresentationPlugin : public common::PresentationPlugin {
 public:
   PresentationPlugin() noexcept = default;
 
+  ~PresentationPlugin() override = default;
+
+  PresentationPlugin(PresentationPlugin&& other) noexcept;
+
+  PresentationPlugin& operator=(PresentationPlugin&& other) noexcept;
+
   static PresentationPlugin create(
       const LogicalDevice& logicalDevice, VkSurfaceKHR surface, uint32_t width, uint32_t height);
 

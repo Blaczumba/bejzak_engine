@@ -9,18 +9,17 @@
 namespace vlkn {
 
 GraphicsPlugin::GraphicsPlugin(
-    std::shared_ptr<Instance> instance,
-    std::shared_ptr<DebugMessenger> debugMessenger, Surface&& surface,
-    std::shared_ptr<PhysicalDevice> physicalDevice,
+    std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
+    Surface&& surface, std::shared_ptr<PhysicalDevice> physicalDevice,
     PhysicalDeviceOptionalExtendedFeatures optionalExtendedFeatures,
     std::shared_ptr<LogicalDevice> logicalDevice,
     std::shared_ptr<PresentationPlugin> presentationPlugin) noexcept
-  : _instance(instance), _debugMessenger(debugMessenger),
-    _surface(std::move(surface)), _physicalDevice(physicalDevice),
-    _optionalExtendedFeatures(optionalExtendedFeatures), _logicalDevice(logicalDevice),
-    _presentationPlugin(std::move(presentationPlugin)) {}
+  : _instance(instance), _debugMessenger(debugMessenger), _surface(std::move(surface)),
+    _physicalDevice(physicalDevice), _optionalExtendedFeatures(optionalExtendedFeatures),
+    _logicalDevice(logicalDevice), _presentationPlugin(std::move(presentationPlugin)) {}
 
-std::unique_ptr<GraphicsPlugin> GraphicsPlugin::create(platform::Window& window) {
+std::tuple<std::unique_ptr<GraphicsPlugin>, std::shared_ptr<PresentationPlugin>>
+GraphicsPlugin::create(platform::Window& window) {
   std::vector<const char*> requiredExtensions;
   requiredExtensions.append_range(window.getVulkanExtensions());
 #ifdef VALIDATION_LAYERS_ENABLED
@@ -64,24 +63,20 @@ std::unique_ptr<GraphicsPlugin> GraphicsPlugin::create(platform::Window& window)
           .buildPtr(*physicalDevice);
 
   const auto [width, height] = window.getFramebufferSize();
-  std::unique_ptr<PresentationPlugin> presentationPlugin =
+  std::shared_ptr<PresentationPlugin> presentationPlugin =
       PresentationPlugin::createPtr(*logicalDevice, surface.getVkSurface(), width, height);
-  return std::unique_ptr<GraphicsPlugin>(new GraphicsPlugin(
-      std::move(instance), std::move(debugMessenger), std::move(surface),
-      std::move(physicalDevice), extendedFeatures, std::move(logicalDevice),
-      std::move(presentationPlugin)));
-}
-
-common::PresentationPlugin& GraphicsPlugin::getPresentationPlugin() {
-  return *_presentationPlugin;
+  return {
+    std::unique_ptr<GraphicsPlugin>(new GraphicsPlugin(
+        std::move(instance), std::move(debugMessenger), std::move(surface),
+        std::move(physicalDevice), extendedFeatures, std::move(logicalDevice), presentationPlugin)),
+    presentationPlugin};
 }
 
 std::unique_ptr<common::GraphicsContext> GraphicsPlugin::createGraphicsContext(
-    const platform::System& system,
-    std::shared_ptr<engine::PresentationGraphicsCommunication> cummunication) {
+    const platform::System& system, engine::PresentationGraphicsCommunication& cummunicationLayer) {
   auto graphicsContext = GraphicsContext<false>::create(
       _instance, _debugMessenger, _physicalDevice, _logicalDevice, _optionalExtendedFeatures,
-      system.getFileLoader(), cummunication, _presentationPlugin);
+      system.getFileLoader(), cummunicationLayer, _presentationPlugin);
   graphicsContext->createPresentingResources(_presentationPlugin->getPresentResources());
   graphicsContext->initializeResources();
   return graphicsContext;

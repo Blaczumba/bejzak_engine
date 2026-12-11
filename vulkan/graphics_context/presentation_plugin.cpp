@@ -17,6 +17,22 @@ PresentationPlugin::PresentationPlugin(
             _imageAvailableSemaphores.begin());
 }
 
+PresentationPlugin::PresentationPlugin(PresentationPlugin&& other) noexcept
+  : _swapchain(std::move(other._swapchain)), _currentFrame(other._currentFrame), _imageAvailableSemaphores(std::move(other._imageAvailableSemaphores)), _imageIndex(other._imageIndex), _renderFinishedSemaphores(std::move(other._renderFinishedSemaphores)) {}
+
+PresentationPlugin& PresentationPlugin::operator=(PresentationPlugin&& other) noexcept {
+  if (this == &other) {
+    return *this;
+  }
+
+  _swapchain = std::move(other._swapchain);
+  _currentFrame = other._currentFrame;
+  _imageAvailableSemaphores = std::move(other._imageAvailableSemaphores);
+  _imageIndex = other._imageIndex;
+  _renderFinishedSemaphores = std::move(other._renderFinishedSemaphores);
+  return *this;
+}
+
 PresentationPlugin PresentationPlugin::create(
     const LogicalDevice& logicalDevice, VkSurfaceKHR surface, uint32_t width, uint32_t height) {
   Swapchain swapchain = SwapchainBuilder()

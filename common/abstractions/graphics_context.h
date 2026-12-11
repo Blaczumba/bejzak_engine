@@ -9,10 +9,6 @@
 
 namespace common {
 
-enum class GraphicsApi : uint8_t {
-  VULKAN = 0,
-};
-
 class GraphicsContext {
 public:
   virtual ~GraphicsContext() = default;

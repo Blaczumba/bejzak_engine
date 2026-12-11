@@ -2,8 +2,8 @@
 
 #include <bitset>
 
-#include "presentation/presentation.h"
 #include "platform/input_manager/mouse_keyboard_manager.h"
+#include "presentation/presentation.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace engine {

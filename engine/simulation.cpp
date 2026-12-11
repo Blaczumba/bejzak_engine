@@ -4,10 +4,12 @@
 
 namespace engine {
 
-Simulation::Simulation(platform::Window& window, presentation::Presentation& presentation,
-                       FrameComposer& frameComposer, InputManager& inputManager) noexcept
+Simulation::Simulation(
+    platform::Window& window, std::unique_ptr<common::GraphicsContext> graphicsContext,
+    presentation::Presentation& presentation, FrameComposer& frameComposer,
+    InputManager& inputManager) noexcept
   : _window(window), _presentation(presentation), _frameComposer(frameComposer),
-    _graphicsContext(_presentation.createGraphicsContext()), _inputManager(inputManager) {}
+    _graphicsContext(std::move(graphicsContext)), _inputManager(inputManager) {}
 
 void Simulation::run() {
   while (!_window.shouldClose()) {

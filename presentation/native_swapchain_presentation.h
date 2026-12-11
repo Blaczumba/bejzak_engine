@@ -11,9 +11,7 @@ namespace presentation {
 class NativeSwapchainPresentation : public Presentation {
 public:
   NativeSwapchainPresentation(
-      const platform::System& system, std::unique_ptr<GraphicsPlugin> graphicsPlugin);
-
-  std::unique_ptr<common::GraphicsContext> createGraphicsContext() override;
+      const platform::System& system, common::PresentationPlugin& presentationPlugin);
 
   engine::PresentationGraphicsCommunication& getPresentationGraphicsCommunicationLayer() override;
 
@@ -31,7 +29,6 @@ private:
   }
 
   const platform::System& _system;
-  std::unique_ptr<GraphicsPlugin> _graphicsPlugin;
   common::PresentationPlugin& _presentationPlugin;
   std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;
 };

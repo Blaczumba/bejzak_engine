@@ -280,14 +280,14 @@ void GCONTEXT_CLASS createDescriptorSets() {
     auto [buffer, metadata] =
         BufferBuilder()
             .withUsage(VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT)
-            .withSize(_communicationLayer->getNumLayers() * MAX_FRAMES_IN_FLIGHT * size)
+            .withSize(_communicationLayer.getNumLayers() * MAX_FRAMES_IN_FLIGHT * size)
             .buildUniformBufferWithMetadata(*_logicalDevice);
     _dynamicUniformBuffersCamera = _bufferManager.storeBuffer(std::move(buffer), metadata);
   }
 
   _dynamicDescriptorSetWriter.storeDynamicBuffer(
       _dynamicUniformBuffersCamera.getVkResource(),
-      _dynamicUniformBuffersCamera.getMetadata().usage, size, _communicationLayer->getNumLayers());
+      _dynamicUniformBuffersCamera.getMetadata().usage, size, _communicationLayer.getNumLayers());
   _dynamicDescriptorSetWriter.writeDescriptorSet(
       _logicalDevice->getVkDevice(), _dynamicDescriptorSet.getVkDescriptorSet());
 
@@ -687,7 +687,7 @@ void GCONTEXT_CLASS recordEnvMappingCommandBuffer(const CommandBuffer& commandBu
 GCONTEXT_TEMPLATE
 void GCONTEXT_CLASS updateUniformBuffer(uint32_t currentFrame) {
   UniformBufferCamera _ubCamera;
-  std::span<const common::CameraContext> cameraContexts = _communicationLayer->getCameraContexts();
+  std::span<const common::CameraContext> cameraContexts = _communicationLayer.getCameraContexts();
   // TODO: Switch to std::views::enumerate.
   for (size_t i = 0; i < cameraContexts.size(); i++) {
     const common::CameraContext& cameraContext = cameraContexts[i];
@@ -861,7 +861,7 @@ void GCONTEXT_CLASS recordCommandBuffer(
     VkDescriptorSet descriptorSets[] = {
       _bindlessDescriptorSet.getVkDescriptorSet(), _dynamicDescriptorSet.getVkDescriptorSet()};
 
-    if (_communicationLayer->isMultiviewEnabled()) {
+    if (_communicationLayer.isMultiviewEnabled()) {
       uint32_t dynamicUniformBufferOffsets[2];
       const uint32_t baseOffset = 2u * _currentFrame;
       _dynamicDescriptorSetWriter.getDynamicBufferSizesWithOffsets(
@@ -997,7 +997,7 @@ void GCONTEXT_CLASS recordCommandBufferFdmOffset(
     VkDescriptorSet descriptorSets[] = {
       _bindlessDescriptorSet.getVkDescriptorSet(), _dynamicDescriptorSet.getVkDescriptorSet()};
 
-    if (_communicationLayer->isMultiviewEnabled()) {
+    if (_communicationLayer.isMultiviewEnabled()) {
       uint32_t dynamicUniformBufferOffsets[2];
       const uint32_t baseOffset = 2u * _currentFrame;
       _dynamicDescriptorSetWriter.getDynamicBufferSizesWithOffsets(
@@ -1131,14 +1131,13 @@ GCONTEXT_CLASS GraphicsContext(
     std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
     std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
     PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const platform::FileLoader& fileLoader,
-    std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
+    engine::PresentationGraphicsCommunication& cummunicationLayer,
     std::shared_ptr<PresentationPlugin> presentationPlugin)
   : _instance(std::move(instance)), _debugMessenger(std::move(debugMessenger)),
     _physicalDevice(std::move(physicalDevice)), _logicalDevice(std::move(logicalDevice)),
     _extendedFeatures(std::move(extendedFeatures)), _fileLoader(fileLoader),
-    _communicationLayer(std::move(communicationLayer)),
-    _presentationPlugin(std::move(presentationPlugin)) {
-  _communicationLayer->setMultiview(
+    _communicationLayer(cummunicationLayer), _presentationPlugin(std::move(presentationPlugin)) {
+  _communicationLayer.setMultiview(
       _physicalDevice->hasAvailableExtension(VK_KHR_MULTIVIEW_EXTENSION_NAME));
   _singleTimeCommandPool =
       CommandPoolBuilder()
@@ -1172,7 +1171,7 @@ GCONTEXT_CLASS GraphicsContext(
     })
             .build(*_logicalDevice, 3);
     const auto [layout, metadata] = _pipelineManager->getOrCreateCameraLayout(
-        *_logicalDevice, _communicationLayer->isMultiviewEnabled());
+        *_logicalDevice, _communicationLayer.isMultiviewEnabled());
     _dynamicDescriptorSet =
         _descriptorPool
             ->createDesriptorSet(
@@ -1195,12 +1194,12 @@ std::unique_ptr<common::GraphicsContext> GCONTEXT_CLASS create(
     std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
     std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
     PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const platform::FileLoader& fileLoader,
-    std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer,
+    engine::PresentationGraphicsCommunication& communicationLayer,
     std::shared_ptr<PresentationPlugin> presentationPlugin) {
   return std::unique_ptr<GraphicsContext<SYNCED_OUTSIDE>>(new GraphicsContext<SYNCED_OUTSIDE>(
       std::move(instance), std::move(debugMessenger), std::move(physicalDevice),
       std::move(logicalDevice), std::move(extendedFeatures), std::move(fileLoader),
-      std::move(communicationLayer), std::move(presentationPlugin)));
+      communicationLayer, std::move(presentationPlugin)));
 }
 
 GCONTEXT_TEMPLATE
@@ -1224,17 +1223,17 @@ void GCONTEXT_CLASS draw() {
 
   CHECK_VKCMD(_frameFences[_currentFrame].reset(), "Failed to wait for fence.");
 
-  const common::CameraContext& cameraContext = _communicationLayer->getCameraContexts()[0];
-  const auto [screenx, screeny] = _communicationLayer->getScreenPoses()[0];
+  const common::CameraContext& cameraContext = _communicationLayer.getCameraContexts()[0];
+  const auto [screenx, screeny] = _communicationLayer.getScreenPoses()[0];
   if (_extendedFeatures.fragmentShadingRateModifier.getSelectedFeature()
       == AttachmentBasedFragmentShadingRateModifier::SupportedFeature::
           FRAGMENT_DENSITY_MAP_OFFSET) {
-    recordCommandBufferFdmOffset(cameraContext.proj, cameraContext.view,
-                                 _communicationLayer->getCurrentSwapchainImageIndex(),
-                                 _communicationLayer->getScreenPoses());
+    recordCommandBufferFdmOffset(
+        cameraContext.proj, cameraContext.view, _communicationLayer.getCurrentSwapchainImageIndex(),
+        _communicationLayer.getScreenPoses());
   } else {
     recordCommandBuffer(cameraContext.proj, cameraContext.view,
-                        _communicationLayer->getCurrentSwapchainImageIndex(), {screenx, screeny});
+                        _communicationLayer.getCurrentSwapchainImageIndex(), {screenx, screeny});
   }
 
   static SubmitInfoOwningBuilder submitInfoBuilder;
@@ -1374,7 +1373,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
       _physicalDevice->getFragmentDensityMapOffsetProperties().fragmentDensityOffsetGranularity;
 
   RenderpassBuilder renderpassBuilder(_fdmOffsetProgram.attachmentLayout);
-  if (_communicationLayer->isMultiviewEnabled()) {
+  if (_communicationLayer.isMultiviewEnabled()) {
     auto mask = lib::setNLeastSignificantBits<uint32_t>(presentResources.numLayers);
     renderpassBuilder.withMultiView({mask}, {mask});
   }
@@ -1398,7 +1397,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
                               presentResources.imageViewsCount);
   _fdmOffsetProgram.passthroughLayout.addPassthroughPresentAttachment(swapchainImageFormat);
   RenderpassBuilder passthroughRenderpassBuilder(_fdmOffsetProgram.passthroughLayout);
-  if (_communicationLayer->isMultiviewEnabled()) {
+  if (_communicationLayer.isMultiviewEnabled()) {
     auto mask = lib::setNLeastSignificantBits<uint32_t>(presentResources.numLayers);
     passthroughRenderpassBuilder.withMultiView({mask}, {mask});
   }
@@ -1422,7 +1421,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
 
   _fdmOffsetProgram.graphicsPipelineHandle = _pipelineManager->createPBRProgram(
       _fdmOffsetProgram.renderPass, _fdmOffsetProgram.attachmentLayout,
-      _communicationLayer->isMultiviewEnabled());
+      _communicationLayer.isMultiviewEnabled());
   _fdmOffsetProgram.passthroughPipeline =
       _pipelineManager->getPipeline(_pipelineManager->createPassthroughProgram(
           _fdmOffsetProgram.passthroughRenderpass, _fdmOffsetProgram.passthroughLayout));
@@ -1500,7 +1499,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFsr(
     std::move(collorAttachmentHandle), std::move(depthAttachmentHandle), _fsrProgram.fsrRef};
 
   RenderpassBuilder renderpassBuilder(_fsrProgram.attachmentLayout);
-  if (_communicationLayer->isMultiviewEnabled()) {
+  if (_communicationLayer.isMultiviewEnabled()) {
     auto mask = lib::setNLeastSignificantBits<uint32_t>(presentResources.numLayers);
     renderpassBuilder.withMultiView({mask}, {mask});
   }
@@ -1544,7 +1543,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFsr(
 
   _fsrProgram.graphicsPipelineHandle = _pipelineManager->createPBRProgram(
       _fsrProgram.renderPass, _fsrProgram.attachmentLayout,
-      _communicationLayer->isMultiviewEnabled());
+      _communicationLayer.isMultiviewEnabled());
   _fsrProgram.skyboxPipeline = _pipelineManager->getPipeline(
       _pipelineManager->createSkyboxProgram(_fsrProgram.renderPass, _fsrProgram.attachmentLayout));
 }

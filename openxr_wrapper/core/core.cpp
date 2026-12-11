@@ -9,34 +9,18 @@
   #include "openxr_wrapper/graphics_plugin/graphics_plugin_vulkan.h"
 #endif
 #include "lib/buffer/buffer.h"
+#include "openxr_wrapper/graphics_plugin/graphics_plugin_factory.h"
 #include "openxr_wrapper/util/check.h"
 
 namespace xrw {
 namespace {
 
-std::span<const char* const> getGraphicsExtensions() {
-#ifdef XR_USE_GRAPHICS_API_VULKAN
-  static constexpr const char* graphicsExtensions[] = {XR_KHR_VULKAN_ENABLE2_EXTENSION_NAME};
-  return graphicsExtensions;
-#endif
-  throw std::runtime_error("No supported graphics API detected.");
-}
-
-std::unique_ptr<GraphicsPlugin> createGraphicsPlugin(XrInstance instance, XrSystemId system) {
-#ifdef XR_USE_GRAPHICS_API_VULKAN
-  return GraphicsPluginVulkan::create(instance, system);
-#endif
-  throw std::runtime_error("No supported graphics API detected.");
-}
-
 std::unordered_set<std::string> getSupportedOpenXRExtensions() {
   uint32_t extensionCount;
   CHECK_XRCMD(xrEnumerateInstanceExtensionProperties(nullptr, 0, &extensionCount, nullptr),
               "Failed to xrEnumerateInstanceExtensionProperties.");
-
   lib::Buffer<XrExtensionProperties> extensions(
       extensionCount, XrExtensionProperties{XR_TYPE_EXTENSION_PROPERTIES});
-
   CHECK_XRCMD(xrEnumerateInstanceExtensionProperties(
                   nullptr, extensionCount, &extensionCount, extensions.data()),
               "Failed to xrEnumerateInstanceExtensionProperties.");
@@ -82,50 +66,37 @@ std::vector<const char*> mergeExtensions(
 
 }  // namespace
 
-Core::Core(std::unique_ptr<Platform> platform, Instance&& instance, System&& system,
-           std::unique_ptr<GraphicsPlugin> graphicsPlugin, Session&& session,
+Core::Core(Instance&& instance, System&& system, Session&& session,
            std::unordered_set<std::string>&& enabledExtensions) noexcept
-  : _platform(std::move(platform)), _instance(std::move(instance)), _system(std::move(system)),
-    _graphicsPlugin(std::move(graphicsPlugin)), _session(std::move(session)),
+  : _instance(std::move(instance)), _system(std::move(system)), _session(std::move(session)),
     _extensions(std::move(enabledExtensions)) {}
 
-Core Core::create(common::GraphicsApi graphicsApi, std::unique_ptr<Platform> platform) {
+Core Core::create(const Platform& platform, const XrBaseInStructure& graphicsBinding) {
   const std::unordered_set<std::string> supportedExtensions = getSupportedOpenXRExtensions();
   static constexpr const char* userExtensions[] = {XR_EXT_EYE_GAZE_INTERACTION_EXTENSION_NAME};
   std::vector<const char*> extensions = mergeExtensions(
-      supportedExtensions, platform->getExtensions(), getGraphicsExtensions(), userExtensions);
-  Instance instance = Instance::create("BejzakEngine", platform->getBinding(), extensions);
+      supportedExtensions, platform.getExtensions(), getGraphicsExtensions(), userExtensions);
+  Instance instance = Instance::create("BejzakEngine", platform.getBinding(), extensions);
   System system = System::create(instance.getXrInstance());
-  std::unique_ptr<GraphicsPlugin> graphicsPlugin =
-      createGraphicsPlugin(instance.getXrInstance(), system.getXrSystemId());
-  Session session = Session::create(
-      instance.getXrInstance(), system.getXrSystemId(), graphicsPlugin->getBinding());
-  return Core(std::move(platform), std::move(instance), std::move(system),
-              std::move(graphicsPlugin), std::move(session),
+  Session session =
+      Session::create(instance.getXrInstance(), system.getXrSystemId(), &graphicsBinding);
+  return Core(std::move(instance), std::move(system), std::move(session),
               {extensions.cbegin(), extensions.cend()});
 }
 
 Core::Core(Core&& other) noexcept
-  : _platform(std::move(other._platform)), _instance(std::move(other._instance)),
-    _system(std::move(other._system)), _graphicsPlugin(std::move(other._graphicsPlugin)),
+  : _instance(std::move(other._instance)), _system(std::move(other._system)),
     _session(std::move(other._session)), _extensions(std::move(other._extensions)) {}
 
 Core& Core::operator=(Core&& other) noexcept {
   if (this == &other) {
     return *this;
   }
-  _platform = std::move(other._platform);
   _instance = std::move(other._instance);
   _system = std::move(other._system);
-  _graphicsPlugin = std::move(other._graphicsPlugin);
   _session = std::move(other._session);
   _extensions = std::move(other._extensions);
   return *this;
-}
-
-Platform& Core::getPlatform() const noexcept {
-  assert(_platform != nullptr && "Platform cannot be null.");
-  return *_platform;
 }
 
 XrInstance Core::getXrInstance() const noexcept {
@@ -134,12 +105,6 @@ XrInstance Core::getXrInstance() const noexcept {
 
 XrSystemId Core::getXrSystemId() const noexcept {
   return _system.getXrSystemId();
-}
-
-GraphicsPlugin& Core::getGraphicsPlugin() const noexcept {
-  assert(_graphicsPlugin != nullptr
-         && "Graphics Plugin must be initiated during the creation of xrw::Core.");
-  return *_graphicsPlugin;
 }
 
 XrSession Core::getXrSession() const noexcept {

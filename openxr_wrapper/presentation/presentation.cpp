@@ -18,29 +18,6 @@
 namespace xrw {
 namespace {
 
-std::span<const char* const> getGraphicsOpnexrInstanceExtensions(common::GraphicsApi graphicsApi) {
-  switch (graphicsApi) {
-#ifdef XR_USE_GRAPHICS_API_VULKAN
-    case common::GraphicsApi::VULKAN:
-      {
-        static constexpr const char* graphicsExtensions[] = {XR_KHR_VULKAN_ENABLE2_EXTENSION_NAME};
-        return graphicsExtensions;
-      }
-#endif
-    default:
-      throw std::runtime_error(
-          "Selected Graphics API is not supported or corresponding library is not detected.");
-  }
-}
-
-std::unique_ptr<GraphicsPlugin> createGraphicsPlugin(
-    common::GraphicsApi graphicsApi, XrInstance instance, XrSystemId system) {
-  switch (graphicsApi) {
-    case common::GraphicsApi::VULKAN:
-      return GraphicsPluginVulkan::create(instance, system);
-  }
-}
-
 XrViewConfigurationType getFirstSupportedViewConfigType(
     XrInstance instance, XrSystemId system,
     std::initializer_list<XrViewConfigurationType> viewConfigTypes) {
@@ -314,10 +291,8 @@ Presentation::Presentation(
 }
 
 std::unique_ptr<presentation::Presentation> Presentation::create(
-    const platform::System& system, std::unique_ptr<Platform> platform,
-    common::GraphicsApi graphicsApi) {
-  Core core = Core::create(graphicsApi, std::move(platform));
-
+    const platform::System& system, const Platform& platform, GraphicsPlugin& graphicsPlugin) {
+  Core core = Core::create(platform, graphicsPlugin.getBinding());
   std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer =
       engine::PresentationGraphicsCommunication::create(2);  // TODO: Based on selected
                                                              // viewConfigType map swapchain model
@@ -326,7 +301,7 @@ std::unique_ptr<presentation::Presentation> Presentation::create(
       core.getXrInstance(), core.getXrSystemId(),
       {XR_VIEW_CONFIGURATION_TYPE_PRIMARY_QUAD_VARJO, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO,
        XR_VIEW_CONFIGURATION_TYPE_PRIMARY_MONO});
-  std::optional<int64_t> format = core.getGraphicsPlugin().selectFirstSupportedSwapchainFormat(
+  std::optional<int64_t> format = graphicsPlugin.selectFirstSupportedSwapchainFormat(
       core.getXrSession(),
       {common::Format::FORMAT_B8G8R8A8_SRGB, common::Format::FORMAT_R8G8B8A8_SRGB});
   if (!format.has_value()) {
@@ -350,7 +325,7 @@ std::unique_ptr<presentation::Presentation> Presentation::create(
             .withArraySize(static_cast<uint32_t>(viewIndices.size()))
             .withMipCount(1)
             .build(core.getXrSession()));
-    core.getGraphicsPlugin().createSwapchainContext(
+    graphicsPlugin.createSwapchainContext(
         swapchain.getSwapchain(), *format, configurationView.recommendedImageRectWidth,
         configurationView.recommendedImageRectHeight, viewIndices.size());
   }
@@ -458,20 +433,6 @@ const void* Presentation::registerActionImpl(std::type_index index) {
   const void* actionInfo = _presentationActions.emplace_back(factoryIt->second())->getData();
   _actionInfos.emplace(index, actionInfo);
   return actionInfo;
-}
-
-std::unique_ptr<common::GraphicsContext> Presentation::createGraphicsContext() {
-  assert(_graphicsContextCreated == false && "Graphics Context can be created once at maximum.");
-  _graphicsContextCreated = true;
-
-  std::unique_ptr<common::GraphicsContext> graphicsContext =
-      _core.getGraphicsPlugin().createGraphicsContext(_communicationLayer, _system.getFileLoader());
-  for (const Swapchain& swapchain : _swapchains) {
-    graphicsContext->createPresentingResources(
-        _core.getGraphicsPlugin().getSwapchainContext(swapchain.getSwapchain()));
-  }
-  graphicsContext->initializeResources();
-  return graphicsContext;
 }
 
 engine::PresentationGraphicsCommunication&
