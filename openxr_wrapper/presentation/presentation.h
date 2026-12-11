@@ -82,7 +82,8 @@ class Presentation final : public presentation::Presentation {
 
 public:
   static std::unique_ptr<presentation::Presentation> create(
-      const platform::System& system, const Core& core, const Session& session, GraphicsPlugin& graphicsPlugin);
+      const platform::System& system, const Core& core, const Session& session,
+      GraphicsPlugin& graphicsPlugin);
 
   ~Presentation() = default;
 

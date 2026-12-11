@@ -291,7 +291,8 @@ Presentation::Presentation(
 }
 
 std::unique_ptr<presentation::Presentation> Presentation::create(
-    const platform::System& system, const Core& core, const Session& session, GraphicsPlugin& graphicsPlugin) {
+    const platform::System& system, const Core& core, const Session& session,
+    GraphicsPlugin& graphicsPlugin) {
   std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer =
       engine::PresentationGraphicsCommunication::create(2);  // TODO: Based on selected
                                                              // viewConfigType map swapchain model

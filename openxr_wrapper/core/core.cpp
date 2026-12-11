@@ -77,8 +77,7 @@ Core Core::create(const Platform& platform) {
       supportedExtensions, platform.getExtensions(), getGraphicsExtensions(), userExtensions);
   Instance instance = Instance::create("BejzakEngine", platform.getBinding(), extensions);
   System system = System::create(instance.getXrInstance());
-  return Core(std::move(instance), std::move(system),
-              {extensions.cbegin(), extensions.cend()});
+  return Core(std::move(instance), std::move(system), {extensions.cbegin(), extensions.cend()});
 }
 
 Core::Core(Core&& other) noexcept
