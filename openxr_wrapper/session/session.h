@@ -12,10 +12,10 @@ public:
   ~Session();
 
   static Session create(
-      XrInstance instance, XrSystemId systemId, const XrBaseInStructure* graphicsBinding);
+      XrInstance instance, XrSystemId systemId, const XrBaseInStructure& graphicsBinding);
 
   static std::unique_ptr<Session> createPtr(
-      XrInstance instance, XrSystemId systemId, const XrBaseInStructure* graphicsBinding);
+      XrInstance instance, XrSystemId systemId, const XrBaseInStructure& graphicsBinding);
 
   Session(Session&& other) noexcept;
 

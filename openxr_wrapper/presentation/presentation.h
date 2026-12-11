@@ -76,13 +76,13 @@ private:
 };
 
 class Presentation final : public presentation::Presentation {
-  Presentation(const platform::System& system, Core&& core,
+  Presentation(const platform::System& system, const Core& core, const Session& session,
                std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
                XrViewConfigurationType viewConfigType, std::vector<Swapchain>&& swapchains);
 
 public:
   static std::unique_ptr<presentation::Presentation> create(
-      const platform::System& system, const Platform& platform, GraphicsPlugin& graphicsPlugin);
+      const platform::System& system, const Core& core, const Session& session, GraphicsPlugin& graphicsPlugin);
 
   ~Presentation() = default;
 
@@ -140,7 +140,9 @@ private:
 
   const platform::System& _system;
 
-  Core _core;
+  const Core& _core;
+  const Session& _session;
+
   std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;
   const XrViewConfigurationType _viewConfigType;
   EyeProjection _eyeProjection;

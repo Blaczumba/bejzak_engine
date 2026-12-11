@@ -1,6 +1,5 @@
 #pragma once
 
-#include <memory>
 #include <string>
 #include <unordered_set>
 
@@ -13,13 +12,13 @@
 namespace xrw {
 
 class Core {
-  Core(Instance&& instance, System&& system, Session&& session,
+  Core(Instance&& instance, System&& system,
        std::unordered_set<std::string>&& enabledExtensions) noexcept;
 
 public:
   ~Core() = default;
 
-  static Core create(const Platform& platform, const XrBaseInStructure& graphicsBinding);
+  static Core create(const Platform& platform);
 
   Core(Core&& other) noexcept;
 
@@ -29,14 +28,11 @@ public:
 
   XrSystemId getXrSystemId() const noexcept;
 
-  XrSession getXrSession() const noexcept;
-
   bool isExtensionEnabled(const std::string& extension) const noexcept;
 
 private:
   Instance _instance;
   System _system;
-  Session _session;
 
   std::unordered_set<std::string> _extensions;
 };

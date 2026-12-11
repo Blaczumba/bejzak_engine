@@ -2,8 +2,7 @@
 
 #include <cstdint>
 
-#include "common/abstractions/contexts.h"
-#include "common/abstractions/presentation_plugin.h"
+#include "common/abstractions/graphics_context.h"
 #include "platform/system.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 

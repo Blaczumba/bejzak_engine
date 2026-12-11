@@ -1,9 +1,8 @@
 #include "openxr_wrapper/core/core.h"
 
-#include <cassert>
 #include <format>
-#include <memory>
 #include <ranges>
+#include <utility>
 
 #ifdef XR_USE_GRAPHICS_API_VULKAN
   #include "openxr_wrapper/graphics_plugin/graphics_plugin_vulkan.h"
@@ -66,27 +65,25 @@ std::vector<const char*> mergeExtensions(
 
 }  // namespace
 
-Core::Core(Instance&& instance, System&& system, Session&& session,
+Core::Core(Instance&& instance, System&& system,
            std::unordered_set<std::string>&& enabledExtensions) noexcept
-  : _instance(std::move(instance)), _system(std::move(system)), _session(std::move(session)),
+  : _instance(std::move(instance)), _system(std::move(system)),
     _extensions(std::move(enabledExtensions)) {}
 
-Core Core::create(const Platform& platform, const XrBaseInStructure& graphicsBinding) {
+Core Core::create(const Platform& platform) {
   const std::unordered_set<std::string> supportedExtensions = getSupportedOpenXRExtensions();
   static constexpr const char* userExtensions[] = {XR_EXT_EYE_GAZE_INTERACTION_EXTENSION_NAME};
   std::vector<const char*> extensions = mergeExtensions(
       supportedExtensions, platform.getExtensions(), getGraphicsExtensions(), userExtensions);
   Instance instance = Instance::create("BejzakEngine", platform.getBinding(), extensions);
   System system = System::create(instance.getXrInstance());
-  Session session =
-      Session::create(instance.getXrInstance(), system.getXrSystemId(), &graphicsBinding);
-  return Core(std::move(instance), std::move(system), std::move(session),
+  return Core(std::move(instance), std::move(system),
               {extensions.cbegin(), extensions.cend()});
 }
 
 Core::Core(Core&& other) noexcept
   : _instance(std::move(other._instance)), _system(std::move(other._system)),
-    _session(std::move(other._session)), _extensions(std::move(other._extensions)) {}
+    _extensions(std::move(other._extensions)) {}
 
 Core& Core::operator=(Core&& other) noexcept {
   if (this == &other) {
@@ -94,7 +91,6 @@ Core& Core::operator=(Core&& other) noexcept {
   }
   _instance = std::move(other._instance);
   _system = std::move(other._system);
-  _session = std::move(other._session);
   _extensions = std::move(other._extensions);
   return *this;
 }
@@ -105,10 +101,6 @@ XrInstance Core::getXrInstance() const noexcept {
 
 XrSystemId Core::getXrSystemId() const noexcept {
   return _system.getXrSystemId();
-}
-
-XrSession Core::getXrSession() const noexcept {
-  return _session.getXrSession();
 }
 
 bool Core::isExtensionEnabled(const std::string& extension) const noexcept {

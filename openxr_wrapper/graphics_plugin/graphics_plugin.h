@@ -5,8 +5,6 @@
 #include <optional>
 #include <span>
 
-#include "common/abstractions/contexts.h"
-#include "common/abstractions/graphics_context.h"
 #include "common/format.h"
 #include "platform/file_loader/file_loader.h"
 #include "presentation/graphics_plugin.h"

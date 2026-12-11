@@ -17,11 +17,11 @@ Session::~Session() {
 }
 
 Session Session::create(
-    XrInstance instance, XrSystemId systemId, const XrBaseInStructure* graphicsBinding) {
+    XrInstance instance, XrSystemId systemId, const XrBaseInStructure& graphicsBinding) {
   assert(instance != XR_NULL_HANDLE && "Session cannot be created with null XrInstance.");
   assert(systemId != XR_NULL_SYSTEM_ID && "Session cannot be created with null XrSystemId.");
   const XrSessionCreateInfo create_info = {
-    .type = XR_TYPE_SESSION_CREATE_INFO, .next = graphicsBinding, .systemId = systemId};
+    .type = XR_TYPE_SESSION_CREATE_INFO, .next = &graphicsBinding, .systemId = systemId};
 
   XrSession session;
   CHECK_XRCMD(xrCreateSession(instance, &create_info, &session), "Failed to create XrSession.");
@@ -29,11 +29,11 @@ Session Session::create(
 }
 
 std::unique_ptr<Session> Session::createPtr(
-    XrInstance instance, XrSystemId systemId, const XrBaseInStructure* graphicsBinding) {
+    XrInstance instance, XrSystemId systemId, const XrBaseInStructure& graphicsBinding) {
   assert(instance != XR_NULL_HANDLE && "Session cannot be created with null XrInstance.");
   assert(systemId != XR_NULL_SYSTEM_ID && "Session cannot be created with null XrSystemId.");
   const XrSessionCreateInfo create_info = {
-    .type = XR_TYPE_SESSION_CREATE_INFO, .next = graphicsBinding, .systemId = systemId};
+    .type = XR_TYPE_SESSION_CREATE_INFO, .next = &graphicsBinding, .systemId = systemId};
 
   XrSession session;
   CHECK_XRCMD(xrCreateSession(instance, &create_info, &session), "Failed to create XrSession.");
