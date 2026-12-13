@@ -105,8 +105,8 @@ include_directories(${PROJECT_SOURCE_DIR}/external/)
 
 add_library(${ENGINE_NAME} INTERFACE)
 
+add_subdirectory(graphics)
 add_subdirectory(lib)
-
 add_subdirectory(common)
 add_subdirectory(platform)
 add_subdirectory(engine)
@@ -134,7 +134,6 @@ add_subdirectory(presentation_graphics_communication)
 target_link_libraries(${ENGINE_NAME} INTERFACE PresentationGraphicsCommunication)
 
 if(Vulkan_FOUND)
-    add_subdirectory(vulkan)
     set(VULKAN_ENGINE_NAME ${ENGINE_NAME}Vulkan)
     add_library(${VULKAN_ENGINE_NAME} INTERFACE)
     target_link_libraries(${VULKAN_ENGINE_NAME} INTERFACE

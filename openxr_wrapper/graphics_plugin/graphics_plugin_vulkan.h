@@ -15,16 +15,16 @@
 
 #include "common/abstractions/contexts.h"
 #include "common/abstractions/graphics_context.h"
+#include "graphics/vulkan/wrapper/command_buffer/command_buffer.h"
+#include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
+#include "graphics/vulkan/wrapper/framebuffer/framebuffer.h"
+#include "graphics/vulkan/wrapper/instance/instance.h"
+#include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/physical_device/optional_extended_features.h"
+#include "graphics/vulkan/wrapper/physical_device/physical_device.h"
 #include "graphics_plugin.h"
 #include "presentation/graphics_plugin.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
-#include "vulkan/wrapper/command_buffer/command_buffer.h"
-#include "vulkan/wrapper/debug_messenger/debug_messenger.h"
-#include "vulkan/wrapper/framebuffer/framebuffer.h"
-#include "vulkan/wrapper/instance/instance.h"
-#include "vulkan/wrapper/logical_device/logical_device.h"
-#include "vulkan/wrapper/physical_device/optional_extended_features.h"
-#include "vulkan/wrapper/physical_device/physical_device.h"
 
 namespace xrw {
 
