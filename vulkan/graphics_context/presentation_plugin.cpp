@@ -18,7 +18,10 @@ PresentationPlugin::PresentationPlugin(
 }
 
 PresentationPlugin::PresentationPlugin(PresentationPlugin&& other) noexcept
-  : _swapchain(std::move(other._swapchain)), _currentFrame(other._currentFrame), _imageAvailableSemaphores(std::move(other._imageAvailableSemaphores)), _imageIndex(other._imageIndex), _renderFinishedSemaphores(std::move(other._renderFinishedSemaphores)) {}
+  : _swapchain(std::move(other._swapchain)), _currentFrame(other._currentFrame),
+    _imageAvailableSemaphores(std::move(other._imageAvailableSemaphores)),
+    _imageIndex(other._imageIndex),
+    _renderFinishedSemaphores(std::move(other._renderFinishedSemaphores)) {}
 
 PresentationPlugin& PresentationPlugin::operator=(PresentationPlugin&& other) noexcept {
   if (this == &other) {
