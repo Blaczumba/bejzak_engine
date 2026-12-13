@@ -19,7 +19,7 @@ GraphicsPlugin::GraphicsPlugin(
     _logicalDevice(logicalDevice), _presentationPlugin(std::move(presentationPlugin)) {}
 
 std::tuple<std::unique_ptr<GraphicsPlugin>, std::shared_ptr<PresentationPlugin>>
-GraphicsPlugin::create(platform::Window& window) {
+GraphicsPlugin::create(const platform::Window& window) {
   std::vector<const char*> requiredExtensions;
   requiredExtensions.append_range(window.getVulkanExtensions());
 #ifdef VALIDATION_LAYERS_ENABLED

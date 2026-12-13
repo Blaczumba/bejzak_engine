@@ -13,8 +13,6 @@ public:
 
   virtual bool shouldClose() const = 0;
 
-  virtual void pollEvents() = 0;
-
   virtual Extent2D getFramebufferSize() const = 0;
 
   virtual std::span<const char* const> getVulkanExtensions() const = 0;

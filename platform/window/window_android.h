@@ -9,13 +9,11 @@ namespace platform {
 
 class WindowAndroid final : public Window {
 public:
-  WindowAndroid(android_app& app, std::function<bool()>&& timeout) noexcept;
+  WindowAndroid(android_app& app) noexcept;
 
   ~WindowAndroid() override = default;
 
   bool shouldClose() const override;
-
-  void pollEvents() override;
 
   Extent2D getFramebufferSize() const override;
 
@@ -24,6 +22,7 @@ public:
   void* getNativeHandler() const override;
 
 private:
+  // TODO: Change to AndroidWindow.
   android_app& _app;
 
   const std::function<bool()> _timeout;

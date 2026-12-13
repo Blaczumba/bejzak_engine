@@ -5,26 +5,10 @@
 
 namespace platform {
 
-WindowAndroid::WindowAndroid(android_app& app, std::function<bool()>&& timeout) noexcept
-  : _app(app), _timeout(std::move(timeout)) {}
+WindowAndroid::WindowAndroid(android_app& app) noexcept : _app(app) {}
 
-bool WindowAndroid::shouldClose() const {
+bool WindowAndroid::shouldClose() const override {
   return _app.destroyRequested != 0;
-}
-
-void WindowAndroid::pollEvents() {
-  int events;
-  struct android_poll_source* source;
-  while (true) {
-    if (ALooper_pollOnce(_timeout() && !shouldClose() ? -1 : 0, nullptr, &events, (void**)&source)
-        < 0) {
-      break;
-    }
-
-    if (source != nullptr) {
-      source->process(&_app, source);
-    }
-  }
 }
 
 Extent2D WindowAndroid::getFramebufferSize() const {

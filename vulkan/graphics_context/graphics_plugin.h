@@ -26,7 +26,7 @@ public:
   ~GraphicsPlugin() override = default;
 
   static std::tuple<std::unique_ptr<GraphicsPlugin>, std::shared_ptr<PresentationPlugin>> create(
-      platform::Window& window);
+      const platform::Window& window);
 
   std::unique_ptr<common::GraphicsContext> createGraphicsContext(
       const platform::System& system,

@@ -123,7 +123,7 @@ target_link_libraries(${COMMON_ENGINE_NAME} INTERFACE
     CommonModelLoader CommonMath CommonBuffer
     CommonAbstractions CommonRef CommonNetworking
 
-    PlatformWindow PlatformInputManager PlatformFileLoader
+    PlatformWindow PlatformEventsManager PlatformInputManager PlatformFileLoader
 
     # Move it to other place
     Engine Presentation

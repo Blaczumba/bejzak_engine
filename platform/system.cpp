@@ -5,12 +5,15 @@
 
 namespace platform {
 
-System::System(std::unique_ptr<FileLoader> fileLoader) noexcept
-  : _fileLoader(std::move(fileLoader)) {}
+System::System(const platform::Window& window, const FileLoader& fileLoader) noexcept
+  : _window(window), _fileLoader(fileLoader) {}
+
+const platform::Window& System::getWindow() const noexcept {
+  return _window;
+}
 
 const FileLoader& System::getFileLoader() const noexcept {
-  assert(_fileLoader != nullptr && "FileLoader cannot be nullptr.");
-  return *_fileLoader;
+  return _fileLoader;
 }
 
 }  // namespace platform

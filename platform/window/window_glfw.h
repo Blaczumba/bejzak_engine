@@ -34,10 +34,8 @@ public:
 
   static std::expected<std::unique_ptr<WindowGlfw>, Error> createPtr(
       std::string_view windowName, uint32_t width, uint32_t height, bool fullscreen);
-
+  
   bool shouldClose() const override;
-
-  void pollEvents() override;
 
   Extent2D getFramebufferSize() const override;
 

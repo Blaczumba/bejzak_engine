@@ -103,10 +103,6 @@ bool WindowGlfw::shouldClose() const {
   return glfwWindowShouldClose(_window);
 }
 
-void WindowGlfw::pollEvents() {
-  glfwPollEvents();
-}
-
 Extent2D WindowGlfw::getFramebufferSize() const {
   int width, height;
   glfwWaitEvents();
