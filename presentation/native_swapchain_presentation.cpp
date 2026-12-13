@@ -27,8 +27,4 @@ void NativeSwapchainPresentation::endFrame() {
   _presentationPlugin.present();
 }
 
-presentation::Presentation::State NativeSwapchainPresentation::getState() const noexcept {
-  return presentation::Presentation::State::READY;
-}
-
 }  // namespace presentation

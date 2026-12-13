@@ -2,8 +2,7 @@
 
 namespace platform {
 
-EventsManagerAndroid::EventsManagerAndroid(android_app& app, std::function<bool()>&& timeout)
-  : _app(app), _timeout(std::move(timeout)) {}
+EventsManagerAndroid::EventsManagerAndroid(android_app& app) : _app(app) {}
 
 void EventsManagerAndroid::pollEvents()  {
   int events;
@@ -18,6 +17,10 @@ void EventsManagerAndroid::pollEvents()  {
       source->process(&_app, source);
     }
   }
+}
+
+void EventsManagerAndroid::setTimeoutPredicate(std::function<bool()>&& predicate) noexcept {
+  _timeout = std::move(predicate);
 }
 
 }  // namespace platform

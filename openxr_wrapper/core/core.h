@@ -3,7 +3,6 @@
 #include <string>
 #include <unordered_set>
 
-#include "openxr_wrapper/graphics_plugin/graphics_plugin.h"
 #include "openxr_wrapper/instance/instance.h"
 #include "openxr_wrapper/platform/platform.h"
 #include "openxr_wrapper/session/session.h"
@@ -12,7 +11,7 @@
 namespace xrw {
 
 class Core {
-  Core(Instance&& instance, System&& system,
+  Core(Instance&& instance, System&& system, XrViewConfigurationType viewConfigType,
        std::unordered_set<std::string>&& enabledExtensions) noexcept;
 
 public:
@@ -28,11 +27,15 @@ public:
 
   XrSystemId getXrSystemId() const noexcept;
 
+  XrViewConfigurationType getViewConfigType() const noexcept;
+
   bool isExtensionEnabled(const std::string& extension) const noexcept;
 
 private:
   Instance _instance;
   System _system;
+
+  XrViewConfigurationType _viewConfigType;
 
   std::unordered_set<std::string> _extensions;
 };

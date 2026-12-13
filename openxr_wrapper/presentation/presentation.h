@@ -15,6 +15,7 @@
 #include "openxr_wrapper/session/session.h"
 #include "openxr_wrapper/space/space.h"
 #include "openxr_wrapper/swapchain/swapchain.h"
+#include "openxr_wrapper/platform/events_manager.h"
 #include "platform/system.h"
 #include "presentation/presentation.h"
 #include "presentation_graphics_communication/input_manager.h"
@@ -76,14 +77,14 @@ private:
 };
 
 class Presentation final : public presentation::Presentation {
-  Presentation(const platform::System& system, const Core& core, const Session& session,
+  Presentation(const platform::System& system, const Core& core, const Session& session, const EventsManager& sessionEventManager,
                std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
-               XrViewConfigurationType viewConfigType, std::vector<Swapchain>&& swapchains);
+               std::vector<Swapchain>&& swapchains);
 
 public:
   static std::unique_ptr<presentation::Presentation> create(
       const platform::System& system, const Core& core, const Session& session,
-      GraphicsPlugin& graphicsPlugin);
+      const EventsManager& sessionManager, GraphicsPlugin& graphicsPlugin);
 
   ~Presentation() = default;
 
@@ -94,8 +95,6 @@ public:
   bool beginFrame() override;
 
   void endFrame() override;
-
-  State getState() const noexcept override;
 
 private:
   // TODO should not be compile time constant.
@@ -122,12 +121,6 @@ private:
     _factories.emplace(typeid(T), std::move(factory));
   }
 
-  const XrEventDataBaseHeader* tryReadNextEvent();
-
-  void handleSessionStateChangedEvent(const XrEventDataSessionStateChanged& stateChangedEvent);
-
-  void pollEvents();
-
   void pollActions();
 
   bool renderProjectionLayer(std::span<XrCompositionLayerProjectionView> projectionLayerViews,
@@ -143,17 +136,13 @@ private:
 
   const Core& _core;
   const Session& _session;
+  const EventsManager& _sessionEventManager;
 
   std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;
-  const XrViewConfigurationType _viewConfigType;
   EyeProjection _eyeProjection;
   std::vector<Swapchain> _swapchains;
   std::unique_ptr<Space> _space;
   ActionSet _actionSet;
-
-  bool _sessionFocused = false;
-  bool _sessionRunning = false;
-  XrEventDataBuffer _eventDataBuffer{XR_TYPE_EVENT_DATA_BUFFER};
 
   struct InputState {
     XrAction quitAction = XR_NULL_HANDLE;

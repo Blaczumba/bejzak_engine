@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstdint>
 #include <memory>
 #include <optional>
 #include <typeindex>
@@ -12,14 +11,6 @@ namespace presentation {
 
 class Presentation {
 public:
-  enum State : uint32_t {
-    NONE = 0u,
-    IDLE = 1u << 0,
-    READY = 1u << 1,
-    STOPPING = 1u << 2,
-    FOCUSED = 1u << 3
-  };
-
   virtual ~Presentation() = default;
 
   virtual engine::PresentationGraphicsCommunication&
@@ -35,8 +26,6 @@ public:
   virtual bool beginFrame() = 0;
 
   virtual void endFrame() = 0;
-
-  virtual State getState() const noexcept = 0;
 
 protected:
   virtual const void* registerActionImpl(std::type_index index) = 0;

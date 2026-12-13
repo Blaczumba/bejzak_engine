@@ -8,16 +8,18 @@ namespace platform {
 
 class EventsManagerAndroid final : public EventsManager {
 public:
-  EventsManagerAndroid(android_app& app, std::function<bool()>&& timeout);
+  EventsManagerAndroid(android_app& app);
 
   ~EventsManagerAndroid() override = default;
 
   void pollEvents() override;
 
+  void setTimeoutPredicate(std::function<bool()>&& predicate) noexcept;
+
 private:
   android_app& _app;
 
-  const std::function<bool()> _timeout;
+  std::function<bool()> _timeout = []{return false;};
 };
 
 }  // namespace platform

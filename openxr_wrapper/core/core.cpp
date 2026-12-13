@@ -63,11 +63,24 @@ std::vector<const char*> mergeExtensions(
   return extensions;
 }
 
+XrViewConfigurationType getFirstSupportedViewConfigType(
+    XrInstance instance, XrSystemId system,
+    std::initializer_list<XrViewConfigurationType> viewConfigTypes) {
+  for (XrViewConfigurationType viewConfigType : viewConfigTypes) {
+    XrViewConfigurationProperties viewConfigProperties{XR_TYPE_VIEW_CONFIGURATION_PROPERTIES};
+    if (xrGetViewConfigurationProperties(instance, system, viewConfigType, &viewConfigProperties)
+        == XR_SUCCESS) {
+      return viewConfigType;
+    }
+  }
+  throw std::runtime_error("Could not find the supportded XrViewConfigurationType.");
+}
+
 }  // namespace
 
-Core::Core(Instance&& instance, System&& system,
+Core::Core(Instance&& instance, System&& system, XrViewConfigurationType viewConfigType,
            std::unordered_set<std::string>&& enabledExtensions) noexcept
-  : _instance(std::move(instance)), _system(std::move(system)),
+  : _instance(std::move(instance)), _system(std::move(system)), _viewConfigType(viewConfigType),
     _extensions(std::move(enabledExtensions)) {}
 
 Core Core::create(const Platform& platform) {
@@ -77,7 +90,11 @@ Core Core::create(const Platform& platform) {
       supportedExtensions, platform.getExtensions(), getGraphicsExtensions(), userExtensions);
   Instance instance = Instance::create("BejzakEngine", platform.getBinding(), extensions);
   System system = System::create(instance.getXrInstance());
-  return Core(std::move(instance), std::move(system), {extensions.cbegin(), extensions.cend()});
+  XrViewConfigurationType viewConfigType = getFirstSupportedViewConfigType(
+      instance.getXrInstance(), system.getXrSystemId(),
+      {XR_VIEW_CONFIGURATION_TYPE_PRIMARY_QUAD_VARJO, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO,
+       XR_VIEW_CONFIGURATION_TYPE_PRIMARY_MONO});
+  return Core(std::move(instance), std::move(system), viewConfigType, {extensions.cbegin(), extensions.cend()});
 }
 
 Core::Core(Core&& other) noexcept
@@ -100,6 +117,11 @@ XrInstance Core::getXrInstance() const noexcept {
 
 XrSystemId Core::getXrSystemId() const noexcept {
   return _system.getXrSystemId();
+}
+
+
+XrViewConfigurationType Core::getViewConfigType() const noexcept {
+  return _viewConfigType;
 }
 
 bool Core::isExtensionEnabled(const std::string& extension) const noexcept {

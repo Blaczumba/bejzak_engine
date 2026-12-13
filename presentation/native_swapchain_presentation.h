@@ -21,8 +21,6 @@ public:
 
   void endFrame() override;
 
-  State getState() const noexcept override;
-
 private:
   const void* registerActionImpl(std::type_index index) override {
     return nullptr;
