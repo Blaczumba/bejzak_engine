@@ -1,16 +1,10 @@
 #include "platform/system.h"
 
-#include <cassert>
-#include <memory>
+#include "platform/file_loader/file_loader.h"
 
 namespace platform {
 
-System::System(const platform::Window& window, const FileLoader& fileLoader) noexcept
-  : _window(window), _fileLoader(fileLoader) {}
-
-const platform::Window& System::getWindow() const noexcept {
-  return _window;
-}
+System::System(const FileLoader& fileLoader) noexcept : _fileLoader(fileLoader) {}
 
 const FileLoader& System::getFileLoader() const noexcept {
   return _fileLoader;

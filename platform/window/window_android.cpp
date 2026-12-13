@@ -7,7 +7,7 @@ namespace platform {
 
 WindowAndroid::WindowAndroid(android_app& app) noexcept : _app(app) {}
 
-bool WindowAndroid::shouldClose() const override {
+bool WindowAndroid::shouldClose() const {
   return _app.destroyRequested != 0;
 }
 

@@ -5,11 +5,11 @@ namespace platform {
 EventsManagerAndroid::EventsManagerAndroid(android_app& app, std::function<bool()>&& timeout)
   : _app(app), _timeout(std::move(timeout)) {}
 
-void EventsManagerAndroid::pollEvents() override {
+void EventsManagerAndroid::pollEvents()  {
   int events;
   struct android_poll_source* source;
   while (true) {
-    if (ALooper_pollOnce(_timeout() && !shouldClose() ? -1 : 0, nullptr, &events, (void**)&source)
+    if (ALooper_pollOnce(_timeout() ? -1 : 0, nullptr, &events, (void**)&source)
         < 0) {
       break;
     }
