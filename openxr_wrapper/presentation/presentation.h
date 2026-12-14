@@ -12,10 +12,10 @@
 #include "openxr_wrapper/core/core.h"
 #include "openxr_wrapper/graphics_plugin/graphics_plugin.h"
 #include "openxr_wrapper/instance/instance.h"
+#include "openxr_wrapper/platform/events_manager.h"
 #include "openxr_wrapper/session/session.h"
 #include "openxr_wrapper/space/space.h"
 #include "openxr_wrapper/swapchain/swapchain.h"
-#include "openxr_wrapper/platform/events_manager.h"
 #include "platform/system.h"
 #include "presentation/presentation.h"
 #include "presentation_graphics_communication/input_manager.h"
@@ -77,7 +77,8 @@ private:
 };
 
 class Presentation final : public presentation::Presentation {
-  Presentation(const platform::System& system, const Core& core, const Session& session, const EventsManager& sessionEventManager,
+  Presentation(const platform::System& system, const Core& core, const Session& session,
+               const EventsManager& sessionEventManager,
                std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
                std::vector<Swapchain>&& swapchains);
 
@@ -92,7 +93,7 @@ public:
 
   bool pollActionsAndEvents() override;
 
-  bool beginFrame() override;
+  void beginFrame(presentation::FrameInfo* frameInfo) override;
 
   void endFrame() override;
 

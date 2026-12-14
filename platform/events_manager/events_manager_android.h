@@ -19,7 +19,9 @@ public:
 private:
   android_app& _app;
 
-  std::function<bool()> _timeout = []{return false;};
+  std::function<bool()> _timeout = [] {
+    return false;
+  };
 };
 
 }  // namespace platform

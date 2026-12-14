@@ -94,7 +94,8 @@ Core Core::create(const Platform& platform) {
       instance.getXrInstance(), system.getXrSystemId(),
       {XR_VIEW_CONFIGURATION_TYPE_PRIMARY_QUAD_VARJO, XR_VIEW_CONFIGURATION_TYPE_PRIMARY_STEREO,
        XR_VIEW_CONFIGURATION_TYPE_PRIMARY_MONO});
-  return Core(std::move(instance), std::move(system), viewConfigType, {extensions.cbegin(), extensions.cend()});
+  return Core(std::move(instance), std::move(system), viewConfigType,
+              {extensions.cbegin(), extensions.cend()});
 }
 
 Core::Core(Core&& other) noexcept
@@ -118,7 +119,6 @@ XrInstance Core::getXrInstance() const noexcept {
 XrSystemId Core::getXrSystemId() const noexcept {
   return _system.getXrSystemId();
 }
-
 
 XrViewConfigurationType Core::getViewConfigType() const noexcept {
   return _viewConfigType;

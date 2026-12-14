@@ -7,7 +7,14 @@
 #include "common/abstractions/graphics_context.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
+#include <cstdint>
+
 namespace presentation {
+
+struct FrameInfo {
+  bool shouldRender = false;
+  int64_t predictedDisplayTime = 0;
+};
 
 class Presentation {
 public:
@@ -23,7 +30,7 @@ public:
 
   virtual bool pollActionsAndEvents() = 0;
 
-  virtual bool beginFrame() = 0;
+  virtual void beginFrame(FrameInfo* frameInfo) = 0;
 
   virtual void endFrame() = 0;
 

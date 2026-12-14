@@ -4,12 +4,11 @@ namespace platform {
 
 EventsManagerAndroid::EventsManagerAndroid(android_app& app) : _app(app) {}
 
-void EventsManagerAndroid::pollEvents()  {
+void EventsManagerAndroid::pollEvents() {
   int events;
   struct android_poll_source* source;
   while (true) {
-    if (ALooper_pollOnce(_timeout() ? -1 : 0, nullptr, &events, (void**)&source)
-        < 0) {
+    if (ALooper_pollOnce(_timeout() ? -1 : 0, nullptr, &events, (void**)&source) < 0) {
       break;
     }
 

@@ -13,6 +13,7 @@ Simulation::Simulation(platform::Window& window, platform::EventsManager& events
     _inputManager(inputManager) {}
 
 void Simulation::run() {
+  presentation::FrameInfo frameInfo;
   while (!_window.shouldClose()) {
     _eventsManager.pollEvents();
     if (!_presentation.pollActionsAndEvents()) {
@@ -23,7 +24,10 @@ void Simulation::run() {
     update(deltaTime);
 
     _graphicsContext->waitCompleteExecution();
-    if (_presentation.beginFrame()) {
+
+    _presentation.beginFrame(&frameInfo);
+    update(frameInfo);
+    if (frameInfo.shouldRender) {
       _frameComposer.renderLayer(*_graphicsContext, {}, deltaTime);
     }
     _presentation.endFrame();
@@ -31,5 +35,9 @@ void Simulation::run() {
 }
 
 void Simulation::update(float deltaTime) {}
+
+void Simulation::update(const presentation::FrameInfo& frameInfo) {
+
+}
 
 }  // namespace engine

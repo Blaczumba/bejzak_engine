@@ -18,9 +18,9 @@ bool NativeSwapchainPresentation::pollActionsAndEvents() {
   return true;
 }
 
-bool NativeSwapchainPresentation::beginFrame() {
+void NativeSwapchainPresentation::beginFrame(FrameInfo* frameInfo) {
   _communicationLayer->setCurrentSwapchainImageIndex(_presentationPlugin.acquireNextImage());
-  return true;
+  frameInfo->shouldRender = true;
 }
 
 void NativeSwapchainPresentation::endFrame() {

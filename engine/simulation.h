@@ -21,6 +21,8 @@ public:
 private:
   void update(float deltaTime);
 
+  void update(const presentation::FrameInfo& frameInfo);
+
   platform::Window& _window;
   platform::EventsManager& _eventsManager;
   presentation::Presentation& _presentation;

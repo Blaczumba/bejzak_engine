@@ -17,7 +17,7 @@ public:
 
   bool pollActionsAndEvents() override;
 
-  bool beginFrame() override;
+  void beginFrame(FrameInfo* frameInfo) override;
 
   void endFrame() override;
 

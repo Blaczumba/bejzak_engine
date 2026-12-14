@@ -9,8 +9,8 @@
 #include "common/util/engine_exception.h"
 #include "openxr_wrapper/action/action.h"
 #include "openxr_wrapper/action/action_set.h"
-#include "openxr_wrapper/util/check.h"
 #include "openxr_wrapper/platform/events_manager.h"
+#include "openxr_wrapper/util/check.h"
 #include "platform/file_loader/file_loader.h"
 #include "presentation_graphics_communication/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
@@ -259,11 +259,12 @@ std::span<const EyeProjection::View> EyeProjection::Data::getViews() const noexc
 }
 
 Presentation::Presentation(
-    const platform::System& system, const Core& core, const Session& session, const EventsManager& sessionEventManager,
+    const platform::System& system, const Core& core, const Session& session,
+    const EventsManager& sessionEventManager,
     std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
     std::vector<Swapchain>&& swapchains)
-  : _system(system), _core(core), _session(session), _sessionEventManager(sessionEventManager), _communicationLayer(communicationLayer),
-    _eyeProjection(_core.getViewConfigType()),
+  : _system(system), _core(core), _session(session), _sessionEventManager(sessionEventManager),
+    _communicationLayer(communicationLayer), _eyeProjection(_core.getViewConfigType()),
     _swapchains(std::move(swapchains)) {
   _space = Space::create(_session.getXrSession(), XR_REFERENCE_SPACE_TYPE_LOCAL);
   _actionSet = ActionSet::create(_core.getXrInstance(), "eye-gaze", "EyeGaze", 1000);
@@ -331,7 +332,7 @@ bool Presentation::pollActionsAndEvents() {
   return true;
 }
 
-bool Presentation::beginFrame() {
+void Presentation::beginFrame(presentation::FrameInfo* frameInfo) {
   const XrFrameWaitInfo frameWaitInfo{
     .type = XR_TYPE_FRAME_WAIT_INFO,
   };
@@ -341,6 +342,8 @@ bool Presentation::beginFrame() {
   };
   CHECK_XRCMD(
       xrWaitFrame(_session.getXrSession(), &frameWaitInfo, &frameState), "Failed to xrWaitFrame.");
+  frameInfo->shouldRender = (frameState.shouldRender == XR_TRUE);
+  frameInfo->predictedDisplayTime = frameState.predictedDisplayTime;
 
   const XrFrameBeginInfo frameBeginInfo{
     .type = XR_TYPE_FRAME_BEGIN_INFO,
@@ -362,13 +365,11 @@ bool Presentation::beginFrame() {
 
   // TODO: This should be handled by frame composer.
   _layer = nullptr;
-  const bool shouldRender = (frameState.shouldRender == XR_TRUE);
-  if (shouldRender) {
+  if (frameInfo->shouldRender) {
     if (renderProjectionLayer(_layerInfo.layerViews, _layerInfo.projectionLayer)) {
       _layer = reinterpret_cast<XrCompositionLayerBaseHeader*>(&_layerInfo.projectionLayer);
     }
   }
-  return _layer != nullptr;
 }
 
 void Presentation::endFrame() {
