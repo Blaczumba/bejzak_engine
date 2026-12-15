@@ -394,17 +394,17 @@ void Presentation::renderProjectionLayer(std::function<void()> renderingLogic) {
   for (uint32_t i = 0; i < views.size(); i++) {
     const EyeProjection::View& view = views[i];
     layerInfo.layerViews[i] = XrCompositionLayerProjectionView{
-        .type = XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW,
-        .pose = view.pose,
-        .fov = view.fov,
-        .subImage = {.swapchain = viewSwapchain.getSwapchain(),
-            .imageRect = {.offset = {0, 0}, .extent = viewSwapchain.getXrExtent2Di()},
-            .imageArrayIndex = i}
+      .type = XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW,
+      .pose = view.pose,
+      .fov = view.fov,
+      .subImage = {.swapchain = viewSwapchain.getSwapchain(),
+                   .imageRect = {.offset = {0, 0}, .extent = viewSwapchain.getXrExtent2Di()},
+                   .imageArrayIndex = i}
     };
     // TODO: Remove the logic related to input.
     cameraContexts[i] = common::CameraContext{
-        toGlm(view.pose.position), createViewMatrix(view.pose),
-        createProjectionMatrix(view.fov, 0.01f, 50.0f)};
+      toGlm(view.pose.position), createViewMatrix(view.pose),
+      createProjectionMatrix(view.fov, 0.01f, 50.0f)};
 
     if (_eyeTrackingInfo != nullptr && _eyeTrackingInfo->has_value()) {
       const engine::EyeTrackingInfo& eyeTrackingInfo = _eyeTrackingInfo->value();
@@ -431,7 +431,7 @@ void Presentation::renderProjectionLayer(std::function<void()> renderingLogic) {
   layerInfo.projectionLayer.views = layerInfo.layerViews.data();
 
   const XrSwapchainImageWaitInfo imageWaitInfo = {
-      .type = XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO, .timeout = XR_INFINITE_DURATION};
+    .type = XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO, .timeout = XR_INFINITE_DURATION};
   CHECK_XRCMD(xrWaitSwapchainImage(viewSwapchain.getSwapchain(), &imageWaitInfo),
               "Failed to xrWaitSwapchainImage.");
 

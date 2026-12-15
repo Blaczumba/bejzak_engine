@@ -17,8 +17,8 @@
 #include "openxr_wrapper/space/space.h"
 #include "openxr_wrapper/swapchain/swapchain.h"
 #include "platform/system.h"
-#include "presentation/presentation.h"
 #include "presentation/layer_composer_xr.h"
+#include "presentation/presentation.h"
 #include "presentation_graphics_communication/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 

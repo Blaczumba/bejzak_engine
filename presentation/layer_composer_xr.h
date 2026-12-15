@@ -5,8 +5,8 @@
 namespace presentation {
 
 class LayerComposerXr {
- public:
+public:
   virtual void renderProjectionLayer(std::function<void()> renderingLogic) = 0;
 };
 
-}  // presentation
+}  // namespace presentation
