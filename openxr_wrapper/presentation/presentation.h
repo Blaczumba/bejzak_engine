@@ -18,6 +18,7 @@
 #include "openxr_wrapper/swapchain/swapchain.h"
 #include "platform/system.h"
 #include "presentation/presentation.h"
+#include "presentation/layer_composer_xr.h"
 #include "presentation_graphics_communication/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
@@ -76,14 +77,14 @@ private:
   std::optional<Data> _data;
 };
 
-class Presentation final : public presentation::Presentation {
+class Presentation final : public presentation::Presentation, public presentation::LayerComposerXr {
   Presentation(const platform::System& system, const Core& core, const Session& session,
                const EventsManager& sessionEventManager,
                std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
                std::vector<Swapchain>&& swapchains);
 
 public:
-  static std::unique_ptr<presentation::Presentation> create(
+  static std::unique_ptr<Presentation> create(
       const platform::System& system, const Core& core, const Session& session,
       const EventsManager& sessionManager, GraphicsPlugin& graphicsPlugin);
 
@@ -96,6 +97,8 @@ public:
   void beginFrame(presentation::FrameInfo* frameInfo) override;
 
   void endFrame() override;
+
+  void renderProjectionLayer(std::function<void()> renderingLogic) override;
 
 private:
   // TODO should not be compile time constant.
@@ -161,6 +164,8 @@ private:
     };
   };
   LayerInfo _layerInfo;
+  std::vector<LayerInfo> _layerInfos;
+  std::vector<XrCompositionLayerBaseHeader*> _layers;
   XrCompositionLayerBaseHeader* _layer;
   XrTime _predictedDisplayTime;
 

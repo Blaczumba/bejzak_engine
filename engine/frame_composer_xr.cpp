@@ -2,9 +2,12 @@
 
 namespace engine {
 
+FrameComposerXr::FrameComposerXr(presentation::LayerComposerXr& layerComposer) noexcept
+: _layerComposer(layerComposer) {}
+
 void FrameComposerXr::renderLayer(
     common::GraphicsContext& context, const LayerInfo& layerInfo, float deltaTime) {
-  context.draw();
+  _layerComposer.renderProjectionLayer([&]{context.draw();});
 }
 
 }  // namespace engine

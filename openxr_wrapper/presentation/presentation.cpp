@@ -278,7 +278,7 @@ Presentation::Presentation(
       registerActionImpl(typeid(engine::EyeTrackingInfo)));
 }
 
-std::unique_ptr<presentation::Presentation> Presentation::create(
+std::unique_ptr<Presentation> Presentation::create(
     const platform::System& system, const Core& core, const Session& session,
     const EventsManager& sessionEventManager, GraphicsPlugin& graphicsPlugin) {
   std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer =
@@ -313,7 +313,7 @@ std::unique_ptr<presentation::Presentation> Presentation::create(
         swapchain.getSwapchain(), *format, configurationView.recommendedImageRectWidth,
         configurationView.recommendedImageRectHeight, viewIndices.size());
   }
-  return std::unique_ptr<presentation::Presentation>(new Presentation(
+  return std::unique_ptr<Presentation>(new Presentation(
       system, core, session, sessionEventManager, communicationLayer, std::move(swapchains)));
 }
 
@@ -361,33 +361,85 @@ void Presentation::beginFrame(presentation::FrameInfo* frameInfo) {
   for (std::unique_ptr<PresentationAction>& presentationAction : _presentationActions) {
     presentationAction->update(context);
   }
-  // return shouldRender.
-
-  // TODO: This should be handled by frame composer.
-  _layer = nullptr;
-  if (frameInfo->shouldRender) {
-    if (renderProjectionLayer(_layerInfo.layerViews, _layerInfo.projectionLayer)) {
-      _layer = reinterpret_cast<XrCompositionLayerBaseHeader*>(&_layerInfo.projectionLayer);
-    }
-  }
 }
 
 void Presentation::endFrame() {
-  XrCompositionLayerBaseHeader** layer = nullptr;
-  if (_layer != nullptr) {
-    const XrSwapchainImageReleaseInfo releaseInfo = {.type = XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO};
-    CHECK_XRCMD(xrReleaseSwapchainImage(_swapchains[0].getSwapchain(), &releaseInfo),
-                "Failed to xrReleaseSwapchainImage.");
-    layer = &_layer;
-  }
-
   const XrFrameEndInfo frameEndInfo = {
     .type = XR_TYPE_FRAME_END_INFO,
     .displayTime = _predictedDisplayTime,
     .environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE,
-    .layerCount = layer != nullptr ? 1u : 0u,
-    .layers = layer};
+    .layerCount = static_cast<uint32_t>(_layers.size()),
+    .layers = _layers.size() != 0 ? _layers.data() : nullptr};
   CHECK_XRCMD(xrEndFrame(_session.getXrSession(), &frameEndInfo), "Failed to xrEndFrame.");
+  _layers.clear();
+  _layerInfos.clear();
+}
+
+void Presentation::renderProjectionLayer(std::function<void()> renderingLogic) {
+  const std::optional<EyeProjection::Data>& eyeProjection = _eyeProjection.getData();
+  if (!eyeProjection.has_value()) {
+    return;
+  }
+
+  LayerInfo& layerInfo = _layerInfos.emplace_back();
+  _layers.push_back(reinterpret_cast<XrCompositionLayerBaseHeader*>(&layerInfo.projectionLayer));
+
+  const std::span<const EyeProjection::View> views = eyeProjection->getViews();
+  assert(layerInfo.layerViews.size() == views.size());
+
+  const Swapchain& viewSwapchain = _swapchains[0];
+  std::array<common::CameraContext, VIEWS_NUM> cameraContexts;
+  std::array<std::pair<uint32_t, uint32_t>, VIEWS_NUM> screenPoses{};
+
+  for (uint32_t i = 0; i < views.size(); i++) {
+    const EyeProjection::View& view = views[i];
+    layerInfo.layerViews[i] = XrCompositionLayerProjectionView{
+        .type = XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW,
+        .pose = view.pose,
+        .fov = view.fov,
+        .subImage = {.swapchain = viewSwapchain.getSwapchain(),
+            .imageRect = {.offset = {0, 0}, .extent = viewSwapchain.getXrExtent2Di()},
+            .imageArrayIndex = i}
+    };
+    // TODO: Remove the logic related to input.
+    cameraContexts[i] = common::CameraContext{
+        toGlm(view.pose.position), createViewMatrix(view.pose),
+        createProjectionMatrix(view.fov, 0.01f, 50.0f)};
+
+    if (_eyeTrackingInfo != nullptr && _eyeTrackingInfo->has_value()) {
+      const engine::EyeTrackingInfo& eyeTrackingInfo = _eyeTrackingInfo->value();
+      auto [width, height] = viewSwapchain.getXrExtent2Di();
+      screenPoses[i] =
+          calculateScreenPos(toXr(eyeTrackingInfo.position, eyeTrackingInfo.orientation), width,
+                             height, cameraContexts[i].view, cameraContexts[i].proj);
+    }
+  }
+  // TODO: Remove the logic related to input.
+  _communicationLayer->setCameraContexts(cameraContexts);
+  _communicationLayer->setScreenPoses(screenPoses);
+
+  const XrSwapchainImageAcquireInfo acquireInfo = {.type = XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
+
+  uint32_t swapchainImageIndex;
+  CHECK_XRCMD(
+      xrAcquireSwapchainImage(viewSwapchain.getSwapchain(), &acquireInfo, &swapchainImageIndex),
+      "Failed to xrAcquireSwapchainImage.");
+  _communicationLayer->setCurrentSwapchainImageIndex(swapchainImageIndex);
+
+  layerInfo.projectionLayer.space = _space->getXrSpace();
+  layerInfo.projectionLayer.viewCount = static_cast<uint32_t>(layerInfo.layerViews.size());
+  layerInfo.projectionLayer.views = layerInfo.layerViews.data();
+
+  const XrSwapchainImageWaitInfo imageWaitInfo = {
+      .type = XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO, .timeout = XR_INFINITE_DURATION};
+  CHECK_XRCMD(xrWaitSwapchainImage(viewSwapchain.getSwapchain(), &imageWaitInfo),
+              "Failed to xrWaitSwapchainImage.");
+
+  renderingLogic();
+
+  const XrSwapchainImageReleaseInfo releaseInfo = {.type = XR_TYPE_SWAPCHAIN_IMAGE_RELEASE_INFO};
+  CHECK_XRCMD(xrReleaseSwapchainImage(_swapchains[0].getSwapchain(), &releaseInfo),
+              "Failed to xrReleaseSwapchainImage.");
 }
 
 const void* Presentation::registerActionImpl(std::type_index index) {
@@ -425,68 +477,6 @@ void Presentation::pollActions() {
     // TODO: CHECK_XRCMD
     xrRequestExitSession(_session.getXrSession());
   }
-}
-
-bool Presentation::renderProjectionLayer(
-    std::span<XrCompositionLayerProjectionView> projectionLayerViews,
-    XrCompositionLayerProjection& layer) {
-  const std::optional<EyeProjection::Data>& eyeProjection = _eyeProjection.getData();
-  if (!eyeProjection.has_value()) {
-    return false;
-  }
-
-  const std::span<const EyeProjection::View> views = eyeProjection->getViews();
-  assert(projectionLayerViews.size() == views.size());
-
-  const Swapchain& viewSwapchain = _swapchains[0];
-  std::array<common::CameraContext, VIEWS_NUM> cameraContexts;
-  std::array<std::pair<uint32_t, uint32_t>, VIEWS_NUM> screenPoses{};
-
-  for (uint32_t i = 0; i < views.size(); i++) {
-    const EyeProjection::View& view = views[i];
-    projectionLayerViews[i] = XrCompositionLayerProjectionView{
-      .type = XR_TYPE_COMPOSITION_LAYER_PROJECTION_VIEW,
-      .pose = view.pose,
-      .fov = view.fov,
-      .subImage = {.swapchain = viewSwapchain.getSwapchain(),
-                   .imageRect = {.offset = {0, 0}, .extent = viewSwapchain.getXrExtent2Di()},
-                   .imageArrayIndex = i}
-    };
-    // TODO: Remove the logic related to input.
-    cameraContexts[i] = common::CameraContext{
-      toGlm(view.pose.position), createViewMatrix(view.pose),
-      createProjectionMatrix(view.fov, 0.01f, 50.0f)};
-
-    if (_eyeTrackingInfo != nullptr && _eyeTrackingInfo->has_value()) {
-      const engine::EyeTrackingInfo& eyeTrackingInfo = _eyeTrackingInfo->value();
-      auto [width, height] = viewSwapchain.getXrExtent2Di();
-      screenPoses[i] =
-          calculateScreenPos(toXr(eyeTrackingInfo.position, eyeTrackingInfo.orientation), width,
-                             height, cameraContexts[i].view, cameraContexts[i].proj);
-    }
-  }
-  // TODO: Remove the logic related to input.
-  _communicationLayer->setCameraContexts(cameraContexts);
-  _communicationLayer->setScreenPoses(screenPoses);
-
-  const XrSwapchainImageAcquireInfo acquireInfo = {.type = XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
-
-  uint32_t swapchainImageIndex;
-  CHECK_XRCMD(
-      xrAcquireSwapchainImage(viewSwapchain.getSwapchain(), &acquireInfo, &swapchainImageIndex),
-      "Failed to xrAcquireSwapchainImage.");
-  _communicationLayer->setCurrentSwapchainImageIndex(swapchainImageIndex);
-
-  const XrSwapchainImageWaitInfo imageWaitInfo = {
-    .type = XR_TYPE_SWAPCHAIN_IMAGE_WAIT_INFO, .timeout = XR_INFINITE_DURATION};
-
-  CHECK_XRCMD(xrWaitSwapchainImage(viewSwapchain.getSwapchain(), &imageWaitInfo),
-              "Failed to xrWaitSwapchainImage.");
-
-  layer.space = _space->getXrSpace();
-  layer.viewCount = static_cast<uint32_t>(projectionLayerViews.size());
-  layer.views = projectionLayerViews.data();
-  return true;
 }
 
 }  // namespace xrw
