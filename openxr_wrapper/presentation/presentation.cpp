@@ -375,7 +375,7 @@ void Presentation::endFrame() {
   _layerInfos.clear();
 }
 
-void Presentation::renderProjectionLayer(std::function<void()> renderingLogic) {
+void Presentation::renderProjectionLayer(std::function<void()>&& renderingLogic) {
   const std::optional<EyeProjection::Data>& eyeProjection = _eyeProjection.getData();
   if (!eyeProjection.has_value()) {
     return;

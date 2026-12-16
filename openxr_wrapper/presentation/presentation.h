@@ -98,7 +98,7 @@ public:
 
   void endFrame() override;
 
-  void renderProjectionLayer(std::function<void()> renderingLogic) override;
+  void renderProjectionLayer(std::function<void()>&& renderingLogic) override;
 
 private:
   // TODO should not be compile time constant.
@@ -126,9 +126,6 @@ private:
   }
 
   void pollActions();
-
-  bool renderProjectionLayer(std::span<XrCompositionLayerProjectionView> projectionLayerViews,
-                             XrCompositionLayerProjection& layer);
 
   std::vector<std::unique_ptr<PresentationAction>> _presentationActions;
   std::unordered_map<std::type_index, PresentationActionFactory> _factories;
