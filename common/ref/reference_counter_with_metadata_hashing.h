@@ -19,9 +19,9 @@
 namespace common {
 
 template <typename Resource>
-class ReferenceCounterWithHashing : public ReferenceCounter<Resource> {
+class ReferenceCounterWithMetadataHashing : public ReferenceCounter<Resource> {
 public:
-  ReferenceCounterWithHashing();
+  ReferenceCounterWithMetadataHashing();
 
   // Returns the resource cached for `metadata`, or creates it with `factory(metadata)`.
   // The factory runs outside the lock; concurrent callers asking for the same metadata wait for it
@@ -31,30 +31,18 @@ public:
       const MetadataFor<Resource>& metadata, Factory&& factory);
 
   // Must be called when related Ref<Resource> is still alive.
-  const Resource& getResource(HandleFor<Resource> handle) const override;
-
-  // Must be called when related Ref<Resource> is still alive.
   const MetadataFor<Resource>& getMetadata(HandleFor<Resource> handle) const override;
-
-  // Must be called when related Ref<Resource> is still alive.
-  std::tuple<const Resource&, const MetadataFor<Resource>&> getResourceWithMetadata(
-      HandleFor<Resource> handle) const override;
 
 protected:
   void onLastReferenceReleased(HandleFor<Resource> handle) override;
-
-  struct Entry {
-    Resource resource;
-    // Key of the live cache slot; nullptr while the handle is free or being created.
-    const MetadataFor<Resource>* metadata = nullptr;
-  };
 
   struct CacheSlot {
     HandleFor<Resource> handle;
     bool ready = false;
   };
 
-  std::array<Entry, MAX_NUMBER_OF<Resource>> _entries;
+  // Key of the live cache slot; nullptr while the handle is free or being created.
+  std::array<const MetadataFor<Resource>*, MAX_NUMBER_OF<Resource>> _metadata{};
   std::vector<HandleFor<Resource>> _freeHandles;  // TODO: Change to std::inplace_vector.
 
   std::unordered_map<MetadataFor<Resource>, CacheSlot, HasherFor<Resource>> _collisionMap;
@@ -64,14 +52,14 @@ protected:
 };
 
 template <typename Resource>
-ReferenceCounterWithHashing<Resource>::ReferenceCounterWithHashing()
+ReferenceCounterWithMetadataHashing<Resource>::ReferenceCounterWithMetadataHashing()
   : _freeHandles(MAX_NUMBER_OF<Resource>) {
   std::iota(_freeHandles.rbegin(), _freeHandles.rend(), HandleFor<Resource>(0));
 }
 
 template <typename Resource>
 template <typename Factory>
-ResourceRef<Resource> ReferenceCounterWithHashing<Resource>::getOrCreateResource(
+ResourceRef<Resource> ReferenceCounterWithMetadataHashing<Resource>::getOrCreateResource(
     const MetadataFor<Resource>& metadata, Factory&& factory) {
   HandleFor<Resource> handle;
   const MetadataFor<Resource>* metadataPtr;
@@ -121,7 +109,8 @@ ResourceRef<Resource> ReferenceCounterWithHashing<Resource>::getOrCreateResource
   ResourceRef<Resource> ref;
   {
     std::lock_guard lock(_mutex);
-    _entries[*handle] = Entry{std::move(created), metadataPtr};
+    this->_resources[*handle] = std::move(created);
+    _metadata[*handle] = metadataPtr;
     *readyPtr = true;
     // Counted before unlocking: otherwise a concurrent hit could take the count to 1 and back to 0
     // and destroy the resource before we hold our reference.
@@ -133,40 +122,27 @@ ResourceRef<Resource> ReferenceCounterWithHashing<Resource>::getOrCreateResource
 }
 
 template <typename Resource>
-const Resource& ReferenceCounterWithHashing<Resource>::getResource(
+const MetadataFor<Resource>& ReferenceCounterWithMetadataHashing<Resource>::getMetadata(
     HandleFor<Resource> handle) const {
-  return _entries[*handle].resource;
+  return *_metadata[*handle];
 }
 
 template <typename Resource>
-const MetadataFor<Resource>& ReferenceCounterWithHashing<Resource>::getMetadata(
-    HandleFor<Resource> handle) const {
-  return *_entries[*handle].metadata;
-}
-
-template <typename Resource>
-std::tuple<const Resource&, const MetadataFor<Resource>&>
-ReferenceCounterWithHashing<Resource>::getResourceWithMetadata(HandleFor<Resource> handle) const {
-  const Entry& entry = _entries[*handle];
-  return {entry.resource, *entry.metadata};
-}
-
-template <typename Resource>
-void ReferenceCounterWithHashing<Resource>::onLastReferenceReleased(HandleFor<Resource> handle) {
+void ReferenceCounterWithMetadataHashing<Resource>::onLastReferenceReleased(
+    HandleFor<Resource> handle) {
   Resource objectToBeDestroyed;  // Destroyed after the lock is released.
   {
     std::lock_guard lock(_mutex);
 
-    Entry& entry = _entries[*handle];
     // Resurrection guard: getOrCreateResource() handed out a new reference after the count hit
     // zero. A null metadata means a concurrent release that went through such a resurrection and
     // back to zero has already destroyed the resource.
-    if (this->useCount(handle) != 0 || entry.metadata == nullptr) [[unlikely]] {
+    if (this->useCount(handle) != 0 || _metadata[*handle] == nullptr) [[unlikely]] {
       return;
     }
 
-    objectToBeDestroyed = std::move(entry.resource);
-    _collisionMap.erase(*std::exchange(entry.metadata, nullptr));
+    objectToBeDestroyed = std::move(this->_resources[*handle]);
+    _collisionMap.erase(*std::exchange(_metadata[*handle], nullptr));
     _freeHandles.push_back(handle);
   }
 }

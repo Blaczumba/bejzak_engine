@@ -70,11 +70,3 @@ template <>
 struct common::ResourceTraits<Framebuffer>
   : VulkanResourceTraits<Framebuffer, common::RefType::Framebuffer, VkFramebuffer,
                          FramebufferMetadata> {};
-
-// The Vulkan layer keeps using the unqualified names it used before.
-using common::ErasedTypeOf;
-using common::HandleFor;
-using common::HasherFor;
-using common::MAX_NUMBER_OF;
-using common::MetadataFor;
-using common::NAME_OF;

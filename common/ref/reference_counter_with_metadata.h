@@ -6,7 +6,6 @@
 #include <expected>
 #include <mutex>
 #include <numeric>
-#include <tuple>
 #include <utility>
 #include <vector>
 
@@ -28,26 +27,14 @@ public:
       Resource&& resource, const MetadataFor<Resource>& metadata);
 
   // Must be called when related Ref<Resource> is still alive.
-  const Resource& getResource(HandleFor<Resource> handle) const override;
-
-  // Must be called when related Ref<Resource> is still alive.
   const MetadataFor<Resource>& getMetadata(HandleFor<Resource> handle) const override;
-
-  // Must be called when related Ref<Resource> is still alive.
-  std::tuple<const Resource&, const MetadataFor<Resource>&> getResourceWithMetadata(
-      HandleFor<Resource> handle) const override;
 
   size_t size() const;
 
 protected:
   void onLastReferenceReleased(HandleFor<Resource> handle) override;
 
-  struct Entry {
-    Resource resource;
-    MetadataFor<Resource> metadata;
-  };
-
-  std::array<Entry, MAX_NUMBER_OF<Resource>> _entries;
+  std::array<MetadataFor<Resource>, MAX_NUMBER_OF<Resource>> _metadata;
   std::vector<HandleFor<Resource>> _freeHandles;  // TODO: Change to std::inplace_vector.
 
   mutable std::mutex _mutex;
@@ -72,27 +59,15 @@ ReferenceCounterWithMetadata<Resource>::transferResource(
     handle = _freeHandles.back();
     _freeHandles.pop_back();
   }
-  _entries[*handle] = Entry{std::move(resource), metadata};
+  this->_resources[*handle] = std::move(resource);
+  _metadata[*handle] = metadata;
   return ResourceRef<Resource>(*this, handle);
-}
-
-template <typename Resource>
-const Resource& ReferenceCounterWithMetadata<Resource>::getResource(
-    HandleFor<Resource> handle) const {
-  return _entries[*handle].resource;
 }
 
 template <typename Resource>
 const MetadataFor<Resource>& ReferenceCounterWithMetadata<Resource>::getMetadata(
     HandleFor<Resource> handle) const {
-  return _entries[*handle].metadata;
-}
-
-template <typename Resource>
-std::tuple<const Resource&, const MetadataFor<Resource>&>
-ReferenceCounterWithMetadata<Resource>::getResourceWithMetadata(HandleFor<Resource> handle) const {
-  const Entry& entry = _entries[*handle];
-  return {entry.resource, entry.metadata};
+  return _metadata[*handle];
 }
 
 template <typename Resource>
@@ -104,7 +79,7 @@ size_t ReferenceCounterWithMetadata<Resource>::size() const {
 template <typename Resource>
 void ReferenceCounterWithMetadata<Resource>::onLastReferenceReleased(HandleFor<Resource> handle) {
   // Nothing can hand out a new reference to this handle any more, so no re-check is needed.
-  Resource objectToBeDestroyed = std::move(_entries[*handle].resource);
+  Resource objectToBeDestroyed = std::move(this->_resources[*handle]);
   {
     std::lock_guard lock(_mutex);
     _freeHandles.push_back(handle);

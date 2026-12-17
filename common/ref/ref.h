@@ -97,7 +97,7 @@ private:
   }
 };
 
-namespace {
+namespace internal {
 
 struct NoRefExtension {};
 
@@ -122,13 +122,13 @@ const ReferenceCounter<Resource>& typedCounter(
   return static_cast<const ReferenceCounter<Resource>&>(*counter);
 }
 
-}  // namespace
+}  // namespace internal
 
 template <typename Resource>
 class COMMON_REF_EMPTY_BASES ResourceRef  // Should be treated as its own inside the concrete API
                                           // part.
-  : public RefExtensionFor<Resource, ResourceRef<Resource>>,  // Inherited Backend part.
-    public Ref<ErasedTypeOf<Resource>> {                      // Inherited Ref part.
+  : public internal::RefExtensionFor<Resource, ResourceRef<Resource>>,  // Inherited Backend part.
+    public Ref<ErasedTypeOf<Resource>> {                                // Inherited Ref part.
   using Base = Ref<ErasedTypeOf<Resource>>;
 
 public:
@@ -178,12 +178,13 @@ public:
 
 private:
   const ReferenceCounter<Resource>& counter() const {
-    return typedCounter<Resource>(this->_counter);
+    return internal::typedCounter<Resource>(this->_counter);
   }
 };
 
 template <typename Resource>
-class [[nodiscard]] WeakResourceRef : public RefExtensionFor<Resource, WeakResourceRef<Resource>> {
+class [[nodiscard]] WeakResourceRef
+  : public internal::RefExtensionFor<Resource, WeakResourceRef<Resource>> {
 public:
   using Handle = HandleFor<Resource>;
 
@@ -224,7 +225,7 @@ public:
 
 private:
   const ReferenceCounter<Resource>& counter() const {
-    return typedCounter<Resource>(_counter);
+    return internal::typedCounter<Resource>(_counter);
   }
 
   ReferenceCounterBase<ErasedTypeOf<Resource>>* _counter;
