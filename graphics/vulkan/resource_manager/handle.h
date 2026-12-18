@@ -22,18 +22,13 @@ template <typename Resource, typename Self>
 class VulkanRefAccessors {
 public:
   VulkanObjectFor<Resource> getVkResource() const {
-    return (*self()).getVkResource();
+    return (*static_cast<const Self&>(*this)).getVkResource();
   }
 
   std::tuple<VulkanObjectFor<Resource>, const common::MetadataFor<Resource>&>
   getVkResourceWithMetadata() const {
-    const auto [resource, metadata] = self().getResourceWithMetadata();
+    const auto [resource, metadata] = static_cast<const Self&>(*this).getResourceWithMetadata();
     return {resource.getVkResource(), metadata};
-  }
-
-private:
-  const Self& self() const noexcept {
-    return static_cast<const Self&>(*this);
   }
 };
 

@@ -138,7 +138,7 @@ public:
 
   using Base::Base;
 
-  ResourceRef(const Base& other) noexcept : Base(other) {}
+  explicit ResourceRef(const Base& other) noexcept : Base(other) {}
 
   ResourceRef(Base&& other) noexcept : Base(std::move(other)) {}
 
@@ -190,14 +190,6 @@ public:
 
   WeakResourceRef(const Ref<ErasedTypeOf<Resource>>& src) noexcept
     : _counter(src._counter), _handle(src._handle) {}
-
-  WeakResourceRef(const WeakResourceRef&) = delete;
-
-  WeakResourceRef(WeakResourceRef&&) = delete;
-
-  WeakResourceRef& operator=(const WeakResourceRef&) = delete;
-
-  WeakResourceRef& operator=(WeakResourceRef&&) = delete;
 
   const Resource& operator*() const {
     return counter().getResource(_handle);

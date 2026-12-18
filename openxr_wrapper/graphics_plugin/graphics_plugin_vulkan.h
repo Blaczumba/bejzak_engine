@@ -9,15 +9,12 @@
 #include <vulkan/vulkan.h>  // Vulkan needs to be included before openxr_platform.h
 #include <openxr/openxr_platform.h>
 #include <optional>
-#include <span>
 #include <unordered_map>
-#include <vector>
 
 #include "common/abstractions/contexts.h"
 #include "common/abstractions/graphics_context.h"
-#include "graphics/vulkan/wrapper/command_buffer/command_buffer.h"
+#include "graphics/format.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
-#include "graphics/vulkan/wrapper/framebuffer/framebuffer.h"
 #include "graphics/vulkan/wrapper/instance/instance.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/physical_device/optional_extended_features.h"
@@ -43,10 +40,10 @@ public:
   const XrBaseInStructure& getBinding() const override;
 
   std::optional<int64_t> selectFirstSupportedSwapchainFormat(
-      XrSession session, std::initializer_list<common::Format> formats) const override;
+      XrSession session, std::initializer_list<graphics::Format> formats) const override;
 
   std::optional<int64_t> isSupportedSwapchainFormat(
-      XrSession session, common::Format format) const override;
+      XrSession session, graphics::Format format) const override;
 
   void createSwapchainContext(XrSwapchain swapchain, int64_t format, uint32_t width,
                               uint32_t height, uint32_t layerCount) override;

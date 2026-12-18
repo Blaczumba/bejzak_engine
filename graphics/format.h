@@ -1,6 +1,6 @@
 #pragma once
 
-namespace common {
+namespace graphics {
 
 // TODO: Add the rest of the formats.
 enum class Format {

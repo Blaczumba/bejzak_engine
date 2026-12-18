@@ -11,11 +11,9 @@
 #include <unordered_set>
 #include <vulkan/vulkan.h>
 
-#include "common/format.h"
 #include "common/util/engine_exception.h"
 #include "graphics/vulkan/graphics_context/graphics_context.h"
 #include "graphics/vulkan/lib/format.h"
-#include "graphics/vulkan/wrapper/command_buffer/command_buffer.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger_utils.h"
 #include "graphics/vulkan/wrapper/instance/validation_layers.h"
@@ -292,9 +290,9 @@ const XrBaseInStructure& GraphicsPluginVulkan::getBinding() const {
 }
 
 std::optional<int64_t> GraphicsPluginVulkan::selectFirstSupportedSwapchainFormat(
-    XrSession session, std::initializer_list<common::Format> formats) const {
+    XrSession session, std::initializer_list<graphics::Format> formats) const {
   lib::Buffer<int64_t> swapchainFormats = enumerateSwapchainFormats(session);
-  for (common::Format format : formats) {
+  for (graphics::Format format : formats) {
     const int64_t translatedFormat = vlkn::translateFormat(format);
     for (int64_t supportedFormat : swapchainFormats) {
       if (translatedFormat == supportedFormat) {
@@ -306,7 +304,7 @@ std::optional<int64_t> GraphicsPluginVulkan::selectFirstSupportedSwapchainFormat
 }
 
 std::optional<int64_t> GraphicsPluginVulkan::isSupportedSwapchainFormat(
-    XrSession session, common::Format format) const {
+    XrSession session, graphics::Format format) const {
   lib::Buffer<int64_t> swapchainFormats = enumerateSwapchainFormats(session);
   auto it =
       std::find(swapchainFormats.cbegin(), swapchainFormats.cend(), vlkn::translateFormat(format));

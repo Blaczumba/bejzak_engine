@@ -10,16 +10,17 @@ namespace common {
 
 enum class RefType : uint8_t {
   Undefined,
+  // Graphics types.
   Buffer,
   Image,
   Sampler,
   VirtualAllocation,
   Framebuffer,
+  // XR types.
+  XrAction,
+  XrActionSet,
 };
 
-// What every resource of one RefType shares, whatever layer or backend owns it: the handle type,
-// the capacity of one reference counter and a name for diagnostics. This is what makes
-// common::Ref<RefType::Buffer> and the backend's Ref<Buffer> the same bits.
 template <RefType type>
 struct RefTypeTraits;
 
@@ -56,6 +57,20 @@ struct RefTypeTraits<RefType::Framebuffer> {
   using Handle = FramebufferHandle;
   static constexpr size_t maxCount = MAX_FRAMEBUFFERS;
   static constexpr std::string_view name = "Framebuffer";
+};
+
+template <>
+struct RefTypeTraits<RefType::XrAction> {
+  using Handle = XrActionHandle;
+  static constexpr size_t maxCount = MAX_XR_ACTIONS;
+  static constexpr std::string_view name = "XrAction";
+};
+
+template <>
+struct RefTypeTraits<RefType::XrActionSet> {
+  using Handle = XrActionSetHandle;
+  static constexpr size_t maxCount = MAX_XR_ACTION_SETS;
+  static constexpr std::string_view name = "XrActionSet";
 };
 
 template <RefType type>

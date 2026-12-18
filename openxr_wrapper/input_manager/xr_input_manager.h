@@ -3,37 +3,35 @@
 #include <typeindex>
 #include <unordered_map>
 #include <vector>
+#include <string_view>
 
-#include "common/input_manager/xr_input_manager.h"
+#include "common/ref/reference_counter_with_metadata.h"
+#include "platform/input_manager/xr_input_manager.h"
+#include "openxr_wrapper/platform/events_manager.h"
 #include "openxr_wrapper/action/action_set.h"
 #include "openxr_wrapper/input_manager/action.h"
+#include "openxr_wrapper/util/ref.h"
+#include "openxr_wrapper/core/core.h"
 
 namespace xrw {
 
-class XrInputManager final : public common::XrInputManager {
+class XrInputManager final : public platform::XrInputManager {
 public:
-  XrInputManager(XrInstance instance, XrSession session, XrViewConfigurationType viewConfigType);
+  XrInputManager(const Core& core, const EventsManager& sessionManager);
 
-  std::optional<common::EyeProjectionInfo>* getEyeProjectionInfo() const override;
+  common::Ref<common::RefType::XrAction> createAction(
+      common::Ref<common::RefType::XrActionSet> actionSet, platform::XrActionType type,
+      std::string_view name, std::string_view localizedName) override;
 
-  std::optional<common::EyeTrackingInfo>* getEyeTrackingInfo() const override;
-
-  void pollActions(std::optional<XrSession>) const;
-
-  void update(const InputAction::Context& context);
+  common::Ref<common::RefType::XrActionSet> createActionSet(
+      std::string_view name, std::string_view localizedName) override;
 
 private:
-  ActionSet _actionSet;
-  XrInstance _instance;
-  XrSession _session;
-  XrViewConfigurationType _viewConfigType;
+  const Core& _core;
+  const EventsManager& _sessionManager;
 
-  std::vector<std::unique_ptr<InputAction>> _inputActions;
-  std::unordered_map<std::type_index, PresentationActionFactory> _factories;
-  std::unordered_map<std::type_index, const void*> _actionInfos;
-
-  std::optional<common::EyeProjectionInfo>* _eyeProjectionInfo = nullptr;
-  std::optional<common::EyeTrackingInfo>* _eyeTrackingInfo = nullptr;
+  common::ReferenceCounterWithMetadata<Action> _actionPool;
+  common::ReferenceCounterWithMetadata<ActionSet> _actionSetPool;
 };
 
 }  // namespace xrw

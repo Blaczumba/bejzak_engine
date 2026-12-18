@@ -26,6 +26,9 @@ public:
   std::expected<ResourceRef<Resource>, Error> transferResource(
       Resource&& resource, const MetadataFor<Resource>& metadata);
 
+  std::expected<ResourceRef<Resource>, Error> transferResource(
+      Resource&& resource, MetadataFor<Resource>&& metadata);
+
   // Must be called when related Ref<Resource> is still alive.
   const MetadataFor<Resource>& getMetadata(HandleFor<Resource> handle) const override;
 
@@ -61,6 +64,24 @@ ReferenceCounterWithMetadata<Resource>::transferResource(
   }
   this->_resources[*handle] = std::move(resource);
   _metadata[*handle] = metadata;
+  return ResourceRef<Resource>(*this, handle);
+}
+
+template <typename Resource>
+std::expected<ResourceRef<Resource>, typename ReferenceCounterWithMetadata<Resource>::Error>
+ReferenceCounterWithMetadata<Resource>::transferResource(
+    Resource&& resource, MetadataFor<Resource>&& metadata) {
+  HandleFor<Resource> handle;
+  {
+    std::lock_guard lock(_mutex);
+    if (_freeHandles.empty()) [[unlikely]] {
+      return std::unexpected(Error::FREE_HANDLES_DEPLETED);
+    }
+    handle = _freeHandles.back();
+    _freeHandles.pop_back();
+  }
+  this->_resources[*handle] = std::move(resource);
+  _metadata[*handle] = std::move(metadata);
   return ResourceRef<Resource>(*this, handle);
 }
 

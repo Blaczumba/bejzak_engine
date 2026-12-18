@@ -66,10 +66,6 @@ private:
   std::array<std::atomic<uint16_t>, RefTypeTraits<type>::maxCount> _refCounts{};
 };
 
-// Every counter keeps its resources here, indexed by handle. The array sits in this base
-// subobject, at the same offset whatever the concrete counter is, so a Ref reaches its resource
-// (and the Vulkan handle inside it) with a plain indexed load that the compiler can inline.
-// Where the metadata lives is up to the concrete counter, so that part stays virtual.
 template <typename Resource>
 class ReferenceCounter : public ReferenceCounterBase<ErasedTypeOf<Resource>> {
 public:
@@ -82,7 +78,6 @@ public:
   virtual const MetadataFor<Resource>& getMetadata(HandleFor<Resource> handle) const = 0;
 
   // Must be called when related Ref<Resource> is still alive.
-  // One virtual call, as before: the resource half no longer needs one.
   std::tuple<const Resource&, const MetadataFor<Resource>&> getResourceWithMetadata(
       HandleFor<Resource> handle) const {
     return {getResource(handle), getMetadata(handle)};

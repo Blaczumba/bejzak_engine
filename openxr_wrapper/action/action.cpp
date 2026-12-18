@@ -31,6 +31,12 @@ Action Action::create(
   return Action(action);
 }
 
+Action Action::create(XrActionSet actionSet, const XrActionCreateInfo& createInfo) {
+  XrAction action;
+  CHECK_XRCMD(xrCreateAction(actionSet, &createInfo, &action), "Failed to create XrAction.");
+  return Action(action);
+}
+
 Action::Action(Action&& other) noexcept : _action(std::exchange(other._action, XR_NULL_HANDLE)) {}
 
 Action& Action::operator=(Action&& other) noexcept {
@@ -54,6 +60,51 @@ Action::~Action() {
 
 XrAction Action::getAction() const noexcept {
   return _action;
+}
+
+XrAction Action::getXrResource() const noexcept {
+  return _action;
+}
+
+ActionBuilder&& ActionBuilder::withType(XrActionType type) && noexcept {}
+
+ActionBuilder&& ActionBuilder::withName(std::string_view name) && noexcept {
+  assert(name.size() < XR_MAX_ACTION_NAME_SIZE);
+  std::memcpy(_createInfo.actionName, name.data(), name.size());
+  return std::move(*this);
+}
+
+ActionBuilder&& ActionBuilder::withLocalizedName(std::string_view localizedName) && noexcept {
+  assert(localizedName.size() < XR_MAX_LOCALIZED_ACTION_NAME_SIZE);
+  std::memcpy(_createInfo.localizedActionName, localizedName.data(), localizedName.size());
+  return std::move(*this);
+}
+
+ActionBuilder&& ActionBuilder::addSubactionPath(XrPath subactionPath) && noexcept {
+  _subactionPaths.push_back(subactionPath);
+  return std::move(*this);
+}
+
+Action ActionBuilder::build(XrActionSet actionSet) && noexcept {
+  assert(actionSet != XR_NULL_HANDLE && "Action Set cannot be XR_NULL_HANDLE.");
+  _createInfo.countSubactionPaths = static_cast<uint32_t>(_subactionPaths.size());
+  _createInfo.subactionPaths = _subactionPaths.data();
+  return Action::create(actionSet, _createInfo);
+}
+
+std::tuple<Action, ActionMetadata> ActionBuilder::buildWithMetadata(
+    XrActionSet actionSet) && noexcept {
+  assert(actionSet != XR_NULL_HANDLE && "Action Set cannot be XR_NULL_HANDLE.");
+  _subactionPaths.shrink_to_fit();
+  _createInfo.countSubactionPaths = static_cast<uint32_t>(_subactionPaths.size());
+  _createInfo.subactionPaths = _subactionPaths.data();
+  return {
+    Action::create(actionSet, _createInfo),
+    ActionMetadata{.name = _createInfo.actionName,
+                   .type = _createInfo.actionType,
+                   .subactionPaths = std::move(_subactionPaths),
+                   .localizedName = _createInfo.localizedActionName}
+  };
 }
 
 }  // namespace xrw

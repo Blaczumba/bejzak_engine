@@ -1583,8 +1583,8 @@ std::tuple<Image, ImageMetadata> createSkybox(
       image.getVkImage(), VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0, imageMetadata.mipLevels, 0,
       imageMetadata.arrayLayers);
-  Ref<Buffer> rfBuf = imageData.stagingBuffer;
-  Ref<VirtualAllocation> rfVirt = imageData.virtualAllocation;
+  Ref<Buffer> rfBuf(imageData.stagingBuffer);
+  Ref<VirtualAllocation> rfVirt(imageData.virtualAllocation);
   commandBuffer.copyBufferToImage(rfBuf.getVkResource(), image.getVkImage(),
                                   internal::translateImageSubresourcesToVkBufferImageCopy(
                                       imageData.copyRegions, rfVirt.getMetadata().offset));
@@ -1655,8 +1655,8 @@ std::tuple<Image, ImageMetadata> createTexture2D(
       image.getVkImage(), VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED,
       VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 0, imageMetadata.mipLevels, 0,
       imageMetadata.arrayLayers);
-  Ref<Buffer> rfBuf = imageData.stagingBuffer;
-  Ref<VirtualAllocation> rfVirt = imageData.virtualAllocation;
+  Ref<Buffer> rfBuf(imageData.stagingBuffer);
+  Ref<VirtualAllocation> rfVirt(imageData.virtualAllocation);
   commandBuffer.copyBufferToImage(rfBuf.getVkResource(), image.getVkImage(),
                                   internal::translateImageSubresourcesToVkBufferImageCopy(
                                       imageData.copyRegions, rfVirt.getMetadata().offset));

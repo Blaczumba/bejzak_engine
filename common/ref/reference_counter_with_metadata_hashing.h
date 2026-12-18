@@ -23,9 +23,6 @@ class ReferenceCounterWithMetadataHashing : public ReferenceCounter<Resource> {
 public:
   ReferenceCounterWithMetadataHashing();
 
-  // Returns the resource cached for `metadata`, or creates it with `factory(metadata)`.
-  // The factory runs outside the lock; concurrent callers asking for the same metadata wait for it
-  // and, if it throws, one of them retries the creation.
   template <typename Factory>
   ResourceRef<Resource> getOrCreateResource(
       const MetadataFor<Resource>& metadata, Factory&& factory);
@@ -41,7 +38,6 @@ protected:
     bool ready = false;
   };
 
-  // Key of the live cache slot; nullptr while the handle is free or being created.
   std::array<const MetadataFor<Resource>*, MAX_NUMBER_OF<Resource>> _metadata{};
   std::vector<HandleFor<Resource>> _freeHandles;  // TODO: Change to std::inplace_vector.
 

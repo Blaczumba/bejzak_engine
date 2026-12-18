@@ -5,13 +5,12 @@
 #include <span>
 #include <spdlog/spdlog.h>
 
-#include "common/camera/camera.h"
 #include "common/util/engine_exception.h"
+#include "graphics/format.h"
 #include "openxr_wrapper/action/action.h"
 #include "openxr_wrapper/action/action_set.h"
 #include "openxr_wrapper/platform/events_manager.h"
 #include "openxr_wrapper/util/check.h"
-#include "platform/file_loader/file_loader.h"
 #include "presentation_graphics_communication/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
@@ -286,8 +285,7 @@ std::unique_ptr<Presentation> Presentation::create(
                                                              // viewConfigType map swapchain model
                                                              // for graphics layer.
   std::optional<int64_t> format = graphicsPlugin.selectFirstSupportedSwapchainFormat(
-      session.getXrSession(),
-      {common::Format::B8G8R8A8_SRGB, common::Format::R8G8B8A8_SRGB});
+      session.getXrSession(), {graphics::Format::B8G8R8A8_SRGB, graphics::Format::R8G8B8A8_SRGB});
   if (!format.has_value()) {
     throw std::runtime_error("Could not find the supported format for the swapchain.");
   }
