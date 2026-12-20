@@ -6,6 +6,7 @@
 #include "common/ref/ref_traits.h"
 #include "openxr_wrapper/action/action.h"
 #include "openxr_wrapper/action/action_set.h"
+#include "openxr_wrapper/space/space.h"
 
 namespace xrw {
 
@@ -40,10 +41,14 @@ struct XrResourceTraits {
 }  // namespace xrw
 
 template <>
-struct common::ResourceTraits<xrw::Action>
-  : xrw::XrResourceTraits<xrw::Action, common::RefType::XrAction, XrAction, xrw::ActionMetadata> {};
-
-template <>
 struct common::ResourceTraits<xrw::ActionSet>
   : xrw::XrResourceTraits<xrw::ActionSet, common::RefType::XrActionSet, XrActionSet,
                           xrw::ActionSetMetadata> {};
+
+template <>
+struct common::ResourceTraits<xrw::Action>
+    : xrw::XrResourceTraits<xrw::Action, common::RefType::XrAction, XrAction, xrw::ActionMetadata> {};
+
+template <>
+struct common::ResourceTraits<xrw::Space>
+    : xrw::XrResourceTraits<xrw::Space, common::RefType::XrSpace, XrSpace, xrw::SpaceMetadata> {};

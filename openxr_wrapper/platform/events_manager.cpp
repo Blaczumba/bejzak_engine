@@ -24,6 +24,10 @@ bool EventsManager::isSessionFocused() const noexcept {
   return _sessionFocused;
 }
 
+XrSession EventsManager::getXrSession() const noexcept {
+  return _session.getXrSession();
+}
+
 void EventsManager::pollXrEvents() {
   while (const XrEventDataBaseHeader* event = tryReadNextEvent()) {
     switch (event->type) {

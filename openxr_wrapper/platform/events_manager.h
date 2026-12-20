@@ -19,6 +19,8 @@ public:
 
   bool isSessionFocused() const noexcept;
 
+  XrSession getXrSession() const noexcept;
+
 private:
   void pollXrEvents();
   const XrEventDataBaseHeader* tryReadNextEvent();

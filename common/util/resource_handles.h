@@ -33,3 +33,6 @@ DEFINE_STRONG_INT(XrActionHandle, lib::SmallestIndex<MAX_XR_ACTIONS>::type);
 
 constexpr size_t MAX_XR_ACTION_SETS = 16;
 DEFINE_STRONG_INT(XrActionSetHandle, lib::SmallestIndex<MAX_XR_ACTION_SETS>::type);
+
+constexpr size_t MAX_XR_SPACES = 32;
+DEFINE_STRONG_INT(XrSpaceHandle, lib::SmallestIndex<MAX_XR_SPACES>::type);

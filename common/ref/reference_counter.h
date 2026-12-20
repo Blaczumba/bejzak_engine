@@ -58,8 +58,8 @@ protected:
 
   // Acquire: if the count was brought back to zero by another thread, its uses of the resource
   // must happen-before whatever the caller does next (destroying it).
-  uint16_t useCount(Handle handle) const noexcept {
-    return _refCounts[*handle].load(std::memory_order_acquire);
+  uint16_t useCount(Handle handle, std::memory_order memoryOrder = std::memory_order_relaxed) const noexcept {
+    return _refCounts[*handle].load(memoryOrder);
   }
 
 private:

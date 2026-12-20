@@ -1,8 +1,10 @@
 #pragma once
 
-#include <bitset>
+#include <cassert>
 
 #include "platform/input_manager/mouse_keyboard_manager.h"
+#include "xr/input_manager.h"
+#include "platform/input_manager/input_poller.h"
 #include "presentation/presentation.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
@@ -10,29 +12,35 @@ namespace engine {
 
 class InputManager {
 public:
-  InputManager(presentation::Presentation& presentation) noexcept;
+  InputManager() noexcept = default;
+
+  void pollInputEventsAndActions();
 
   void setMouseKeyboardManager(
       std::unique_ptr<const platform::MouseKeyboardManager> mouseKeyboardManager) noexcept;
 
+  template <typename XrInputManager>
+  void setXrInputManager(XrInputManager& inputManager) noexcept;
+
   const platform::MouseKeyboardManager* getMouseKeyboardManager() const noexcept;
+
+  const xr::InputManager* getXrInputManager() const noexcept;
 
   // TODO: Set and get other managers like gamepad, joystick etc.
 
-  // Gets or registers new action of type T from
-  // "/presentation_graphics_communication/input_manager.h".
-  template <typename T>
-  std::optional<T>* registerListeningFor();
-
 private:
-  presentation::Presentation& _presentation;
-
   std::unique_ptr<const platform::MouseKeyboardManager> _mouseKeyboardManager;
+  xr::InputManager* _xrInputManager = nullptr;
+
+  // TODO: Change to std::inplace_vector.
+  std::vector<platform::InputPoller*> _inputPollers;
 };
 
-template <typename T>
-std::optional<T>* InputManager::registerListeningFor() {
-  return _presentation.registerAction<T>();
+template <typename XrInputManager>
+void InputManager::setXrInputManager(XrInputManager& inputManager) noexcept {
+  assert(_xrInputManager == nullptr);
+  _xrInputManager = &inputManager;
+  _inputPollers.push_back(&inputManager);
 }
 
 }  // namespace engine

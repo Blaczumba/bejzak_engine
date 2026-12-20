@@ -19,6 +19,7 @@ enum class RefType : uint8_t {
   // XR types.
   XrAction,
   XrActionSet,
+  XrSpace,
 };
 
 template <RefType type>
@@ -71,6 +72,13 @@ struct RefTypeTraits<RefType::XrActionSet> {
   using Handle = XrActionSetHandle;
   static constexpr size_t maxCount = MAX_XR_ACTION_SETS;
   static constexpr std::string_view name = "XrActionSet";
+};
+
+template <>
+struct RefTypeTraits<RefType::XrSpace> {
+  using Handle = XrSpaceHandle;
+  static constexpr size_t maxCount = MAX_XR_SPACES;
+  static constexpr std::string_view name = "XrSpace";
 };
 
 template <RefType type>
