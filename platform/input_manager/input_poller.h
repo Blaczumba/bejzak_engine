@@ -3,7 +3,7 @@
 namespace platform {
 
 class InputPoller {
- public:
+public:
   virtual void pollInputEventsAndActions() = 0;
 };
 

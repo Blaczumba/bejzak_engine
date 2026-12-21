@@ -17,10 +17,11 @@ using WeakRef = common::WeakResourceRef<Resource>;
 
 static_assert(
     sizeof(common::ResourceRef<ActionSet>) == sizeof(common::Ref<common::RefType::XrActionSet>));
-static_assert(
-    sizeof(common::WeakResourceRef<ActionSet>) == sizeof(common::Ref<common::RefType::XrActionSet>));
+static_assert(sizeof(common::WeakResourceRef<ActionSet>)
+              == sizeof(common::Ref<common::RefType::XrActionSet>));
 
-static_assert(sizeof(common::ResourceRef<Action>) == sizeof(common::Ref<common::RefType::XrAction>));
+static_assert(
+    sizeof(common::ResourceRef<Action>) == sizeof(common::Ref<common::RefType::XrAction>));
 static_assert(
     sizeof(common::WeakResourceRef<Action>) == sizeof(common::Ref<common::RefType::XrAction>));
 

@@ -133,7 +133,8 @@ void ReferenceCounterWithMetadataHashing<Resource>::onLastReferenceReleased(
     // Resurrection guard: getOrCreateResource() handed out a new reference after the count hit
     // zero. A null metadata means a concurrent release that went through such a resurrection and
     // back to zero has already destroyed the resource.
-    if (this->useCount(handle, std::memory_order_acquire) != 0 || _metadata[*handle] == nullptr) [[unlikely]] {
+    if (this->useCount(handle, std::memory_order_acquire) != 0 || _metadata[*handle] == nullptr)
+        [[unlikely]] {
       return;
     }
 

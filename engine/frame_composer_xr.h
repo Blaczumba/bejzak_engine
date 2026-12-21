@@ -12,7 +12,7 @@ public:
   void renderLayer(
       common::GraphicsContext& context, const LayerInfo& layerInfo, float deltaTime) override;
 
- private:
+private:
   presentation::LayerComposerXr& _layerComposer;
 };
 

@@ -3,11 +3,13 @@
 namespace engine {
 
 FrameComposerXr::FrameComposerXr(presentation::LayerComposerXr& layerComposer) noexcept
-: _layerComposer(layerComposer) {}
+  : _layerComposer(layerComposer) {}
 
 void FrameComposerXr::renderLayer(
     common::GraphicsContext& context, const LayerInfo& layerInfo, float deltaTime) {
-  _layerComposer.renderProjectionLayer([&]{context.draw();});
+  _layerComposer.renderProjectionLayer([&] {
+    context.draw();
+  });
 }
 
 }  // namespace engine

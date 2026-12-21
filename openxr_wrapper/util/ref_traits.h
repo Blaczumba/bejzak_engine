@@ -47,8 +47,8 @@ struct common::ResourceTraits<xrw::ActionSet>
 
 template <>
 struct common::ResourceTraits<xrw::Action>
-    : xrw::XrResourceTraits<xrw::Action, common::RefType::XrAction, XrAction, xrw::ActionMetadata> {};
+  : xrw::XrResourceTraits<xrw::Action, common::RefType::XrAction, XrAction, xrw::ActionMetadata> {};
 
 template <>
 struct common::ResourceTraits<xrw::Space>
-    : xrw::XrResourceTraits<xrw::Space, common::RefType::XrSpace, XrSpace, xrw::SpaceMetadata> {};
+  : xrw::XrResourceTraits<xrw::Space, common::RefType::XrSpace, XrSpace, xrw::SpaceMetadata> {};

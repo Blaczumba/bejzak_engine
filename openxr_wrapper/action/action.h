@@ -55,7 +55,7 @@ public:
 
   ActionBuilder&& withLocalizedName(std::string_view localizedName) && noexcept;
 
-  ActionBuilder&& addSubactionPath(XrPath subactionPath) && noexcept;
+  ActionBuilder&& withSubactionPaths(std::span<const XrPath> subactionPaths) && noexcept;
 
   Action build(XrActionSet actionSet) && noexcept;
 

@@ -7,12 +7,14 @@
 namespace xr {
 
 class SpaceManager {
- public:
-  virtual common::Ref<common::RefType::XrSpace> createReferenceSpace(ReferenceSpaceType type, const Pose& pose) = 0;
+public:
+  virtual common::Ref<common::RefType::XrSpace> createReferenceSpace(
+      ReferenceSpaceType type, const Pose& pose) = 0;
 
-  virtual common::Ref<common::RefType::XrSpace> createActionSpace(common::Ref<common::RefType::XrAction>& action, const Pose& pose) = 0;
+  virtual common::Ref<common::RefType::XrSpace> createActionSpace(
+      common::Ref<common::RefType::XrAction>& action, const Pose& pose) = 0;
 
   virtual void destroySpace(common::Ref<common::RefType::XrSpace>& space) = 0;
 };
 
-}  // namespace engine::xr
+}  // namespace xr

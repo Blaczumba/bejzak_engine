@@ -36,8 +36,6 @@ void Simulation::run() {
 
 void Simulation::update(float deltaTime) {}
 
-void Simulation::update(const presentation::FrameInfo& frameInfo) {
-
-}
+void Simulation::update(const presentation::FrameInfo& frameInfo) {}
 
 }  // namespace engine

@@ -80,8 +80,9 @@ ActionBuilder&& ActionBuilder::withLocalizedName(std::string_view localizedName)
   return std::move(*this);
 }
 
-ActionBuilder&& ActionBuilder::addSubactionPath(XrPath subactionPath) && noexcept {
-  _subactionPaths.push_back(subactionPath);
+ActionBuilder&& ActionBuilder::withSubactionPaths(
+    std::span<const XrPath> subactionPaths) && noexcept {
+  _subactionPaths = std::vector<XrPath>(std::cbegin(subactionPaths), std::cend(subactionPaths));
   return std::move(*this);
 }
 
@@ -97,7 +98,7 @@ std::tuple<Action, ActionMetadata> ActionBuilder::buildWithMetadata(
   assert(actionSet != XR_NULL_HANDLE && "Action Set cannot be XR_NULL_HANDLE.");
   _subactionPaths.shrink_to_fit();
   _createInfo.countSubactionPaths = static_cast<uint32_t>(_subactionPaths.size());
-  _createInfo.subactionPaths = _subactionPaths.data();
+  _createInfo.subactionPaths = !_subactionPaths.empty() ? _subactionPaths.data() : nullptr;
   return {
     Action::create(actionSet, _createInfo),
     ActionMetadata{.name = _createInfo.actionName,

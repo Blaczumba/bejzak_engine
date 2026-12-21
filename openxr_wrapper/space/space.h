@@ -12,7 +12,8 @@ class Space {
 public:
   Space() noexcept = default;
 
-  static Space createReferenceSpace(XrSession session, const XrReferenceSpaceCreateInfo& createInfo);
+  static Space createReferenceSpace(
+      XrSession session, const XrReferenceSpaceCreateInfo& createInfo);
 
   static std::unique_ptr<Space> create(XrSession session, XrReferenceSpaceType type);
 
@@ -45,7 +46,7 @@ struct ActionSpaceMetadata {
 using SpaceMetadata = std::variant<ReferenceSpaceMetadata, ActionSpaceMetadata>;
 
 class ReferenceSpaceBuilder {
- public:
+public:
   ReferenceSpaceBuilder() noexcept = default;
 
   ~ReferenceSpaceBuilder() = default;
@@ -54,19 +55,17 @@ class ReferenceSpaceBuilder {
 
   ReferenceSpaceBuilder&& withPose(const XrPosef& pose) &&;
 
-  Space build(XrSession session) const &&;
+  Space build(XrSession session) const&&;
 
-  std::tuple<Space, ReferenceSpaceMetadata> buildWithMetadata(XrSession session) const &&;
+  std::tuple<Space, ReferenceSpaceMetadata> buildWithMetadata(XrSession session) const&&;
 
- private:
-  XrReferenceSpaceCreateInfo _createInfo {
-    .type = XR_TYPE_REFERENCE_SPACE_CREATE_INFO,
-    .referenceSpaceType = XR_REFERENCE_SPACE_TYPE_LOCAL
-  };
+private:
+  XrReferenceSpaceCreateInfo _createInfo{.type = XR_TYPE_REFERENCE_SPACE_CREATE_INFO,
+                                         .referenceSpaceType = XR_REFERENCE_SPACE_TYPE_LOCAL};
 };
 
 class ActionSpaceBuilder {
- public:
+public:
   ActionSpaceBuilder() noexcept = default;
 
   ~ActionSpaceBuilder() = default;
@@ -77,12 +76,12 @@ class ActionSpaceBuilder {
 
   ActionSpaceBuilder&& withPose(const XrPosef& pose) &&;
 
-  Space build(XrSession session) const &&;
+  Space build(XrSession session) const&&;
 
-  std::tuple<Space, ActionSpaceMetadata> buildWithMetadata(XrSession session) const &&;
+  std::tuple<Space, ActionSpaceMetadata> buildWithMetadata(XrSession session) const&&;
 
- private:
-  XrActionSpaceCreateInfo _createInfo {XR_TYPE_ACTION_SPACE_CREATE_INFO};
+private:
+  XrActionSpaceCreateInfo _createInfo{XR_TYPE_ACTION_SPACE_CREATE_INFO};
 };
 
 }  // namespace xrw

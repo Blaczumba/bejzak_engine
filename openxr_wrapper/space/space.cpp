@@ -1,8 +1,8 @@
 #include "space.h"
 
 #include <cassert>
-#include <tuple>
 #include <memory>
+#include <tuple>
 
 #include "common/util/engine_exception.h"
 #include "openxr_wrapper/util/check.h"
@@ -13,8 +13,7 @@ Space::Space(XrSpace space) : _space(space) {}
 
 Space Space::createReferenceSpace(XrSession session, const XrReferenceSpaceCreateInfo& createInfo) {
   XrSpace space;
-  CHECK_XRCMD(xrCreateReferenceSpace(session, &createInfo, &space),
-              "Failed to create XrSpace.");
+  CHECK_XRCMD(xrCreateReferenceSpace(session, &createInfo, &space), "Failed to create XrSpace.");
   return Space(space);
 }
 
@@ -79,14 +78,16 @@ ReferenceSpaceBuilder&& ReferenceSpaceBuilder::withPose(const XrPosef& pose) && 
   return std::move(*this);
 }
 
-Space ReferenceSpaceBuilder::build(XrSession session) const && {
+Space ReferenceSpaceBuilder::build(XrSession session) const&& {
   return Space::createReferenceSpace(session, _createInfo);
 }
 
-std::tuple<Space, ReferenceSpaceMetadata> ReferenceSpaceBuilder::buildWithMetadata(XrSession session) const && {
+std::tuple<Space, ReferenceSpaceMetadata> ReferenceSpaceBuilder::buildWithMetadata(
+    XrSession session) const&& {
   return {
     Space::createReferenceSpace(session, _createInfo),
-    ReferenceSpaceMetadata{.type = _createInfo.referenceSpaceType, .poseInReferenceSpace = _createInfo.poseInReferenceSpace}
+    ReferenceSpaceMetadata{.type = _createInfo.referenceSpaceType,
+                           .poseInReferenceSpace = _createInfo.poseInReferenceSpace}
   };
 }
 
@@ -107,14 +108,17 @@ ActionSpaceBuilder&& ActionSpaceBuilder::withPose(const XrPosef& pose) && {
   return std::move(*this);
 }
 
-Space ActionSpaceBuilder::build(XrSession session) const && {
+Space ActionSpaceBuilder::build(XrSession session) const&& {
   return Space::createActionSpace(session, _createInfo);
 }
 
-std::tuple<Space, ActionSpaceMetadata> ActionSpaceBuilder::buildWithMetadata(XrSession session) const && {
+std::tuple<Space, ActionSpaceMetadata> ActionSpaceBuilder::buildWithMetadata(
+    XrSession session) const&& {
   return {
-      Space::createActionSpace(session, _createInfo),
-      ActionSpaceMetadata{.action = _createInfo.action, .subactionPath = _createInfo.subactionPath, .poseInActionSpace = _createInfo.poseInActionSpace}
+    Space::createActionSpace(session, _createInfo),
+    ActionSpaceMetadata{.action = _createInfo.action,
+                        .subactionPath = _createInfo.subactionPath,
+                        .poseInActionSpace = _createInfo.poseInActionSpace}
   };
 }
 

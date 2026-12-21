@@ -10,6 +10,21 @@ enum class ReferenceSpaceType {
   STAGE,
 };
 
+enum class ActionType {
+  BOOLEAN,
+  FLOAT,
+  VECTOR2D,
+  POSE,
+  HAPTIC
+};
+
+enum class SubactionPath : uint8_t {
+  HEAD,
+  HAND_LEFT,
+  HAND_RIGHT,
+  GAMEPAD
+};
+
 // TODO: Refactor.
 struct Pose {
   std::tuple<float, float, float> position;
