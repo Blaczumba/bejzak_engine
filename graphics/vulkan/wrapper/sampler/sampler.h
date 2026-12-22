@@ -1,9 +1,12 @@
 #pragma once
 
 #include <optional>
+#include <tuple>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+
+namespace graphics::vulkan {
 
 class Sampler {
   Sampler(const LogicalDevice& logicalDevice, VkSampler sampler) noexcept;
@@ -98,3 +101,5 @@ private:
     .maxLod = VK_LOD_CLAMP_NONE,
   };
 };
+
+}  // namespace graphics::vulkan

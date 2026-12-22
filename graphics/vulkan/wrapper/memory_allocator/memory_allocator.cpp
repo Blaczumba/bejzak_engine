@@ -1,11 +1,14 @@
 #include "memory_allocator.h"
 
 #define VMA_IMPLEMENTATION
+#include <cstddef>
 #include <utility>
 #include <vma/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 VmaWrapper::VmaWrapper(VkDevice device, VkPhysicalDevice physicalDevice, VkInstance instance) {
   const VmaAllocatorCreateInfo allocatorCreateInfo = {
@@ -75,3 +78,5 @@ VmaWrapper::Image VmaWrapper::createVkImage(
 void VmaWrapper::destroyVkImage(const VkImage image, const VmaAllocation allocation) {
   vmaDestroyImage(_allocator, image, allocation);
 }
+
+}  // namespace graphics::vulkan

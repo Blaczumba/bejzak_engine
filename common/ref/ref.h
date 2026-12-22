@@ -8,7 +8,6 @@
 
 #include "common/ref/ref_traits.h"
 #include "common/ref/reference_counter.h"
-#include "common/util/engine_exception.h"
 
 // MSVC only applies the empty-base optimisation to more than one base when asked to.
 #if defined(_MSC_VER)

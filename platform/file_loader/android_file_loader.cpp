@@ -1,8 +1,13 @@
 #include "platform/file_loader/android_file_loader.h"
 
 #include <android/asset_manager.h>
+#include <cstddef>
 #include <exception>
 #include <format>
+#include <stdexcept>
+#include <string>
+#include <string_view>
+#include <sys/types.h>
 
 #include "lib/buffer/buffer.h"
 

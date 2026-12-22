@@ -1,5 +1,8 @@
 #pragma once
 
+#include <memory>
+
+#include "common/abstractions/graphics_context.h"
 #include "engine/frame_composer.h"
 #include "engine/input_manager.h"
 #include "engine/timer.h"

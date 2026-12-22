@@ -1,11 +1,12 @@
 #pragma once
 
-#include <memory>
+#include <type_traits>
 // TODO: remove vulkan dependency
 #include <vulkan/vulkan.h>
 
 #include "common/entity_component_system/entity/entity.h"
 #include "common/ref/ref.h"
+#include "common/ref/ref_traits.h"
 #include "common/util/geometry.h"
 
 class MeshComponent {

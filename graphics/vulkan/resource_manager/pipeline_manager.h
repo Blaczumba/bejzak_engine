@@ -1,17 +1,28 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+#include <functional>
 #include <glm/glm.hpp>
+#include <memory>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
+#include <vector>
+#include <vulkan/vulkan.h>
 
 #include "common/util/resource_handles.h"
 #include "graphics/vulkan/resource_manager/hasher.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set_layout.h"
-#include "graphics/vulkan/wrapper/pipeline/graphics_pipeline_builder.h"
+#include "graphics/vulkan/wrapper/pipeline/pipeline.h"
+#include "graphics/vulkan/wrapper/pipeline/pipeline_layout.h"
 #include "graphics/vulkan/wrapper/pipeline/shader.h"
+#include "graphics/vulkan/wrapper/render_pass/attachment_layout.h"
+#include "graphics/vulkan/wrapper/render_pass/render_pass.h"
 #include "lib/sparse/sparse_map.h"
-#include "lib/types/strong_int.h"
 #include "platform/file_loader/file_loader.h"
+
+namespace graphics::vulkan {
 
 enum class DescriptorSetType : uint8_t {
   BINDLESS,
@@ -142,3 +153,5 @@ struct PushConstantsSkybox {
   glm::mat3x4 view;
   uint32_t skyboxHandle;
 };
+
+}  // namespace graphics::vulkan

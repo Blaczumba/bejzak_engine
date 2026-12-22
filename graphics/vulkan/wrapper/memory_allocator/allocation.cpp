@@ -1,13 +1,19 @@
 #include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
 
-#include <cstdint>
+#include <cstddef>
 #include <expected>
+#include <memory>
+#include <mutex>
 #include <optional>
 #include <tuple>
+#include <utility>
 #include <variant>
 #include <vulkan/vulkan.h>
 
+#include "graphics/vulkan/wrapper/memory_allocator/memory_allocator.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -192,3 +198,5 @@ bool VirtualBlock::empty() const {
 void VirtualBlock::freeVirtualAllocation(VirtualAllocation& virtualAllocation) const {
   std::visit(VirtualDeallocator{*_mutex}, _virtualBlock, virtualAllocation.getVirtualAllocation());
 }
+
+}  // namespace graphics::vulkan

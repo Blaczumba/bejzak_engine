@@ -1,7 +1,8 @@
 #include "entity_manager.h"
 
-#include <iterator>
 #include <numeric>
+
+#include "common/entity_component_system/entity/entity.h"
 
 EntityManager::EntityManager() {
   _availableEntities.resize(MAX_ENTITIES);

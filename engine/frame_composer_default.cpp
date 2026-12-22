@@ -1,6 +1,17 @@
 #include "engine/frame_composer_default.h"
 
+#include <glm/glm.hpp>
+#include <tuple>
+
+#include "common/abstractions/contexts.h"
+#include "common/abstractions/graphics_context.h"
+#include "common/camera/camera.h"
+#include "common/camera/projection.h"
 #include "common/math/engine_math.h"
+#include "engine/frame_composer.h"
+#include "engine/input_manager.h"
+#include "platform/input_manager/mouse_keyboard_manager.h"
+#include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace engine {
 

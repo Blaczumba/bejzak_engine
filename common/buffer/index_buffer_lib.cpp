@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstring>
 #include <format>
+#include <limits>
 #include <span>
 #include <stdexcept>
 

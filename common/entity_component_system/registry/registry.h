@@ -4,11 +4,10 @@
 #include <bitset>
 #include <functional>
 #include <memory>
-#include <optional>
 #include <tuple>
-#include <unordered_map>
 
 #include "common/entity_component_system/component/component_pool.h"
+#include "common/entity_component_system/entity/entity.h"
 #include "common/entity_component_system/entity/entity_manager.h"
 
 class Registry {

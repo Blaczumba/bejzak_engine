@@ -2,6 +2,8 @@
 
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 constexpr VkDescriptorType getDescriptorType(VkBufferUsageFlags usageFlags) {
   if ((usageFlags & VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT) == VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT) {
     return VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER;
@@ -21,3 +23,5 @@ constexpr VkDescriptorType getDescriptorTypeDynamic(VkBufferUsageFlags usageFlag
   }
   return VK_DESCRIPTOR_TYPE_MAX_ENUM;
 }
+
+}  // namespace graphics::vulkan

@@ -1,13 +1,15 @@
 #pragma once
 
 #include <cstdint>
-#include <span>
+#include <tuple>
 #include <utility>
 #include <vector>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 class DescriptorSetLayout {
   DescriptorSetLayout(const LogicalDevice& logicalDevice, VkDescriptorSetLayout layout) noexcept;
@@ -63,3 +65,5 @@ private:
 
   void* _pNext;
 };
+
+}  // namespace graphics::vulkan

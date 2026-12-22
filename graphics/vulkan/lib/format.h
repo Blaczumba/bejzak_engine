@@ -4,20 +4,20 @@
 
 #include "graphics/format.h"
 
-namespace vlkn {
+namespace graphics::vulkan {
 
-constexpr VkFormat translateFormat(graphics::Format format) {
+constexpr VkFormat translateFormat(Format format) {
   switch (format) {
-    case graphics::Format::B8G8R8A8_SRGB:
+    case Format::B8G8R8A8_SRGB:
       return VK_FORMAT_B8G8R8A8_SRGB;
-    case graphics::Format::R8G8B8A8_SRGB:
+    case Format::R8G8B8A8_SRGB:
       return VK_FORMAT_R8G8B8A8_SRGB;
-    case graphics::Format::B8G8R8A8_UNORM:
+    case Format::B8G8R8A8_UNORM:
       return VK_FORMAT_B8G8R8A8_UNORM;
-    case graphics::Format::R8G8B8A8_UNORM:
+    case Format::R8G8B8A8_UNORM:
       return VK_FORMAT_R8G8B8A8_UNORM;
   }
   return VK_FORMAT_UNDEFINED;
 }
 
-}  // namespace vlkn
+}  // namespace graphics::vulkan

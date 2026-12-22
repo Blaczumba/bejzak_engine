@@ -1,11 +1,14 @@
 #pragma once
 
 #include <array>
+#include <chrono>
 #include <condition_variable>
+#include <cstddef>
 #include <functional>
 #include <mutex>
 #include <queue>
 #include <thread>
+#include <tuple>
 
 #include "lib/types/util.h"
 
@@ -74,7 +77,7 @@ void Worker<N, Args...>::startWorkingThread(Args... args) {
 template <size_t N, typename... Args>
 void Worker<N, Args...>::workingThread() {
   std::array<Job, N> tasksToProcess;
-  typename lib::SmallestIndex<N>::type i;
+  typename SmallestIndex<N>::type i;
   while (true) {
     {
       std::unique_lock<std::mutex> lock(_mtx);
@@ -92,7 +95,7 @@ void Worker<N, Args...>::workingThread() {
       }
     }
 
-    for (typename lib::SmallestIndex<N>::type j = 0; j < i; j++) {
+    for (typename SmallestIndex<N>::type j = 0; j < i; j++) {
       std::apply(tasksToProcess[j], _context);
     }
   }

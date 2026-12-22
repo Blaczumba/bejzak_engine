@@ -5,6 +5,8 @@
 #include <span>
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 class SubmitInfoOwningBuilder {
 public:
   SubmitInfoOwningBuilder() noexcept = default;
@@ -61,3 +63,5 @@ public:
 private:
   VkSubmitInfo _submitInfo{VK_STRUCTURE_TYPE_SUBMIT_INFO};
 };
+
+}  // namespace graphics::vulkan

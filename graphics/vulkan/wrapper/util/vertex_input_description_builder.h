@@ -1,10 +1,13 @@
 #pragma once
 
+#include <cstdint>
 #include <glm/glm.hpp>
 #include <span>
 #include <tuple>
 #include <vector>
 #include <vulkan/vulkan.h>
+
+namespace graphics::vulkan {
 
 class VertexInputDescriptionBuilder {
 public:
@@ -59,3 +62,5 @@ VertexInputDescriptionBuilder& VertexInputDescriptionBuilder::addVertexAttribute
   _currentOffset += sizeof(T);
   return *this;
 }
+
+}  // namespace graphics::vulkan

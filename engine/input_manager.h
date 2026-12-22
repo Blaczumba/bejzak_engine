@@ -1,11 +1,11 @@
 #pragma once
 
 #include <cassert>
+#include <memory>
+#include <vector>
 
 #include "platform/input_manager/input_poller.h"
 #include "platform/input_manager/mouse_keyboard_manager.h"
-#include "presentation/presentation.h"
-#include "presentation_graphics_communication/presentation_graphics_communication.h"
 #include "xr/input_manager.h"
 
 namespace engine {

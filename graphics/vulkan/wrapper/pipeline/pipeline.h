@@ -1,11 +1,14 @@
 #pragma once
 
+#include <cstddef>
 #include <map>
 #include <span>
 #include <vector>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+
+namespace graphics::vulkan {
 
 class Pipeline {
   Pipeline(const LogicalDevice& logicalDevice, VkPipeline pipeline, VkPipelineBindPoint bindPoint,
@@ -60,3 +63,5 @@ struct SpecializationData {
   size_t dataSize;
   std::map<VkShaderStageFlagBits, std::vector<VkSpecializationMapEntry>> mapEntries;
 };
+
+}  // namespace graphics::vulkan

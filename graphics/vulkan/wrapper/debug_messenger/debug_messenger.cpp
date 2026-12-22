@@ -1,5 +1,6 @@
 #include "debug_messenger.h"
 
+#include <memory>
 #include <utility>
 #include <vulkan/vulkan.h>
 
@@ -7,6 +8,8 @@
 #include "debug_messenger_utils.h"
 #include "graphics/vulkan/wrapper/instance/instance.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 DebugMessenger::DebugMessenger(
     const Instance& instance, VkDebugUtilsMessengerEXT debugUtilsMessenger) noexcept
@@ -57,3 +60,5 @@ DebugMessenger::~DebugMessenger() {
     func(_instance->getVkInstance(), _debugUtilsMessenger, nullptr);
   }
 }
+
+}  // namespace graphics::vulkan

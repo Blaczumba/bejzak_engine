@@ -7,6 +7,8 @@
 
 #include "lib/buffer/buffer.h"
 
+namespace graphics::vulkan {
+
 class SubpassEndInfoOwningBuilder {
 public:
   SubpassEndInfoOwningBuilder() noexcept = default;
@@ -42,3 +44,5 @@ private:
   std::optional<VkSubpassFragmentDensityMapOffsetEndInfoQCOM> _fragmentDensityMapInfo;
   VkSubpassEndInfo _subpassEndInfo{VK_STRUCTURE_TYPE_SUBPASS_END_INFO};
 };
+
+}  // namespace graphics::vulkan

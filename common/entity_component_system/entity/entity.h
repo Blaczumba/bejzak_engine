@@ -1,8 +1,7 @@
 #pragma once
 
 #include <bitset>
-#include <cstdint>
-#include <limits>
+#include <cstddef>
 
 #include "lib/types/strong_int.h"
 #include "lib/types/util.h"

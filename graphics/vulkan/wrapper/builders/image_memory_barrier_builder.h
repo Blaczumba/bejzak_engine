@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 class ImageMemoryBarrierBuilder {
 public:
   ImageMemoryBarrierBuilder& withSrcMasks(
@@ -24,3 +26,5 @@ public:
 private:
   VkImageMemoryBarrier2 _imageMemoryBarrier{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2};
 };
+
+}  // namespace graphics::vulkan

@@ -1,5 +1,7 @@
 #include "engine/timer.h"
 
+#include <chrono>
+
 namespace engine {
 
 float Timer::tick() noexcept {

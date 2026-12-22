@@ -1,16 +1,35 @@
 #include "asset_manager.h"
 
 #include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <expected>
 #include <functional>
 #include <memory>
+#include <mutex>
 #include <span>
+#include <thread>
 #include <tuple>
+#include <utility>
+#include <vector>
 #include <vulkan/vulkan.h>
 
+#include "common/abstractions/asset_manager.h"
 #include "common/buffer/index_buffer_lib.h"
 #include "common/buffer/vertex_buffer_lib.h"
+#include "common/model_loader/image_loader/types.h"
+#include "common/util/engine_exception.h"
+#include "graphics/vulkan/resource_manager/buffer_manager.h"
+#include "graphics/vulkan/resource_manager/ref.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
 #include "graphics/vulkan/wrapper/memory_objects/buffer.h"
+#include "lib/types/memory.h"
+
+namespace graphics::vulkan {
 
 std::unique_ptr<AssetManager> AssetManager::create(
     const LogicalDevice& logicalDevice, BufferManager& bufferManager) {
@@ -228,3 +247,5 @@ AssetManager::loadVertexDataInterleavingAsync(
   _conditionVariable.notify_one();
   return promise;
 }
+
+}  // namespace graphics::vulkan

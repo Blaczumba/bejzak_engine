@@ -1,5 +1,13 @@
 #include "engine/simulation.h"
 
+#include <memory>
+#include <utility>
+
+#include "common/abstractions/graphics_context.h"
+#include "engine/frame_composer.h"
+#include "engine/input_manager.h"
+#include "platform/events_manager/events_manager.h"
+#include "platform/window/window.h"
 #include "presentation/presentation.h"
 
 namespace engine {

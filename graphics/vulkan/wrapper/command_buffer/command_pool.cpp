@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <utility>
 #include <vector>
 #include <vulkan/vulkan.h>
 
@@ -9,6 +10,8 @@
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 CommandPool::CommandPool(const LogicalDevice& logicalDevice, VkCommandPool commandPool) noexcept
   : _logicalDevice(logicalDevice), _commandPool(commandPool) {}
@@ -61,3 +64,5 @@ CommandPoolBuilder&& CommandPoolBuilder::withFlags(VkCommandPoolCreateFlags flag
 std::unique_ptr<CommandPool> CommandPoolBuilder::build(const LogicalDevice& logicalDevice) const {
   return CommandPool::createPtr(logicalDevice, _createInfo);
 }
+
+}  // namespace graphics::vulkan

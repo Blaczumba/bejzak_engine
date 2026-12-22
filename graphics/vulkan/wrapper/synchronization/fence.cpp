@@ -1,10 +1,14 @@
 #include "graphics/vulkan/wrapper/synchronization/fence.h"
 
 #include <cstdint>
+#include <utility>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 Fence::Fence(const LogicalDevice& logicalDevice, VkFence fence)
   : _fence(fence), _logicalDevice(&logicalDevice) {}
@@ -66,3 +70,5 @@ Fence FenceBuilder::build(const LogicalDevice& logicalDevice, VkFenceCreateFlags
     .sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO, .pNext = _pNext, .flags = flags};
   return Fence::create(logicalDevice, createInfo);
 }
+
+}  // namespace graphics::vulkan

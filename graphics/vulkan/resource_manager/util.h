@@ -1,7 +1,9 @@
 #pragma once
 
-#include <cstdint>
+#include <cstddef>
 #include <vector>
+
+namespace graphics::vulkan {
 
 template <typename StrongHandle>
 StrongHandle getNextHandle(size_t elementsCount, std::vector<StrongHandle>& missingHandles) {
@@ -24,3 +26,5 @@ StrongHandle getNextHandleFromReclaimed(
   }
   return nextHandle++;
 }
+
+}  // namespace graphics::vulkan

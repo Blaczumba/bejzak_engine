@@ -5,6 +5,8 @@
 
 #include "graphics/vulkan/wrapper/instance/instance.h"
 
+namespace graphics::vulkan {
+
 class DebugMessenger {
   DebugMessenger(const Instance& instance, VkDebugUtilsMessengerEXT debugUtilsMessenger) noexcept;
 
@@ -28,3 +30,5 @@ private:
 
   const Instance* _instance = nullptr;
 };
+
+}  // namespace graphics::vulkan

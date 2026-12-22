@@ -1,10 +1,7 @@
 #pragma once
 
+#include <cstdint>
 #include <glm/glm.hpp>
-#include <span>
-
-#include "common/camera/camera.h"
-#include "common/util/resource_handles.h"
 
 namespace common {
 

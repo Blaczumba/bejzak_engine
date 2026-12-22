@@ -1,33 +1,31 @@
 #pragma once
 
-#include <array>
-#include <chrono>
+#include <condition_variable>
+#include <cstddef>
+#include <cstdint>
 #include <deque>
-#include <future>
-#include <iostream>
+#include <functional>
+#include <memory>
+#include <mutex>
+#include <optional>
 #include <span>
-#include <string>
+#include <thread>
 #include <tuple>
-#include <unordered_map>
-#include <vulkan/vulkan.h>
+#include <vector>
 
 #include "common/abstractions/asset_manager.h"
-#include "common/buffer/buffer_lib.h"
 #include "common/buffer/index_buffer_lib.h"
+#include "common/buffer/vertex_buffer_lib.h"
 #include "common/model_loader/image_loader/types.h"
 #include "common/ref/allocation_strategy.h"
-#include "common/ref/ref.h"
-#include "common/ref/reference_counter_with_metadata.h"
-#include "common/util/resource_handles.h"
 #include "graphics/vulkan/resource_manager/buffer_manager.h"
+#include "graphics/vulkan/resource_manager/ref.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
 #include "graphics/vulkan/wrapper/memory_objects/buffer.h"
-#include "graphics/vulkan/wrapper/util/check.h"
-#include "lib/association_list/association_list.h"
 #include "lib/buffer/buffer.h"
-#include "lib/sparse/sparse_map.h"
-#include "lib/types/memory.h"
+
+namespace graphics::vulkan {
 
 class AssetManager : public common::AssetManager {
   struct ThreadData {
@@ -81,3 +79,5 @@ private:
   std::vector<std::function<void(ThreadData&, size_t, size_t)>> _tasks;
   bool _stop = false;
 };
+
+}  // namespace graphics::vulkan

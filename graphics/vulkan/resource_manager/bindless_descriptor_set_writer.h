@@ -1,7 +1,10 @@
 #pragma once
 
-#include <span>
+#include <cstddef>
+#include <memory>
+#include <unordered_map>
 #include <vector>
+#include <vulkan/vulkan.h>
 
 #include "common/util/resource_handles.h"
 #include "graphics/vulkan/resource_manager/ref.h"
@@ -9,6 +12,8 @@
 #include "graphics/vulkan/wrapper/memory_objects/buffer.h"
 #include "graphics/vulkan/wrapper/memory_objects/image.h"
 #include "graphics/vulkan/wrapper/sampler/sampler.h"
+
+namespace graphics::vulkan {
 
 class BindlessDescriptorSetWriter {
   struct TextureResources {
@@ -50,3 +55,5 @@ private:
   std::vector<UniformBufferHandle> _reclaimedBufferHandles;
   const DescriptorSet& _descriptorSet;
 };
+
+}  // namespace graphics::vulkan

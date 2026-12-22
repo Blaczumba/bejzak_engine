@@ -1,5 +1,6 @@
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set_writer.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <initializer_list>
@@ -7,7 +8,8 @@
 
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set_writer_lib.h"
 #include "graphics/vulkan/wrapper/memory_objects/buffer.h"
-#include "graphics/vulkan/wrapper/memory_objects/image.h"
+
+namespace graphics::vulkan {
 
 void DescriptorSetWriter::storeImage(
     VkImageView view, VkImageLayout layout, VkSampler sampler, VkDescriptorType type) {
@@ -110,3 +112,5 @@ void DescriptorSetWriter::getDynamicBufferSizesWithOffsets(
   std::transform(offsets.begin(), offsets.end(), _dynamicBuffersBaseSizes.cbegin(), data,
                  std::multiplies<uint32_t>());
 }
+
+}  // namespace graphics::vulkan

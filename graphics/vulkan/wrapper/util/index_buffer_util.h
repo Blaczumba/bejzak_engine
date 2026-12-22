@@ -1,9 +1,12 @@
 #pragma once
 
+#include <cstdint>
 #include <format>
 #include <vulkan/vulkan.h>
 
 #include "common/util/engine_exception.h"
+
+namespace graphics::vulkan {
 
 constexpr uint32_t getIndexSize(VkIndexType type) {
   switch (type) {
@@ -18,3 +21,5 @@ constexpr uint32_t getIndexSize(VkIndexType type) {
           std::format("Unrecognized VkIndexType of {}.", static_cast<uint32_t>(type)));
   }
 }
+
+}  // namespace graphics::vulkan

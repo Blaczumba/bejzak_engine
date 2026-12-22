@@ -1,8 +1,14 @@
 #include "graphics/vulkan/wrapper/synchronization/semaphore.h"
 
+#include <cstdint>
+#include <utility>
 #include <vulkan/vulkan.h>
 
+#include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -80,3 +86,5 @@ Semaphore SemaphoreBuilder::build(
     .sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO, .pNext = _pNext, .flags = _flags};
   return Semaphore::create(logicalDevice, createInfo);
 }
+
+}  // namespace graphics::vulkan

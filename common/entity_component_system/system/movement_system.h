@@ -2,6 +2,7 @@
 
 #include <vector>
 
+#include "common/entity_component_system/entity/entity.h"
 #include "common/entity_component_system/registry/registry.h"
 #include "system.h"
 

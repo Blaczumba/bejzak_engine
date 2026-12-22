@@ -1,11 +1,16 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
 #include <functional>
-#include <span>
+#include <optional>
 #include <vector>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/sampler/sampler.h"
+
+namespace graphics::vulkan {
 
 template <class T>
 inline void hashCombine(const T& v, size_t& seed) {
@@ -97,3 +102,5 @@ struct SamplerHasher {
     return seed;
   }
 };
+
+}  // namespace graphics::vulkan

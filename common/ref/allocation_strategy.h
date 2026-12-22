@@ -8,6 +8,8 @@
 #include <utility>
 #include <vector>
 
+#include "common/ref/ref.h"
+#include "common/ref/ref_traits.h"
 #include "common/ref/reference_counter_with_metadata.h"
 #include "common/util/engine_exception.h"
 

@@ -1,27 +1,36 @@
 #pragma once
 
 #include <array>
-#include <list>
+#include <atomic>
+#include <condition_variable>
+#include <cstddef>
+#include <cstdint>
+#include <deque>
 #include <memory>
 #include <mutex>
-#include <queue>
-#include <set>
+#include <optional>
 #include <span>
 #include <thread>
+#include <tuple>
+#include <utility>
 #include <variant>
+#include <vector>
+#include <vulkan/vulkan.h>
 
 #include "common/abstractions/asset_manager.h"
-#include "graphics/vulkan/resource_manager/buffer_manager.h"
-#include "graphics/vulkan/resource_manager/image_manager.h"
+#include "graphics/vulkan/resource_manager/ref.h"
 #include "graphics/vulkan/wrapper/command_buffer/command_buffer.h"
 #include "graphics/vulkan/wrapper/command_buffer/command_pool.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
+#include "graphics/vulkan/wrapper/memory_objects/buffer.h"
+#include "graphics/vulkan/wrapper/memory_objects/image.h"
 #include "graphics/vulkan/wrapper/synchronization/fence.h"
 #include "graphics/vulkan/wrapper/synchronization/semaphore.h"
 #include "lib/buffer/buffer.h"
 #include "lib/types/strong_int.h"
 
-namespace vlkn {
+namespace graphics::vulkan {
 
 DEFINE_STRONG_INT(CountingSemaphoreTransferIndex, size_t);
 
@@ -99,4 +108,4 @@ private:
   std::deque<ProcessingState> _pushedJobs;
 };
 
-}  // namespace vlkn
+}  // namespace graphics::vulkan

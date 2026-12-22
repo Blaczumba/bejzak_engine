@@ -1,6 +1,19 @@
 #include "geometry.h"
 
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <concepts>
+#include <cstddef>
+#include <cstdint>
+#include <cstdlib>
+#include <glm/glm.hpp>
+#include <limits>
+#include <span>
+#include <vector>
+
 #include "common/util/engine_exception.h"
+#include "lib/buffer/buffer.h"
 
 bool AABB::contains(const AABB& other) const {
   const glm::vec3 otherLowerCorner = other.lowerCorner;

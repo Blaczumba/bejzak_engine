@@ -1,6 +1,12 @@
 #include "sampler_manager.h"
 
+#include <memory>
+
+#include "graphics/vulkan/resource_manager/ref.h"
+#include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/sampler/sampler.h"
+
+namespace graphics::vulkan {
 
 std::unique_ptr<SamplerManager> SamplerManager::create() {
   return std::unique_ptr<SamplerManager>(new SamplerManager());
@@ -23,3 +29,5 @@ Ref<Sampler> SamplerManager::getOrCreateSampler(
         .buildSampler(logicalDevice);
   });
 }
+
+}  // namespace graphics::vulkan

@@ -1,12 +1,18 @@
 #include "framebuffer.h"
 
 #include <cstdint>
+#include <initializer_list>
+#include <span>
+#include <tuple>
 #include <utility>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
+#include "graphics/vulkan/wrapper/render_pass/render_pass.h"
 #include "graphics/vulkan/wrapper/util/check.h"
-#include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 Framebuffer::Framebuffer(const Renderpass& renderpass, VkFramebuffer framebuffer) noexcept
   : _framebuffer(framebuffer), _renderpass(&renderpass) {}
@@ -134,3 +140,5 @@ std::tuple<Framebuffer, FramebufferMetadata> FramebufferBuilder::buildFramebuffe
   _createInfo.pAttachments = _attachments.data();
   return {Framebuffer::create(renderpass, _createInfo), buildMetadataImpl()};
 }
+
+}  // namespace graphics::vulkan

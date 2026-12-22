@@ -1,10 +1,17 @@
 #include "shader.h"
 
+#include <cstddef>
+#include <cstdint>
 #include <span>
 #include <string_view>
+#include <utility>
+#include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 Shader::Shader(VkShaderModule shaderModule, const LogicalDevice& logicalDevice,
                VkShaderStageFlagBits shaderStage) noexcept
@@ -65,3 +72,5 @@ VkPipelineShaderStageCreateInfo Shader::getVkPipelineStageCreateInfo() const noe
 VkShaderStageFlagBits Shader::getVkShaderStageFlagBits() const noexcept {
   return _shaderStage;
 }
+
+}  // namespace graphics::vulkan

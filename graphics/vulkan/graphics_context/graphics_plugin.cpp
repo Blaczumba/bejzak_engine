@@ -1,12 +1,28 @@
 #include "graphics/vulkan/graphics_context/graphics_plugin.h"
 
+#include <memory>
+#include <tuple>
+#include <utility>
 #include <vector>
+#include <vulkan/vulkan.h>
 
+#include "common/abstractions/graphics_context.h"
 #include "graphics/vulkan/graphics_context/graphics_context.h"
 #include "graphics/vulkan/graphics_context/presentation_plugin.h"
+#include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
+#include "graphics/vulkan/wrapper/instance/instance.h"
 #include "graphics/vulkan/wrapper/instance/validation_layers.h"
+#include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/physical_device/extensions_connector.h"
+#include "graphics/vulkan/wrapper/physical_device/modifiers.h"
+#include "graphics/vulkan/wrapper/physical_device/optional_extended_features.h"
+#include "graphics/vulkan/wrapper/physical_device/physical_device.h"
+#include "graphics/vulkan/wrapper/surface/surface.h"
+#include "platform/system.h"
+#include "platform/window/window.h"
+#include "presentation_graphics_communication/presentation_graphics_communication.h"
 
-namespace vlkn {
+namespace graphics::vulkan {
 
 GraphicsPlugin::GraphicsPlugin(
     std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
@@ -82,4 +98,4 @@ std::unique_ptr<common::GraphicsContext> GraphicsPlugin::createGraphicsContext(
   return graphicsContext;
 }
 
-}  // namespace vlkn
+}  // namespace graphics::vulkan

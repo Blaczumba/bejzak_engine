@@ -7,6 +7,7 @@
 #include <span>
 #include <string_view>
 
+#include "common/util/types.h"
 #include "platform/input_manager/mouse_keyboard_manager.h"
 #include "platform/window/window.h"
 

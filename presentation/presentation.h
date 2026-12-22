@@ -1,11 +1,9 @@
 #pragma once
 
 #include <cstdint>
-#include <memory>
 #include <optional>
 #include <typeindex>
 
-#include "common/abstractions/graphics_context.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace presentation {

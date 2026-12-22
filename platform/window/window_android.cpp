@@ -1,7 +1,11 @@
 #include "platform/window/window_android.h"
 
+#include <android/native_window.h>
 #include <android_native_app_glue.h>
+#include <cstdint>
 #include <span>
+
+#include "common/util/types.h"
 
 namespace platform {
 

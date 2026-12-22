@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <optional>
@@ -10,6 +11,8 @@
 
 #include "graphics/vulkan/wrapper/instance/instance.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 struct QueueFamilyIndices {
   uint32_t universalFamily;  // Graphics + Compute + Transfer + Present
@@ -75,3 +78,5 @@ private:
 
   const std::unordered_set<std::string> _availableRequestedExtensions;
 };
+
+}  // namespace graphics::vulkan

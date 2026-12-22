@@ -14,7 +14,7 @@ public:
 
   virtual void present() const = 0;
 
-  virtual common::PresentResources getPresentResources() = 0;
+  virtual PresentResources getPresentResources() = 0;
 };
 
 }  // namespace common

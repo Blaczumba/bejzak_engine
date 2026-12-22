@@ -1,22 +1,26 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 #include <glm/glm.hpp>
 #include <iostream>
+#include <memory>
 #include <span>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <vector>
+#include <vulkan/vulkan.h>
 
 #include "common/abstractions/contexts.h"
 #include "common/abstractions/graphics_context.h"
-#include "common/entity_component_system/component/material.h"
-#include "common/entity_component_system/component/mesh.h"
+#include "common/entity_component_system/entity/entity.h"
 #include "common/entity_component_system/registry/registry.h"
 #include "common/model_loader/model_loader.h"
 #include "common/object/object.h"
 #include "common/scene/octree.h"
 #include "common/util/primitives.h"
+#include "common/util/resource_handles.h"
 #include "graphics/vulkan/graphics_context/presentation_plugin.h"
 #include "graphics/vulkan/resource_manager/asset_manager.h"
 #include "graphics/vulkan/resource_manager/bindless_descriptor_set_writer.h"
@@ -24,8 +28,10 @@
 #include "graphics/vulkan/resource_manager/framebuffer_manager.h"
 #include "graphics/vulkan/resource_manager/image_manager.h"
 #include "graphics/vulkan/resource_manager/pipeline_manager.h"
+#include "graphics/vulkan/resource_manager/ref.h"
 #include "graphics/vulkan/resource_manager/sampler_manager.h"
 #include "graphics/vulkan/wrapper/command_buffer/command_buffer.h"
+#include "graphics/vulkan/wrapper/command_buffer/command_pool.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_pool.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set.h"
@@ -35,12 +41,17 @@
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/memory_objects/buffer.h"
 #include "graphics/vulkan/wrapper/memory_objects/image.h"
-#include "graphics/vulkan/wrapper/physical_device/modifiers.h"
 #include "graphics/vulkan/wrapper/physical_device/optional_extended_features.h"
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
+#include "graphics/vulkan/wrapper/pipeline/pipeline.h"
+#include "graphics/vulkan/wrapper/render_pass/attachment_layout.h"
 #include "graphics/vulkan/wrapper/render_pass/render_pass.h"
+#include "graphics/vulkan/wrapper/sampler/sampler.h"
 #include "graphics/vulkan/wrapper/synchronization/fence.h"
+#include "platform/file_loader/file_loader.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
+
+namespace graphics::vulkan {
 
 inline VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback1(
     VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
@@ -52,8 +63,6 @@ inline VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback1(
 
   return VK_FALSE;
 }
-
-namespace vlkn {
 
 template <bool SYNCED_OUTSIDE>
 class GraphicsContext final : public common::GraphicsContext {
@@ -268,4 +277,4 @@ extern template class GraphicsContext<false>;
 
 extern template class GraphicsContext<true>;
 
-}  // namespace vlkn
+}  // namespace graphics::vulkan

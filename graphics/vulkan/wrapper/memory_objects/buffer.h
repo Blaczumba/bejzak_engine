@@ -1,12 +1,16 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
-#include <optional>
 #include <span>
 #include <tuple>
+#include <vector>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
+
+namespace graphics::vulkan {
 
 class Buffer {
   Buffer(const LogicalDevice& logicalDevice, VkBuffer buffer, Allocation allocation) noexcept;
@@ -82,3 +86,5 @@ private:
   std::byte* _mappedMemory = nullptr;
   std::vector<uint32_t> _queueFamilyIndices;
 };
+
+}  // namespace graphics::vulkan

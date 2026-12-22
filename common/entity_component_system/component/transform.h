@@ -1,7 +1,7 @@
 #pragma once
 
 #include <glm/glm.hpp>
-#include <memory>
+#include <type_traits>
 
 #include "common/entity_component_system/entity/entity.h"
 

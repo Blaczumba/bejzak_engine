@@ -6,10 +6,17 @@
 #include <initializer_list>
 #include <memory>
 #include <span>
+#include <utility>
+#include <vector>
+#include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+#include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 DescriptorPool::DescriptorPool(
     const LogicalDevice& logicalDevice, VkDescriptorPool descriptorPool, uint32_t maxNumSets,
@@ -147,3 +154,5 @@ std::unique_ptr<DescriptorPool> DescriptorPoolBuilder::build(
     .pPoolSizes = !_poolSizes.empty() ? _poolSizes.data() : nullptr};
   return DescriptorPool::create(logicalDevice, createInfo);
 }
+
+}  // namespace graphics::vulkan

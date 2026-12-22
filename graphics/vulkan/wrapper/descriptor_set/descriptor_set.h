@@ -1,12 +1,16 @@
 #pragma once
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
 #include <memory>
 #include <span>
 #include <vector>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/descriptor_set/lib.h"
+
+namespace graphics::vulkan {
 
 class DescriptorSet {
   DescriptorSet(VkDescriptorSet descriptorSet,
@@ -56,3 +60,5 @@ std::array<DescriptorSet, COUNT> DescriptorSet::create(
                  });
   return descSets;
 }
+
+}  // namespace graphics::vulkan

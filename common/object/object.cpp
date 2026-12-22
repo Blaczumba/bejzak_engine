@@ -1,5 +1,11 @@
 #include "object.h"
 
+#include <algorithm>
+#include <string_view>
+#include <vector>
+
+#include "common/entity_component_system/entity/entity.h"
+
 Object::Object(std::string_view name, Entity entity)
   : _entity(entity), _name(name), _parent(nullptr) {}
 

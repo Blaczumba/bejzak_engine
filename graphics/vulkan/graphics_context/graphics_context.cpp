@@ -1,33 +1,53 @@
 #include "graphics/vulkan/graphics_context/graphics_context.h"
 
+#include <algorithm>
 #include <array>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <future>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <memory>
+#include <optional>
+#include <queue>
 #include <span>
+#include <stdexcept>
+#include <string>
+#include <string_view>
 #include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <vector>
+#include <vulkan/vulkan.h>
 
+#include "common/abstractions/asset_manager.h"
 #include "common/abstractions/contexts.h"
 #include "common/abstractions/graphics_context.h"
+#include "common/buffer/buffer_lib.h"
 #include "common/entity_component_system/component/material.h"
 #include "common/entity_component_system/component/mesh.h"
 #include "common/entity_component_system/component/transform.h"
+#include "common/entity_component_system/entity/entity.h"
 #include "common/entity_component_system/registry/registry.h"
+#include "common/model_loader/image_loader/image_loader.h"
 #include "common/model_loader/model_loader.h"
 #include "common/model_loader/obj_loader/obj_loader.h"
 #include "common/model_loader/tiny_gltf_loader/tiny_gltf_loader.h"
 #include "common/object/object.h"
 #include "common/scene/octree.h"
-#include "common/util/engine_exception.h"
+#include "common/util/geometry.h"
 #include "common/util/primitives.h"
+#include "common/util/resource_handles.h"
 #include "graphics/vulkan/graphics_context/graphics_context_lib.h"
 #include "graphics/vulkan/graphics_context/presentation_plugin.h"
 #include "graphics/vulkan/resource_manager/asset_manager.h"
 #include "graphics/vulkan/resource_manager/bindless_descriptor_set_writer.h"
+#include "graphics/vulkan/resource_manager/buffer_manager.h"
 #include "graphics/vulkan/resource_manager/framebuffer_manager.h"
 #include "graphics/vulkan/resource_manager/pipeline_manager.h"
+#include "graphics/vulkan/resource_manager/ref.h"
 #include "graphics/vulkan/resource_manager/sampler_manager.h"
 #include "graphics/vulkan/wrapper/builders/command_buffer_begin_info_builder.h"
 #include "graphics/vulkan/wrapper/builders/dependency_info_builder.h"
@@ -43,20 +63,24 @@
 #include "graphics/vulkan/wrapper/framebuffer/framebuffer.h"
 #include "graphics/vulkan/wrapper/instance/instance.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
 #include "graphics/vulkan/wrapper/memory_objects/buffer.h"
 #include "graphics/vulkan/wrapper/memory_objects/image.h"
 #include "graphics/vulkan/wrapper/memory_objects/memory_objects_lib.h"
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
 #include "graphics/vulkan/wrapper/render_pass/render_pass.h"
+#include "graphics/vulkan/wrapper/sampler/sampler.h"
 #include "graphics/vulkan/wrapper/synchronization/fence.h"
+#include "graphics/vulkan/wrapper/util/check.h"
 #include "graphics/vulkan/wrapper/util/index_buffer_util.h"
 #include "lib/bitwise.h"
+#include "lib/buffer/buffer.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 #define GCONTEXT_TEMPLATE template <bool SYNCED_OUTSIDE>
 #define GCONTEXT_CLASS    GraphicsContext<SYNCED_OUTSIDE>::
 
-namespace vlkn {
+namespace graphics::vulkan {
 
 namespace {
 
@@ -1697,7 +1721,7 @@ template class GraphicsContext<false>;
 
 template class GraphicsContext<true>;
 
-}  // namespace vlkn
+}  // namespace graphics::vulkan
 
 #undef GCONTEXT_CLASS
 #undef GCONTEXT_TEMPLATE

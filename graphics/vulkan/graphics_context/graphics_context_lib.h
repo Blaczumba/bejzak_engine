@@ -1,15 +1,15 @@
 #pragma once
 
+#include <cstddef>
 #include <span>
 #include <utility>
 #include <vulkan/vulkan.h>
 
 #include "common/buffer/index_buffer_lib.h"
 #include "common/model_loader/image_loader/types.h"
-#include "graphics/vulkan/wrapper/memory_objects/image.h"
 #include "lib/buffer/buffer.h"
 
-namespace vlkn::internal {
+namespace graphics::vulkan::internal {
 
 // Framebuffer createFramebufferFromTextures(
 //     const Renderpass& renderpass, std::span<const Image> textures);
@@ -22,4 +22,4 @@ VkIndexType convertIndexTypeToVkIndexType(common::IndexType indexType);
 lib::Buffer<VkBufferImageCopy> translateImageSubresourcesToVkBufferImageCopy(
     std::span<const ImageSubresource> imageSubresources, size_t stagingBufferOffset = 0);
 
-}  // namespace vlkn::internal
+}  // namespace graphics::vulkan::internal

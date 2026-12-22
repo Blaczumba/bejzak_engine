@@ -2,18 +2,19 @@
 
 #include <algorithm>
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <initializer_list>
 #include <memory>
-#include <optional>
 #include <span>
 #include <vector>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/command_buffer/command_pool.h"
-#include "graphics/vulkan/wrapper/framebuffer/framebuffer.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 class CommandBuffer {
   CommandBuffer(const std::shared_ptr<const CommandPool>& commandPool,
@@ -174,3 +175,5 @@ std::array<CommandBuffer, COUNT> CommandPool::createCommandBuffers(
     VkCommandBufferLevel level) const noexcept {
   return CommandBuffer::create<COUNT>(shared_from_this(), level);
 }
+
+}  // namespace graphics::vulkan

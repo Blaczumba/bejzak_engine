@@ -6,14 +6,17 @@
 #include "common/abstractions/graphics_context.h"
 #include "graphics/vulkan/graphics_context/presentation_plugin.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
+#include "graphics/vulkan/wrapper/instance/instance.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/physical_device/optional_extended_features.h"
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
 #include "graphics/vulkan/wrapper/surface/surface.h"
+#include "platform/system.h"
 #include "platform/window/window.h"
 #include "presentation/graphics_plugin.h"
+#include "presentation_graphics_communication/presentation_graphics_communication.h"
 
-namespace vlkn {
+namespace graphics::vulkan {
 
 class GraphicsPlugin : public presentation::GraphicsPlugin {
   GraphicsPlugin(std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
@@ -42,4 +45,4 @@ private:
   std::shared_ptr<PresentationPlugin> _presentationPlugin;
 };
 
-}  // namespace vlkn
+}  // namespace graphics::vulkan

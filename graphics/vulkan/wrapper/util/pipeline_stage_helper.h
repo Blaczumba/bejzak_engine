@@ -2,6 +2,8 @@
 
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 struct PipelineStageInfo {
   VkAccessFlags accessFlags;
   VkPipelineStageFlags stageFlags;
@@ -10,3 +12,5 @@ struct PipelineStageInfo {
 PipelineStageInfo sourceStageAndAccessMask(VkImageLayout layout);
 
 PipelineStageInfo destinationStageAndAccessMask(VkImageLayout layout);
+
+}  // namespace graphics::vulkan

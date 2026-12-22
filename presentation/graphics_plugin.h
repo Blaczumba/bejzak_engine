@@ -1,6 +1,6 @@
 #pragma once
 
-#include <cstdint>
+#include <memory>
 
 #include "common/abstractions/graphics_context.h"
 #include "platform/system.h"

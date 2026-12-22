@@ -1,5 +1,8 @@
 #pragma once
 
+#include <cstddef>
+#include <cstdint>
+
 #include "lib/types/strong_int.h"
 #include "lib/types/util.h"
 

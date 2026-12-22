@@ -1,11 +1,23 @@
 #include "graphics/vulkan/graphics_context/presentation_plugin.h"
 
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <iterator>
+#include <memory>
+#include <span>
+#include <utility>
+#include <vulkan/vulkan.h>
+
+#include "common/abstractions/contexts.h"
+#include "graphics/vulkan/wrapper/builders/submit_info_builder.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/swapchain/swapchain.h"
 #include "graphics/vulkan/wrapper/synchronization/semaphore.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+#include "lib/buffer/buffer.h"
 
-namespace vlkn {
+namespace graphics::vulkan {
 
 PresentationPlugin::PresentationPlugin(
     Swapchain&& swapchain, std::span<Semaphore> imageAvailableSemaphores,
@@ -99,4 +111,4 @@ void PresentationPlugin::setCurrentFrame(uint8_t frame) {
   _currentFrame = frame;
 }
 
-}  // namespace vlkn
+}  // namespace graphics::vulkan

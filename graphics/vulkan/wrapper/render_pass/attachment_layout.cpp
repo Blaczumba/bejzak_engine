@@ -1,11 +1,16 @@
 #include "attachment_layout.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
+#include <span>
 #include <vector>
+#include <vulkan/vulkan.h>
 
 #include "common/util/engine_exception.h"
 #include "graphics/vulkan/wrapper/util/util.h"
+
+namespace graphics::vulkan {
 
 AttachmentLayout::AttachmentLayout(VkSampleCountFlagBits numMsaaSamples)
   : _numMsaaSamples(numMsaaSamples) {}
@@ -217,3 +222,5 @@ AttachmentLayout& AttachmentLayout::addPassthroughPresentAttachment(VkFormat for
   _aspectFlags.push_back(VK_IMAGE_ASPECT_COLOR_BIT);
   return *this;
 }
+
+}  // namespace graphics::vulkan

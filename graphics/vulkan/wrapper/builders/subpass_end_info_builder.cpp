@@ -1,7 +1,14 @@
 #include "graphics/vulkan/wrapper/builders/subpass_end_info_builder.h"
 
 #include <cassert>
+#include <cstdint>
 #include <initializer_list>
+#include <span>
+#include <vulkan/vulkan.h>
+
+#include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -55,3 +62,5 @@ SubpassEndInfoNonOwningBuilder& SubpassEndInfoNonOwningBuilder::withFragmentDens
 const VkSubpassEndInfo& SubpassEndInfoNonOwningBuilder::build() const noexcept {
   return _subpassEndInfo;
 }
+
+}  // namespace graphics::vulkan

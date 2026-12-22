@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 void copyBufferToBuffer(VkCommandBuffer commandBuffer, VkBuffer srcBuffer, VkBuffer dstBuffer,
                         VkDeviceSize srcOffset, VkDeviceSize dstOffset, VkDeviceSize size);
 
@@ -14,3 +16,5 @@ void transitionImageLayout(
 void generateImageMipmaps(
     VkCommandBuffer commandBuffer, VkImage image, VkFormat imageFormat, VkImageLayout finalLayout,
     int32_t texWidth, int32_t texHeight, uint32_t mipLevels, uint32_t layerCount);
+
+}  // namespace graphics::vulkan

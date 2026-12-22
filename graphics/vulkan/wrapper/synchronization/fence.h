@@ -1,8 +1,11 @@
 #pragma once
 
+#include <cstdint>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+
+namespace graphics::vulkan {
 
 class Fence {
   Fence(const LogicalDevice& logicalDevice, VkFence fence);
@@ -40,3 +43,5 @@ private:
 
   void* _pNext = nullptr;
 };
+
+}  // namespace graphics::vulkan

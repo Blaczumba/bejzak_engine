@@ -158,7 +158,7 @@ FetchContent_Declare(OpenXR
 )
 FetchContent_MakeAvailable(OpenXR)
 
-add_subdirectory(openxr_wrapper)
+add_subdirectory(xr)
 target_link_libraries(${ENGINE_NAME} INTERFACE
         OpenxrGraphicsPlugin OpenxrPlatform OpenxrInstance
         OpenxrSystem OpenxrSession OpenxrSwapchain

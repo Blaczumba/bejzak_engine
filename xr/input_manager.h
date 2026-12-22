@@ -1,10 +1,13 @@
 #pragma once
 
 #include <expected>
+#include <initializer_list>
 #include <string_view>
+#include <tuple>
 #include <variant>
 
 #include "common/ref/ref.h"
+#include "common/ref/ref_traits.h"
 #include "xr/action.h"
 #include "xr/types.h"
 

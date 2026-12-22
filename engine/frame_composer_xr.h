@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/abstractions/graphics_context.h"
 #include "engine/frame_composer.h"
 #include "presentation/layer_composer_xr.h"
 

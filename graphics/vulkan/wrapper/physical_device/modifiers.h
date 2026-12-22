@@ -1,10 +1,13 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
-#include <vulkan/vulkan.h>
+#include <tuple>
 
 #include "graphics/vulkan/wrapper/physical_device/extensions_connector.h"
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
+
+namespace graphics::vulkan {
 
 class AttachmentBasedFragmentShadingRateModifier {
 public:
@@ -34,3 +37,5 @@ private:
   const PhysicalDevice* _physicalDevice = nullptr;
   SupportedFeature _selectedFeature = SupportedFeature::NONE;
 };
+
+}  // namespace graphics::vulkan

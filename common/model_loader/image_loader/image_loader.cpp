@@ -1,11 +1,19 @@
 #include "image_loader.h"
 
 #define STB_IMAGE_IMPLEMENTATION
-#include <cmath>
+#include <cstddef>
+#include <cstdint>
 #include <format>
+#include <ktx.h>
 #include <span>
 #include <stb_image/stb_image.h>
 #include <stdexcept>
+#include <string_view>
+#include <tuple>
+#include <utility>
+
+#include "common/model_loader/image_loader/types.h"
+#include "lib/buffer/buffer.h"
 
 std::tuple<ImageResource, OwnedImageData> loadImageStbi(std::span<const std::byte> imageData) {
   int width, height, channels;

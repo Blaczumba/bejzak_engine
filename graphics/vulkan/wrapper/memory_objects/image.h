@@ -1,6 +1,7 @@
 #pragma once
 
-#include <optional>
+#include <cstddef>
+#include <cstdint>
 #include <span>
 #include <tuple>
 #include <vector>
@@ -8,6 +9,8 @@
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
+
+namespace graphics::vulkan {
 
 class Image {
   Image(const LogicalDevice& logicalDevice, VkImage image, Allocation&& allocation) noexcept;
@@ -143,3 +146,5 @@ private:
 
   VkImageViewCreateInfo _createInfo{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};
 };
+
+}  // namespace graphics::vulkan

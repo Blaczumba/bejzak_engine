@@ -2,13 +2,16 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
-#include "graphics/vulkan/wrapper/memory_allocator/memory_allocator.h"
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
+#include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 enum class QueueType : uint8_t {
   UNIVERSAL = 0,  // GRAPHICS, TRANSFER, COMPUTE
@@ -115,3 +118,5 @@ private:
   VkDeviceCreateInfo _deviceCreateInfo{
     .sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO, .pNext = nullptr};
 };
+
+}  // namespace graphics::vulkan

@@ -1,9 +1,13 @@
 #pragma once
 
 #include <optional>
+#include <unordered_set>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
+#include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 class ExtensionsConnector {
 public:
@@ -62,3 +66,5 @@ private:
 
   std::unordered_set<const char*> _availableRequestedDeviceExtensions;
 };
+
+}  // namespace graphics::vulkan

@@ -5,6 +5,8 @@
 #include <string_view>
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 class VkException : public std::runtime_error {
 public:
   VkException(std::string_view msg, VkResult result)
@@ -28,5 +30,8 @@ private:
   // std::stacktrace _stackTrace;
 };
 
+}  // namespace graphics::vulkan
+
 #define CHECK_VKCMD(cmd, message) \
-    if (VkResult result = cmd; result != VK_SUCCESS) [[unlikely]] throw VkException(message, result);
+    if (VkResult result = cmd; result != VK_SUCCESS) [[unlikely]] \
+    throw ::graphics::vulkan::VkException(message, result);

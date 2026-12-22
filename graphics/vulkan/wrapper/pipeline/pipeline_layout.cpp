@@ -9,6 +9,8 @@
 #include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/util/check.h"
 
+namespace graphics::vulkan {
+
 PipelineLayout::PipelineLayout(const LogicalDevice& logicalDevice, VkPipelineLayout layout) noexcept
   : _logicalDevice(&logicalDevice), _layout(layout) {}
 
@@ -66,3 +68,5 @@ VkPipelineLayout PipelineLayout::getVkPipelineLayout() const noexcept {
 const LogicalDevice& PipelineLayout::getLogicalDevice() const {
   return *_logicalDevice;
 }
+
+}  // namespace graphics::vulkan

@@ -1,12 +1,10 @@
 #pragma once
 
 #include <glm/glm.hpp>
+#include <memory>
 #include <string>
-#include <vector>
 
 #include "common/abstractions/asset_manager.h"
-#include "common/util/resource_handles.h"
-#include "lib/buffer/buffer.h"
 
 namespace common {
 

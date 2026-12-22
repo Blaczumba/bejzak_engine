@@ -1,5 +1,7 @@
 #pragma once
 
+#include <type_traits>
+
 #include "common/entity_component_system/entity/entity.h"
 #include "common/util/resource_handles.h"
 

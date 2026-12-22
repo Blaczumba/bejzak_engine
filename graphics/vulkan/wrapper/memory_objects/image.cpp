@@ -1,6 +1,7 @@
 #include "graphics/vulkan/wrapper/memory_objects/image.h"
 
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <tuple>
@@ -10,8 +11,12 @@
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
+#include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
 #include "graphics/vulkan/wrapper/memory_allocator/memory_allocator.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -321,3 +326,5 @@ std::tuple<VkImageView, ImageViewMetadata> ImageViewBuilder::buildImageViewWithM
   image.addImageView(imageView);
   return {imageView, buildMetadataImpl()};
 }
+
+}  // namespace graphics::vulkan

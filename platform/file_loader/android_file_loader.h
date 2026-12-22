@@ -1,7 +1,9 @@
 #pragma once
 
 #include <android/asset_manager.h>
+#include <cstddef>
 #include <string>
+#include <string_view>
 
 #include "lib/buffer/buffer.h"
 #include "platform/file_loader/file_loader.h"

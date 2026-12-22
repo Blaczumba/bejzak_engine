@@ -1,17 +1,21 @@
 #include "swapchain.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <limits>
 #include <optional>
 #include <span>
 #include <utility>
+#include <vector>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 Swapchain::Swapchain(const VkSwapchainKHR swapchain, const LogicalDevice& logicalDevice,
                      VkQueue presentQueue, VkFormat surfaceFormat, VkExtent2D extent,
@@ -259,3 +263,5 @@ Swapchain SwapchainBuilder::build(
       presentQueue != VK_NULL_HANDLE ? presentQueue : logicalDevice.getUniversalVkQueue(),
       surfaceFormat.format, actualExtent, std::move(images), std::move(views));
 }
+
+}  // namespace graphics::vulkan

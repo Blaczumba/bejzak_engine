@@ -1,9 +1,10 @@
 #pragma once
 
+#include <cstddef>
 #include <span>
 #include <vulkan/vulkan.h>
 
-#include "lib/buffer/buffer.h"
+namespace graphics::vulkan {
 
 class LogicalDevice;
 
@@ -34,3 +35,5 @@ private:
   VkShaderStageFlagBits _shaderStage;
   const LogicalDevice* _logicalDevice = nullptr;
 };
+
+}  // namespace graphics::vulkan

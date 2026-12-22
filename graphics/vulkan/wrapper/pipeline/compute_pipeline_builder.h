@@ -6,6 +6,8 @@
 #include "graphics/vulkan/wrapper/pipeline/pipeline.h"
 #include "graphics/vulkan/wrapper/pipeline/pipeline_layout.h"
 
+namespace graphics::vulkan {
+
 class ComputePipelineBuilder {
 public:
   Pipeline createPipeline(const PipelineLayout& pipelineLayout);
@@ -16,3 +18,5 @@ public:
 private:
   std::optional<VkPipelineShaderStageCreateInfo> _shaderStage;
 };
+
+}  // namespace graphics::vulkan

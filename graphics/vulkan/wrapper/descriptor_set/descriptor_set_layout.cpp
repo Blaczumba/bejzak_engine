@@ -1,11 +1,18 @@
 #include "descriptor_set_layout.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
+#include <tuple>
+#include <utility>
+#include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/util/check.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 DescriptorSetLayout::DescriptorSetLayout(
     const LogicalDevice& logicalDevice, VkDescriptorSetLayout layout) noexcept
@@ -115,3 +122,5 @@ std::tuple<DescriptorSetLayout, DescriptorSetLayoutMetadata>
 DescriptorSetLayoutBuilder::buildWithMetadata(const LogicalDevice& logicalDevice) const {
   return std::make_tuple(build(logicalDevice), buildMetadata());
 }
+
+}  // namespace graphics::vulkan

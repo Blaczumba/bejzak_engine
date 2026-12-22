@@ -3,12 +3,13 @@
 #include <GLFW/glfw3.h>
 
 #include "platform/events_manager/events_manager.h"
+#include "platform/window/window_glfw.h"
 
 namespace platform {
 
 class EventsManagerGlfw : public EventsManager {
 public:
-  EventsManagerGlfw(GLFWwindow* window);
+  EventsManagerGlfw(const WindowGlfw& window);
 
   ~EventsManagerGlfw() override = default;
 

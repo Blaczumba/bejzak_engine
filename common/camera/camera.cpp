@@ -1,7 +1,14 @@
 #include "camera.h"
 
 #include <algorithm>
+#include <cmath>
+#include <glm/glm.hpp>
+#include <glm/gtc/constants.hpp>
 #include <glm/gtc/matrix_transform.hpp>
+#include <variant>
+
+#include "common/camera/projection.h"
+#include "platform/input_manager/mouse_keyboard_manager.h"
 
 Camera::Camera(
     const Projection& projection, glm::vec3 position, float moveSpeed, float mouseSensitivity)

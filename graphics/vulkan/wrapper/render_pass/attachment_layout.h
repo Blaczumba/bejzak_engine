@@ -1,9 +1,12 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <vector>
 #include <vulkan/vulkan.h>
+
+namespace graphics::vulkan {
 
 enum class AttachmentType : uint8_t {
   COLOR = 0,
@@ -71,3 +74,5 @@ private:
   std::vector<AttachmentType> _attachmentTypes;
   std::vector<VkImageAspectFlags> _aspectFlags;
 };
+
+}  // namespace graphics::vulkan

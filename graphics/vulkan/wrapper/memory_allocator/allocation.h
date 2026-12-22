@@ -11,6 +11,8 @@
 
 #include "memory_allocator.h"
 
+namespace graphics::vulkan {
+
 using MemoryAllocator = std::variant<VmaWrapper>;
 using MemoryAllocatorPtr = std::unique_ptr<MemoryAllocator>;
 using Allocation = std::variant<VmaAllocation>;
@@ -87,3 +89,5 @@ private:
 
   friend class VirtualAllocation;
 };
+
+}  // namespace graphics::vulkan

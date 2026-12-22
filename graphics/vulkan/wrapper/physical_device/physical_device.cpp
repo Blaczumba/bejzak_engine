@@ -1,16 +1,23 @@
 #include "physical_device.h"
 
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <memory>
+#include <optional>
 #include <ranges>
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_set>
 #include <vulkan/vulkan.h>
 
 #include "common/util/engine_exception.h"
+#include "graphics/vulkan/wrapper/instance/instance.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -314,3 +321,5 @@ const SwapChainSupportDetails PhysicalDevice::getSwapchainSupportDetails(
     VkSurfaceKHR surface) const {
   return querySwapchainSupportDetails(_device, surface);
 }
+
+}  // namespace graphics::vulkan

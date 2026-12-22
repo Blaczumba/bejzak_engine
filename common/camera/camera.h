@@ -1,9 +1,9 @@
 #pragma once
 
-#include <memory>
+#include <glm/glm.hpp>
 
-#include "camera.h"
 #include "camera_controller.h"
+#include "platform/input_manager/mouse_keyboard_manager.h"
 #include "projection.h"
 
 class Camera final : public MouseKeyboardCameraController {

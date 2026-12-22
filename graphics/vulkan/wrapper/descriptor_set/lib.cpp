@@ -1,11 +1,13 @@
 #include "graphics/vulkan/wrapper/descriptor_set/lib.h"
 
-#include <expected>
+#include <cstdint>
 #include <span>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_pool.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 namespace internal {
 
@@ -25,3 +27,5 @@ void allocateDescriptorSets(
 }
 
 }  // namespace internal
+
+}  // namespace graphics::vulkan

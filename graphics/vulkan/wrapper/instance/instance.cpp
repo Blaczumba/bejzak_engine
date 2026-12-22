@@ -1,12 +1,20 @@
 #include "instance.h"
 
+#include <cstdint>
+#include <memory>
+#include <span>
 #include <string_view>
 #include <unordered_set>
+#include <utility>
+#include <vulkan/vulkan.h>
 
 #include "common/util/engine_exception.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger_utils.h"
 #include "graphics/vulkan/wrapper/instance/validation_layers.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+#include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 Instance::Instance(VkInstance instance) noexcept : _instance(instance) {}
 
@@ -143,3 +151,5 @@ lib::Buffer<VkPhysicalDevice> Instance::getAvailablePhysicalDevices() const {
 
   return devices;
 }
+
+}  // namespace graphics::vulkan

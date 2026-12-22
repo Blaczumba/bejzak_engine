@@ -1,16 +1,19 @@
 #include "graphics/vulkan/graphics_context/graphics_context_lib.h"
 
 #include <algorithm>
+#include <cstddef>
+#include <cstdint>
 #include <ranges>
 #include <span>
 #include <unordered_map>
 #include <utility>
 #include <vulkan/vulkan.h>
 
+#include "common/buffer/index_buffer_lib.h"
 #include "common/model_loader/image_loader/types.h"
 #include "lib/buffer/buffer.h"
 
-namespace vlkn::internal {
+namespace graphics::vulkan::internal {
 namespace {
 
 struct PipelineStageInfo {
@@ -112,4 +115,4 @@ lib::Buffer<VkBufferImageCopy> translateImageSubresourcesToVkBufferImageCopy(
   return vkSubresources;
 }
 
-}  // namespace vlkn::internal
+}  // namespace graphics::vulkan::internal

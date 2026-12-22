@@ -6,6 +6,8 @@
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 
+namespace graphics::vulkan {
+
 class Semaphore {
   Semaphore(const LogicalDevice& logicalDevice, VkSemaphore semaphore);
 
@@ -43,3 +45,5 @@ private:
 
   void* _pNext = nullptr;
 };
+
+}  // namespace graphics::vulkan

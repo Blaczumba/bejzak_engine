@@ -1,6 +1,7 @@
 #pragma once
 
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
 
 #include "platform/input_manager/mouse_keyboard_manager.h"
 #include "platform/window/window_glfw.h"
@@ -9,7 +10,7 @@ namespace platform {
 
 class MouseKeyboardManagerGlfw final : public MouseKeyboardManager {
 public:
-  MouseKeyboardManagerGlfw(const platform::WindowGlfw& window);
+  MouseKeyboardManagerGlfw(const WindowGlfw& window);
 
   bool isPressed(Keyboard::Key key) const override;
 

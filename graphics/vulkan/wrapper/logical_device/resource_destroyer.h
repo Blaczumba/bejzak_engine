@@ -8,6 +8,8 @@
 #include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
 #include "lib/thread/worker.h"
 
+namespace graphics::vulkan {
+
 struct DestroyerContext {
   VkDevice device = VK_NULL_HANDLE;
   VkAllocationCallbacks* allocationCallbacks = nullptr;
@@ -62,3 +64,5 @@ public:
 private:
   DestroyerContext _context{};
 };
+
+}  // namespace graphics::vulkan

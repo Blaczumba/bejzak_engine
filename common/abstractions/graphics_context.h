@@ -1,11 +1,7 @@
 #pragma once
 
-#include <cstdint>
-
 #include "common/abstractions/asset_manager.h"
 #include "common/abstractions/contexts.h"
-#include "common/abstractions/presentation_plugin.h"
-#include "common/camera/camera.h"
 
 namespace common {
 

@@ -1,10 +1,6 @@
 #pragma once
 
-#include <array>
-#include <optional>
-#include <set>
-#include <unordered_map>
-#include <vector>
+#include <span>
 
 #include "common/entity_component_system/entity/entity.h"
 #include "lib/sparse/sparse_map.h"

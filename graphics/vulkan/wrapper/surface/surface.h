@@ -1,10 +1,11 @@
 #pragma once
 
-#include <memory>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/instance/instance.h"
 #include "platform/window/window.h"
+
+namespace graphics::vulkan {
 
 class Surface {
   Surface(VkSurfaceKHR surface, const Instance& instance) noexcept;
@@ -26,3 +27,5 @@ private:
   VkSurfaceKHR _surface = VK_NULL_HANDLE;
   const Instance* _instance = nullptr;
 };
+
+}  // namespace graphics::vulkan

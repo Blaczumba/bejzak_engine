@@ -7,6 +7,8 @@
 
 #include "lib/buffer/buffer.h"
 
+namespace graphics::vulkan {
+
 class Instance {
   Instance(VkInstance instance) noexcept;
 
@@ -38,3 +40,5 @@ public:
 private:
   VkInstance _instance = VK_NULL_HANDLE;
 };
+
+}  // namespace graphics::vulkan

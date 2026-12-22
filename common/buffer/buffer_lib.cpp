@@ -1,6 +1,7 @@
 #include "common/buffer/buffer_lib.h"
 
 #include <cassert>
+#include <cstddef>
 #include <cstring>
 #include <span>
 

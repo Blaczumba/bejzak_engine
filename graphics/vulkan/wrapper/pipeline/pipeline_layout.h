@@ -5,6 +5,8 @@
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 
+namespace graphics::vulkan {
+
 class PipelineLayout {
   PipelineLayout(const LogicalDevice& logicalDevice, VkPipelineLayout layout) noexcept;
 
@@ -34,3 +36,5 @@ private:
 
   VkPipelineLayout _layout = VK_NULL_HANDLE;
 };
+
+}  // namespace graphics::vulkan

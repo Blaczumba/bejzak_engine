@@ -1,8 +1,10 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <memory>
 #include <span>
+#include <type_traits>
 
 #include "lib/types/util.h"
 

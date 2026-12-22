@@ -1,5 +1,6 @@
 #pragma once
 
+#include "common/abstractions/graphics_context.h"
 #include "engine/frame_composer.h"
 #include "engine/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"

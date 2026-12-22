@@ -4,7 +4,10 @@
 #include <optional>
 #include <vulkan/vulkan.h>
 
+#include "graphics/vulkan/wrapper/pipeline/pipeline.h"
 #include "graphics/vulkan/wrapper/pipeline/pipeline_layout.h"
+
+namespace graphics::vulkan {
 
 Pipeline ComputePipelineBuilder::createPipeline(const PipelineLayout& pipelineLayout) {
   assert(_shaderStage.has_value());
@@ -20,3 +23,5 @@ ComputePipelineBuilder& ComputePipelineBuilder::withShaderStageCreateInfo(
   _shaderStage = shaderStage;
   return *this;
 }
+
+}  // namespace graphics::vulkan

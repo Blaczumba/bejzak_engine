@@ -1,6 +1,6 @@
 #pragma once
 
-#include <memory>
+#include <type_traits>
 
 #include "common/entity_component_system/entity/entity.h"
 

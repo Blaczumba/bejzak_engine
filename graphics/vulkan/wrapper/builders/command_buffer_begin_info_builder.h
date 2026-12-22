@@ -5,6 +5,8 @@
 #include <span>
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 class CommandBufferBeginInfoNonOwningBuilder {
 public:
   CommandBufferBeginInfoNonOwningBuilder() noexcept = default;
@@ -34,3 +36,5 @@ private:
 
   VkCommandBufferBeginInfo _beginInfo{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};
 };
+
+}  // namespace graphics::vulkan

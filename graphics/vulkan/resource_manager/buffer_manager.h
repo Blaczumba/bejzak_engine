@@ -2,8 +2,9 @@
 
 #include "common/ref/allocation_strategy.h"
 #include "graphics/vulkan/resource_manager/ref.h"
-#include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/memory_objects/buffer.h"
+
+namespace graphics::vulkan {
 
 class BufferManager final {
 public:
@@ -16,3 +17,5 @@ public:
 private:
   common::AllocationStrategy<Buffer, common::AllocationPolicy::POOL_BASED> _allocationStrategy;
 };
+
+}  // namespace graphics::vulkan

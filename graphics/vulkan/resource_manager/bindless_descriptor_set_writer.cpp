@@ -1,12 +1,23 @@
 #include "bindless_descriptor_set_writer.h"
 
-#include <span>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
+#include <utility>
 #include <vector>
 #include <vulkan/vulkan.h>
 
+#include "common/util/resource_handles.h"
+#include "graphics/vulkan/resource_manager/ref.h"
 #include "graphics/vulkan/resource_manager/util.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_pool.h"
+#include "graphics/vulkan/wrapper/descriptor_set/descriptor_set.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set_writer_lib.h"
+#include "graphics/vulkan/wrapper/memory_objects/buffer.h"
+#include "graphics/vulkan/wrapper/memory_objects/image.h"
+#include "graphics/vulkan/wrapper/sampler/sampler.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -86,3 +97,5 @@ void BindlessDescriptorSetWriter::removeBuffer(UniformBufferHandle handle) {
   _reclaimedBufferHandles.push_back(handle);
   _bufferDependencies.erase(handle);
 }
+
+}  // namespace graphics::vulkan

@@ -1,9 +1,11 @@
 #pragma once
 
 #include <array>
+#include <cstdint>
 #include <initializer_list>
 #include <optional>
 #include <span>
+#include <utility>
 #include <vector>
 #include <vulkan/vulkan.h>
 
@@ -11,6 +13,8 @@
 #include "graphics/vulkan/wrapper/pipeline/pipeline_layout.h"
 #include "graphics/vulkan/wrapper/render_pass/render_pass.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 class GraphicsPipelineBuilder {
 public:
@@ -147,3 +151,5 @@ private:
 
   void* _pNext = nullptr;
 };
+
+}  // namespace graphics::vulkan

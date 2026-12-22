@@ -1,10 +1,20 @@
 #include "buffer.h"
 
-#include <optional>
+#include <cstddef>
+#include <cstdint>
 #include <span>
 #include <tuple>
+#include <utility>
 #include <variant>
+#include <vma/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
+
+#include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
+#include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
+#include "graphics/vulkan/wrapper/memory_allocator/memory_allocator.h"
+
+namespace graphics::vulkan {
 
 std::span<std::byte> BufferMetadata::getMappedMemoryAsSpan() const noexcept {
   return std::span(mappedMemory, size);
@@ -222,3 +232,5 @@ std::tuple<Buffer, BufferMetadata> BufferBuilder::buildUniformBufferWithMetadata
   Buffer buffer(logicalDevice, bufferResources.buffer, bufferResources.allocation);
   return std::make_tuple(std::move(buffer), buildMetadataImpl());
 }
+
+}  // namespace graphics::vulkan

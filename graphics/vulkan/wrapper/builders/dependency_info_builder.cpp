@@ -1,8 +1,13 @@
 #include "graphics/vulkan/wrapper/builders/dependency_info_builder.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <iterator>
 #include <vulkan/vulkan.h>
+
+#include "graphics/vulkan/wrapper/builders/image_memory_barrier_builder.h"
+
+namespace graphics::vulkan {
 
 ImageMemoryBarrierBuilder& DependencyInfoBuilder::addImageMemoryBarrier() {
   return _imageBarrierBuilders.emplace_back();
@@ -32,3 +37,5 @@ VkDependencyInfo DependencyInfoBuilder::build(VkDependencyFlags flags) {
     .imageMemoryBarrierCount = static_cast<uint32_t>(_imageMemoryBarriers.size()),
     .pImageMemoryBarriers = _imageMemoryBarriers.data()};
 }
+
+}  // namespace graphics::vulkan

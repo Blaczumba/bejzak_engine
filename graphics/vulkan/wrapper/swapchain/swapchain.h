@@ -1,11 +1,14 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <span>
 #include <vector>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+
+namespace graphics::vulkan {
 
 class Swapchain {
   Swapchain(VkSwapchainKHR swapchain, const LogicalDevice& logicalDevice, VkQueue presentQueue,
@@ -78,3 +81,5 @@ private:
   VkCompositeAlphaFlagBitsKHR _compositeAlpha = VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR;
   VkBool32 _clipped = VK_TRUE;
 };
+
+}  // namespace graphics::vulkan

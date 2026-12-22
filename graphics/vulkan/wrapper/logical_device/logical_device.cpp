@@ -1,10 +1,11 @@
 #include "logical_device.h"
 
-#include <algorithm>
 #include <cassert>
 #include <cstdint>
 #include <memory>
+#include <span>
 #include <utility>
+#include <vector>
 #include <vulkan/vulkan.h>
 
 #include "common/util/engine_exception.h"
@@ -15,6 +16,8 @@
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
 #include "graphics/vulkan/wrapper/util/check.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -270,3 +273,5 @@ std::unique_ptr<LogicalDevice> LogicalDeviceBuilder::buildPtr(
   return LogicalDevice::createPtr(
       physicalDevice, _deviceCreateInfo, createResourceDestroyer(_resourceDestroyerType));
 }
+
+}  // namespace graphics::vulkan

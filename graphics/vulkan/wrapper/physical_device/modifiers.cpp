@@ -2,11 +2,14 @@
 
 #include <algorithm>
 #include <bitset>
+#include <cstddef>
 #include <tuple>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/physical_device/extensions_connector.h"
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -103,3 +106,5 @@ AttachmentBasedFragmentShadingRateModifier::SupportedFeature
 AttachmentBasedFragmentShadingRateModifier::getSelectedFeature() const noexcept {
   return _selectedFeature;
 }
+
+}  // namespace graphics::vulkan

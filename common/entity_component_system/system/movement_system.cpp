@@ -1,11 +1,6 @@
 #include "movement_system.h"
 
-#include <chrono>
-#include <iostream>
-#include <tuple>
-
-#include "common/entity_component_system/component/position.h"
-#include "common/entity_component_system/component/velocity.h"
+#include "common/entity_component_system/registry/registry.h"
 
 MovementSystem::MovementSystem(Registry* reg) : registry(reg) {}
 

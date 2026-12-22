@@ -1,10 +1,9 @@
 #pragma once
 
-#include <expected>
 #include <span>
 #include <vulkan/vulkan.h>
 
-#include "lib/buffer/buffer.h"
+namespace graphics::vulkan {
 
 class DescriptorPool;
 
@@ -15,3 +14,5 @@ void allocateDescriptorSets(
     VkDescriptorSet* descriptorSets);
 
 }  // namespace internal
+
+}  // namespace graphics::vulkan

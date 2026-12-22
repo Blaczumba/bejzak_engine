@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <initializer_list>
+#include <iterator>
 #include <optional>
 #include <span>
 #include <utility>
@@ -13,6 +15,9 @@
 #include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/render_pass/attachment_layout.h"
 #include "graphics/vulkan/wrapper/util/check.h"
+#include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -245,3 +250,5 @@ VkRenderPass Renderpass::getVkRenderPass() const noexcept {
 const LogicalDevice& Renderpass::getLogicalDevice() const {
   return *_logicalDevice;
 }
+
+}  // namespace graphics::vulkan

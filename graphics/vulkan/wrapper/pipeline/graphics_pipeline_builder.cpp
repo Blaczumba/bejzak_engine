@@ -3,17 +3,21 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <initializer_list>
 #include <optional>
 #include <ranges>
 #include <span>
+#include <utility>
 #include <vector>
 #include <vulkan/vulkan.h>
 
 #include "common/util/engine_exception.h"
-#include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/pipeline/pipeline.h"
 #include "graphics/vulkan/wrapper/pipeline/pipeline_layout.h"
 #include "graphics/vulkan/wrapper/render_pass/render_pass.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -318,3 +322,5 @@ GraphicsPipelineBuilder& GraphicsPipelineBuilder::withFragmentShadingRateStateCr
   }
   return *this;
 }
+
+}  // namespace graphics::vulkan

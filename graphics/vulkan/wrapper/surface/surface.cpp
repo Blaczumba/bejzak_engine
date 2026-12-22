@@ -9,8 +9,12 @@
 #include "platform/window/window.h"
 
 #if (defined(WIN32) || defined(__unix__)) && !defined(ANDROID)
+  #include <GLFW/glfw3.h>
+
   #include "platform/window/window_glfw.h"
 #endif
+
+namespace graphics::vulkan {
 
 Surface::Surface(VkSurfaceKHR surface, const Instance& instance) noexcept
   : _surface(surface), _instance(&instance) {}
@@ -56,3 +60,5 @@ Surface::~Surface() {
 VkSurfaceKHR Surface::getVkSurface() const noexcept {
   return _surface;
 }
+
+}  // namespace graphics::vulkan

@@ -1,9 +1,10 @@
 #pragma once
 
-#include <set>
-#include <unordered_map>
+#include <cstddef>
 #include <vma/vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
+
+namespace graphics::vulkan {
 
 class VmaWrapper {
 public:
@@ -42,3 +43,5 @@ public:
 private:
   VmaAllocator _allocator;
 };
+
+}  // namespace graphics::vulkan

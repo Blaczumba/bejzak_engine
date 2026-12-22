@@ -3,11 +3,14 @@
 #include <cstdint>
 #include <initializer_list>
 #include <span>
+#include <tuple>
 #include <vector>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/render_pass/render_pass.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 class Framebuffer {
   Framebuffer(const Renderpass& renderpass, VkFramebuffer framebuffer) noexcept;
@@ -79,3 +82,5 @@ private:
   VkFramebufferCreateInfo _createInfo{
     .sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO, .layers = 1};
 };
+
+}  // namespace graphics::vulkan

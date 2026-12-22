@@ -1,17 +1,21 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <initializer_list>
 #include <memory>
 #include <span>
+#include <utility>
 #include <vector>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 class DescriptorPool : public std::enable_shared_from_this<const DescriptorPool> {
   DescriptorPool(const LogicalDevice& logicalDevice, VkDescriptorPool descriptorPool,
@@ -104,3 +108,5 @@ private:
 
   void* _pNext = nullptr;
 };
+
+}  // namespace graphics::vulkan

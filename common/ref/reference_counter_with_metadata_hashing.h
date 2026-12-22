@@ -1,18 +1,19 @@
 #pragma once
 
 #include <array>
+#include <atomic>
 #include <condition_variable>
 #include <format>
 #include <functional>
 #include <mutex>
 #include <numeric>
 #include <tuple>
-#include <type_traits>
 #include <unordered_map>
 #include <utility>
 #include <vector>
 
 #include "common/ref/ref.h"
+#include "common/ref/ref_traits.h"
 #include "common/ref/reference_counter.h"
 #include "common/util/engine_exception.h"
 

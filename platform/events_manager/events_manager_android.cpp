@@ -1,5 +1,10 @@
 #include "platform/events_manager/events_manager_android.h"
 
+#include <android/looper.h>
+#include <android_native_app_glue.h>
+#include <functional>
+#include <utility>
+
 namespace platform {
 
 EventsManagerAndroid::EventsManagerAndroid(android_app& app) : _app(app) {}

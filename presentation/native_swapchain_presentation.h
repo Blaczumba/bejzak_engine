@@ -1,10 +1,12 @@
 #pragma once
 
-#include "common/abstractions/graphics_context.h"
+#include <memory>
+#include <typeindex>
+
 #include "common/abstractions/presentation_plugin.h"
 #include "platform/system.h"
-#include "presentation/graphics_plugin.h"
 #include "presentation/presentation.h"
+#include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace presentation {
 

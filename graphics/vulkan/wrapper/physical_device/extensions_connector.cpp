@@ -1,9 +1,13 @@
 #include "extensions_connector.h"
 
+#include <unordered_set>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/instance/extensions.h"  // TODO: To be deleted.
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
+#include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -208,3 +212,5 @@ lib::Buffer<const char*> ExtensionsConnector::getAvailableRequestedDeviceExtensi
   return lib::Buffer<const char*>(
       _availableRequestedDeviceExtensions.cbegin(), _availableRequestedDeviceExtensions.cend());
 }
+
+}  // namespace graphics::vulkan

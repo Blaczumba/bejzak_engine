@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <iterator>
 #include <span>
+#include <utility>
 #include <vector>
 #include <vulkan/vulkan.h>
 
@@ -11,6 +12,8 @@
 #include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/util/check.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 Pipeline::Pipeline(
     const LogicalDevice& logicalDevice, VkPipeline pipeline, VkPipelineBindPoint bindPoint,
@@ -113,3 +116,5 @@ VkPipelineLayout Pipeline::getVkPipelineLayout() const noexcept {
 bool Pipeline::isValid() const noexcept {
   return _pipeline != VK_NULL_HANDLE;
 }
+
+}  // namespace graphics::vulkan

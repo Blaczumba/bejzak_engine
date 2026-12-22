@@ -10,6 +10,7 @@ if(ANDROID)
 elseif(WIN32 OR UNIX)
 	add_library(PlatformEventsManagerGLFW events_manager_glfw.h events_manager_glfw.cpp)
 	target_link_libraries(PlatformEventsManagerGLFW PUBLIC glfw)
+	target_link_libraries(PlatformEventsManagerGLFW PUBLIC PlatformWindowGLFW)
 	target_include_directories(PlatformEventsManagerGLFW PUBLIC ${PROJECT_SOURCE_DIR})
 	target_include_directories(PlatformEventsManagerGLFW PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 

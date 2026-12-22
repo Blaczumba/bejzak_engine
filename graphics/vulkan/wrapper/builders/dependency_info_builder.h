@@ -2,8 +2,11 @@
 
 #include <deque>
 #include <vector>
+#include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/builders/image_memory_barrier_builder.h"
+
+namespace graphics::vulkan {
 
 /*Builder pattern for safe construction of VkDependencyInfo.
 The class aggregates barrier builders because each builder
@@ -31,3 +34,5 @@ public:
 
 private:
 };
+
+}  // namespace graphics::vulkan

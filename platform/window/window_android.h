@@ -1,8 +1,10 @@
 #pragma once
 
 #include <android_native_app_glue.h>
+#include <functional>
 #include <span>
 
+#include "common/util/types.h"
 #include "platform/window/window.h"
 
 namespace platform {

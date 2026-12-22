@@ -2,9 +2,12 @@
 
 #include <array>
 #include <cassert>
+#include <cstdint>
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
 
 #include "platform/input_manager/mouse_keyboard_manager.h"
+#include "platform/window/window_glfw.h"
 
 namespace platform {
 namespace Keyboard {
@@ -154,7 +157,7 @@ constexpr std::array<Key, 349> fromGlfwToKey = [] {
 }  // namespace
 }  // namespace Keyboard
 
-MouseKeyboardManagerGlfw::MouseKeyboardManagerGlfw(const platform::WindowGlfw& window)
+MouseKeyboardManagerGlfw::MouseKeyboardManagerGlfw(const WindowGlfw& window)
   : _window(static_cast<GLFWwindow*>(window.getNativeHandler())) {
   assert(_window != nullptr
          && "WindowGlfw must be initialized before creating MouseKeyboardManagerGlfw.");

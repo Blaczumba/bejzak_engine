@@ -2,12 +2,16 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cctype>
+#include <cstddef>
 #include <cstdint>
-#include <format>
+#include <cstring>
+#include <iterator>
 #include <ranges>
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace common {
@@ -49,18 +53,18 @@ size_t copyInterleavingDataAndGetStride(
 
 std::vector<BufferDescription> analyzeConfig(
     std::span<const std::pair<std::string, std::string>> orders,
-    std::span<const common::AttributeDescription> descs) {
+    std::span<const AttributeDescription> descs) {
   std::vector<BufferDescription> descriptions;
   descriptions.reserve(descs.size());
 
   for (const auto& [name, config] : orders) {
-    std::vector<common::AttributeDescription> orderedDescs;
+    std::vector<AttributeDescription> orderedDescs;
     orderedDescs.reserve(config.size());
 
     size_t totalSize = 0;
     for (const char digit : config) {
       assert(std::isdigit(digit));
-      const common::AttributeDescription& description =
+      const AttributeDescription& description =
           orderedDescs.emplace_back(descs[static_cast<size_t>(digit - '0')]);
       totalSize += description.size * description.count;
     }

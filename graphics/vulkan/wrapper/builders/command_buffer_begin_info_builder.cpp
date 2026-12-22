@@ -6,6 +6,8 @@
 #include <span>
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 namespace {
 
 template <typename T>
@@ -56,3 +58,5 @@ CommandBufferBeginInfoNonOwningBuilder& CommandBufferBeginInfoNonOwningBuilder::
 const VkCommandBufferBeginInfo& CommandBufferBeginInfoNonOwningBuilder::build() const noexcept {
   return _beginInfo;
 }
+
+}  // namespace graphics::vulkan

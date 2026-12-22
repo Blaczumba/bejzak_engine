@@ -1,14 +1,24 @@
 #include "obj_loader.h"
 
+#include <array>
+#include <cstddef>
+#include <cstdint>
 #include <format>
+#include <functional>
+#include <glm/glm.hpp>
+#include <memory>
+#include <span>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <tinyobjloader/tiny_obj_loader.h>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 #include "common/abstractions/asset_manager.h"
 #include "common/buffer/index_buffer_lib.h"
+#include "common/buffer/vertex_buffer_lib.h"
 #include "common/model_loader/model_loader.h"
 
 namespace common {
@@ -36,8 +46,7 @@ struct Indices {
 
 }  // namespace
 
-AssetData loadObj(
-    common::AssetManager& assetManager, const std::string& name, std::string& stringData) {
+AssetData loadObj(AssetManager& assetManager, const std::string& name, std::string& stringData) {
   tinyobj::attrib_t attrib;
   std::vector<tinyobj::shape_t> shapes;
   std::vector<tinyobj::material_t> materials;
@@ -89,7 +98,7 @@ AssetData loadObj(
     {"PTN", "012"}
   };
 
-  const std::array attributeDescriptions = common::createAttributeDescriptions(
+  const std::array attributeDescriptions = createAttributeDescriptions(
       std::span<const glm::vec3>(model->positions.data(), model->positions.size()),
       std::span<const glm::vec2>(model->texCoords.data(), model->texCoords.size()),
       std::span<const glm::vec3>(model->normals.data(), model->normals.size()));
@@ -99,7 +108,7 @@ AssetData loadObj(
           model,
           std::span(reinterpret_cast<const std::byte*>(model->indices.data()),
                     model->indices.size() * indexSize),
-          getIndexType(indexSize), common::analyzeConfig(orders, attributeDescriptions));
+          getIndexType(indexSize), analyzeConfig(orders, attributeDescriptions));
 
   return AssetData{.vertexData = std::move(vertexResourceID)};
 }

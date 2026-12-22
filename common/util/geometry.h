@@ -1,11 +1,10 @@
 #pragma once
 
-#include <algorithm>
 #include <array>
+#include <cstddef>
+#include <cstdint>
 #include <glm/glm.hpp>
-#include <limits>
 #include <span>
-#include <vector>
 
 #include "lib/buffer/buffer.h"
 

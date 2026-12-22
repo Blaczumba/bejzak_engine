@@ -8,8 +8,10 @@
 #define TINYGLTF_IMPLEMENTATION
 
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cctype>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
@@ -29,11 +31,16 @@
 #include <vector>
 
 #include "common/abstractions/asset_manager.h"
+#include "common/buffer/index_buffer_lib.h"
+#include "common/buffer/vertex_buffer_lib.h"
 #include "common/file/file.h"
+#include "common/model_loader/image_loader/image_loader.h"
+#include "common/model_loader/image_loader/types.h"
 #include "common/model_loader/model_loader.h"
 #include "common/util/engine_exception.h"
 #include "common/util/geometry.h"
 #include "lib/buffer/buffer.h"
+#include "platform/file_loader/file_loader.h"
 
 namespace common {
 
@@ -343,12 +350,12 @@ std::optional<PrimitiveAssets> buildPrimitive(
     {"P",    "0"   }
   };
   const std::array attributeDescriptions =
-      common::createAttributeDescriptions(positions, texCoords, normals, tangents);
+      createAttributeDescriptions(positions, texCoords, normals, tangents);
 
   PrimitiveAssets result;
   result.vertexData = ctx.assetManager.loadVertexDataInterleavingAsync(
       ctx.sharedData, indices->bytes, getIndexType(indices->indexSize),
-      common::analyzeConfig(orders, attributeDescriptions));
+      analyzeConfig(orders, attributeDescriptions));
   result.diffuse = loadTexture(ctx, diffuseIndex);
   result.normal = loadTexture(ctx, normalIndex);
   result.metallicRoughness = loadTexture(ctx, metallicRoughnessIndex);
@@ -426,7 +433,7 @@ std::string lowercaseExtension(const std::string& filePath) {
 }  // namespace
 
 std::vector<AssetData> LoadGltfFromFile(
-    common::AssetManager& assetManager, const platform::FileLoader& fileLoader,
+    AssetManager& assetManager, const platform::FileLoader& fileLoader,
     const std::string& filePath) {
   auto sharedData = std::make_shared<SharedData>();
   tinygltf::TinyGLTF loader;
@@ -452,7 +459,7 @@ std::vector<AssetData> LoadGltfFromFile(
 }
 
 std::vector<AssetData> LoadGltfFromString(
-    common::AssetManager& assetManager, const platform::FileLoader& fileLoader,
+    AssetManager& assetManager, const platform::FileLoader& fileLoader,
     const std::string& dataString, const std::string& baseDir) {
   auto sharedData = std::make_shared<SharedData>();
   tinygltf::TinyGLTF loader;

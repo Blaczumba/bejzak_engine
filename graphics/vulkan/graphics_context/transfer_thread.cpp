@@ -1,15 +1,33 @@
 #include "graphics/vulkan/graphics_context/transfer_thread.h"
 
+#include <algorithm>
+#include <atomic>
 #include <cassert>
-#include <expected>
+#include <cstddef>
+#include <cstdint>
+#include <deque>
 #include <map>
+#include <memory>
 #include <mutex>
+#include <optional>
 #include <ranges>
+#include <span>
 #include <tuple>
+#include <utility>
+#include <vulkan/vulkan.h>
 
+#include "common/abstractions/asset_manager.h"
+#include "common/buffer/index_buffer_lib.h"
+#include "common/model_loader/image_loader/types.h"
+#include "graphics/vulkan/resource_manager/ref.h"
+#include "graphics/vulkan/wrapper/logical_device/logical_device.h"
+#include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
+#include "graphics/vulkan/wrapper/memory_objects/buffer.h"
+#include "graphics/vulkan/wrapper/memory_objects/image.h"
+#include "lib/buffer/buffer.h"
 #include "lib/types/memory.h"
 
-namespace vlkn {
+namespace graphics::vulkan {
 namespace {
 
 constexpr size_t VERTEX_BUFFER_BLOCK_SIZE = 64 * lib::MiB;
@@ -264,4 +282,4 @@ void TransferThread::doWork() {
   }
 }
 
-}  // namespace vlkn
+}  // namespace graphics::vulkan

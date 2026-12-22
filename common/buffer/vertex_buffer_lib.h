@@ -1,7 +1,10 @@
 #pragma once
 
+#include <array>
+#include <cstddef>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace common {
@@ -43,6 +46,6 @@ auto createAttributeDescriptions(std::span<const Type>... attributes) {
  */
 std::vector<BufferDescription> analyzeConfig(
     std::span<const std::pair<std::string, std::string>> orders,
-    std::span<const common::AttributeDescription> descs);
+    std::span<const AttributeDescription> descs);
 
 }  // namespace common

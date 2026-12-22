@@ -1,5 +1,10 @@
 #include "graphics/vulkan/wrapper/builders/image_memory_barrier_builder.h"
 
+#include <cstdint>
+#include <vulkan/vulkan.h>
+
+namespace graphics::vulkan {
+
 ImageMemoryBarrierBuilder& ImageMemoryBarrierBuilder::withSrcMasks(
     VkPipelineStageFlags2 stageMask, VkAccessFlags2 accessMask) noexcept {
   _imageMemoryBarrier.srcStageMask = stageMask;
@@ -38,3 +43,5 @@ ImageMemoryBarrierBuilder& ImageMemoryBarrierBuilder::withImage(
 const VkImageMemoryBarrier2& ImageMemoryBarrierBuilder::build() const noexcept {
   return _imageMemoryBarrier;
 }
+
+}  // namespace graphics::vulkan

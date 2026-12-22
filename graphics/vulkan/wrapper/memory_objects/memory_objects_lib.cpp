@@ -3,6 +3,8 @@
 #include <cstdint>
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 namespace {
 
 struct PipelineStageInfo {
@@ -174,3 +176,5 @@ void generateImageMipmaps(
   vkCmdPipelineBarrier(commandBuffer, srcStageInfo.stageFlags, dstStageInfo.stageFlags, 0, 0,
                        nullptr, 0, nullptr, 1, &barrier);
 }
+
+}  // namespace graphics::vulkan

@@ -1,6 +1,14 @@
 #include "octree.h"
 
 #include <algorithm>
+#include <array>
+#include <cstddef>
+#include <glm/glm.hpp>
+#include <memory>
+#include <vector>
+
+#include "common/object/object.h"
+#include "common/util/geometry.h"
 
 OctreeNode::OctreeNode(const AABB& volume) : _volume(volume), _children{} {}
 

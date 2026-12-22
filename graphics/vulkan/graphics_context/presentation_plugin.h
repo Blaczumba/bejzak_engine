@@ -1,16 +1,21 @@
 #pragma once
 
 #include <array>
+#include <cstddef>
+#include <cstdint>
+#include <memory>
 #include <span>
 #include <vulkan/vulkan.h>
 
+#include "common/abstractions/contexts.h"
 #include "common/abstractions/presentation_plugin.h"
 #include "graphics/vulkan/wrapper/builders/submit_info_builder.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/swapchain/swapchain.h"
 #include "graphics/vulkan/wrapper/synchronization/semaphore.h"
+#include "lib/buffer/buffer.h"
 
-namespace vlkn {
+namespace graphics::vulkan {
 
 constexpr size_t MAX_FRAMES_IN_FLIGHT = 3;
 
@@ -53,4 +58,4 @@ private:
   lib::Buffer<Semaphore> _renderFinishedSemaphores;
 };
 
-}  // namespace vlkn
+}  // namespace graphics::vulkan

@@ -1,8 +1,16 @@
 #include "graphics/vulkan/wrapper/command_buffer/single_time_command_buffer.h"
 
+#include <vulkan/vulkan.h>
+
 #include "graphics/vulkan/wrapper/builders/command_buffer_begin_info_builder.h"
 #include "graphics/vulkan/wrapper/builders/submit_info_builder.h"
+#include "graphics/vulkan/wrapper/command_buffer/command_buffer.h"
+#include "graphics/vulkan/wrapper/command_buffer/command_pool.h"
+#include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/synchronization/fence.h"
+#include "graphics/vulkan/wrapper/util/check.h"
+
+namespace graphics::vulkan {
 
 SingleTimeCommandBuffer::SingleTimeCommandBuffer(
     const CommandPool& commandPool, QueueType queueType)
@@ -24,3 +32,5 @@ SingleTimeCommandBuffer::~SingleTimeCommandBuffer() {
               "Failed to submit single time command buffer.");
   CHECK_VKCMD(_fence.wait(), "Failed to wait for fence.");
 }
+
+}  // namespace graphics::vulkan

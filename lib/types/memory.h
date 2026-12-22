@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+
 namespace lib {
 
 constexpr size_t B = 1;

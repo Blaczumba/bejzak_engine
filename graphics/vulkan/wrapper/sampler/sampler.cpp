@@ -9,6 +9,8 @@
 #include "graphics/vulkan/wrapper/logical_device/resource_destroyer.h"
 #include "graphics/vulkan/wrapper/util/check.h"
 
+namespace graphics::vulkan {
+
 namespace {
 
 template <typename T>
@@ -185,3 +187,5 @@ std::tuple<Sampler, SamplerMetadata> SamplerBuilder::buildSamplerWithMetadata(
     const LogicalDevice& logicalDevice) const&& {
   return {Sampler::create(logicalDevice, _createInfo), buildMetadataImpl()};
 }
+
+}  // namespace graphics::vulkan

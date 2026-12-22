@@ -1,6 +1,11 @@
 #include "engine/input_manager.h"
 
+#include <memory>
+#include <utility>
+
+#include "platform/input_manager/input_poller.h"
 #include "platform/input_manager/mouse_keyboard_manager.h"
+#include "xr/input_manager.h"
 
 namespace engine {
 

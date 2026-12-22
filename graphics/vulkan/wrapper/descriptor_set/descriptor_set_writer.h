@@ -2,16 +2,12 @@
 
 #include <cstdint>
 #include <initializer_list>
-#include <optional>
-#include <span>
 #include <vector>
 #include <vulkan/vulkan.h>
 
-#include "graphics/vulkan/wrapper/descriptor_set/descriptor_set.h"
 #include "graphics/vulkan/wrapper/memory_objects/buffer.h"
-#include "graphics/vulkan/wrapper/memory_objects/image.h"
-#include "graphics/vulkan/wrapper/sampler/sampler.h"
-#include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 class DescriptorSetWriter {
 public:
@@ -51,3 +47,5 @@ private:
 
   std::vector<uint32_t> _dynamicBuffersBaseSizes;
 };
+
+}  // namespace graphics::vulkan

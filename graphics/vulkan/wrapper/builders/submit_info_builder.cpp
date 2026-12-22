@@ -6,6 +6,8 @@
 #include <span>
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 SubmitInfoOwningBuilder& SubmitInfoOwningBuilder::withWaitSemaphores(
     std::span<const VkSemaphore> waitSemaphores,
     std::span<const VkPipelineStageFlags> waitDstStageMasks) {
@@ -93,3 +95,5 @@ SubmitInfoNonOwningBuilder& SubmitInfoNonOwningBuilder::withCommandBuffers(
 VkResult SubmitInfoNonOwningBuilder::submitQueue(VkQueue queue, VkFence fence) const noexcept {
   return vkQueueSubmit(queue, 1, &_submitInfo, fence);
 }
+
+}  // namespace graphics::vulkan

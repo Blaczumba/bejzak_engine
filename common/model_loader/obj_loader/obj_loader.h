@@ -7,7 +7,6 @@
 
 namespace common {
 
-AssetData loadObj(
-    common::AssetManager& assetManager, const std::string& name, std::string& stringData);
+AssetData loadObj(AssetManager& assetManager, const std::string& name, std::string& stringData);
 
 }  // namespace common

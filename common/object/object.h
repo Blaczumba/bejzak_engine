@@ -4,7 +4,6 @@
 #include <vector>
 
 #include "common/entity_component_system/entity/entity.h"
-#include "common/util/geometry.h"
 
 class Object {
   Entity _entity;

@@ -2,10 +2,17 @@
 
 #include <algorithm>
 #include <iterator>
+#include <memory>
+#include <span>
+#include <utility>
+#include <vector>
+#include <vulkan/vulkan.h>
 
 #include "descriptor_pool.h"
 #include "graphics/vulkan/wrapper/descriptor_set/lib.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 DescriptorSet::DescriptorSet(VkDescriptorSet descriptorSet,
                              const std::shared_ptr<const DescriptorPool>& descriptorPool) noexcept
@@ -53,3 +60,5 @@ VkDescriptorSet DescriptorSet::getVkDescriptorSet() const noexcept {
 const DescriptorPool& DescriptorSet::getDescriptorPool() const {
   return *_descriptorPool;
 }
+
+}  // namespace graphics::vulkan

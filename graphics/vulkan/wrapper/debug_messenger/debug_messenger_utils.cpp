@@ -2,6 +2,8 @@
 
 #include <vulkan/vulkan.h>
 
+namespace graphics::vulkan {
+
 VkDebugUtilsMessengerCreateInfoEXT populateDebugMessengerCreateInfoUtility(
     PFN_vkDebugUtilsMessengerCallbackEXT debugCallback) noexcept {
   return VkDebugUtilsMessengerCreateInfoEXT{
@@ -14,3 +16,5 @@ VkDebugUtilsMessengerCreateInfoEXT populateDebugMessengerCreateInfoUtility(
         | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT,
     .pfnUserCallback = debugCallback};
 }
+
+}  // namespace graphics::vulkan

@@ -1,8 +1,11 @@
 #include "platform/file_loader/standard_file_loader.h"
 
+#include <cstddef>
 #include <format>
 #include <fstream>
+#include <ios>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 
 #include "lib/buffer/buffer.h"

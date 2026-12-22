@@ -1,6 +1,8 @@
 #include "command_buffer.h"
 
+#include <algorithm>
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <initializer_list>
 #include <iterator>
@@ -16,6 +18,8 @@
 #include "graphics/vulkan/wrapper/util/check.h"
 #include "graphics/vulkan/wrapper/util/pipeline_stage_helper.h"
 #include "lib/buffer/buffer.h"
+
+namespace graphics::vulkan {
 
 namespace {
 
@@ -382,3 +386,5 @@ void CommandBuffer::destroy() {
         vkFreeCommandBuffers(context.device, pool, 1, &buffer);
       });
 }
+
+}  // namespace graphics::vulkan

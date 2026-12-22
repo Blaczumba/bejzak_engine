@@ -1,5 +1,6 @@
 #include "common/math/engine_math.h"
 
+#include <cstdint>
 #include <glm/glm.hpp>
 
 namespace common {

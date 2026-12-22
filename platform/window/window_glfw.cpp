@@ -1,11 +1,16 @@
 #include "window_glfw.h"
 
+#include <cstdint>
 #include <expected>
+#include <GLFW/glfw3.h>
 #include <memory>
 #include <mutex>
 #include <span>
+#include <string_view>
 #include <utility>
 
+#include "common/util/types.h"
+#include "platform/input_manager/mouse_keyboard_manager.h"
 #include "platform/input_manager/mouse_keyboard_manager_glfw.h"
 
 namespace platform {
