@@ -3,7 +3,7 @@
 #define VMA_IMPLEMENTATION
 #include <cstddef>
 #include <utility>
-#include <vma/vk_mem_alloc.h>
+#include <vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/util/check.h"

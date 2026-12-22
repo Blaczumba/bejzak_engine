@@ -4,7 +4,7 @@
 #include <cstdint>
 #include <ktx.h>
 #include <memory>
-#include <stb_image/stb_image.h>
+#include <stb_image.h>
 #include <variant>
 
 #include "lib/buffer/buffer.h"

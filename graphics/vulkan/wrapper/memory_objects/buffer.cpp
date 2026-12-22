@@ -6,7 +6,7 @@
 #include <tuple>
 #include <utility>
 #include <variant>
-#include <vma/vk_mem_alloc.h>
+#include <vk_mem_alloc.h>
 #include <vulkan/vulkan.h>
 
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"

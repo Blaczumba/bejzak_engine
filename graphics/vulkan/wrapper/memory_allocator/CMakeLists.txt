@@ -1,7 +1,6 @@
-add_library(MemoryAllocator memory_allocator.h memory_allocator.cpp allocation.h allocation.cpp
-        ${PROJECT_SOURCE_DIR}/external/vma/vk_mem_alloc.h)
+add_library(GraphicsVulkanWrapperMemoryAllocator memory_allocator.h memory_allocator.cpp allocation.h allocation.cpp)
 
-target_link_libraries(MemoryAllocator PUBLIC Vulkan::Vulkan)
+target_link_libraries(GraphicsVulkanWrapperMemoryAllocator PUBLIC vma Vulkan::Vulkan)
 
-target_include_directories(MemoryAllocator PUBLIC ${PROJECT_SOURCE_DIR})
-target_include_directories(MemoryAllocator PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+# TODO: for VR headset it is necessary (refactor it to accept any SDK version)
+target_compile_definitions(GraphicsVulkanWrapperMemoryAllocator PRIVATE VMA_VULKAN_VERSION=1002000)

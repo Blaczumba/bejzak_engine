@@ -7,7 +7,7 @@
 #include <mutex>
 #include <tuple>
 #include <variant>
-#include <vma/vk_mem_alloc.h>
+#include <vk_mem_alloc.h>
 
 #include "memory_allocator.h"
 

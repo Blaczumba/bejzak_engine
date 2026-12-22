@@ -11,7 +11,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <tinyobjloader/tiny_obj_loader.h>
+#include <tiny_obj_loader.h>
 #include <unordered_map>
 #include <utility>
 #include <vector>

@@ -1,7 +1,3 @@
-if(Boost_FOUND)
-    include_directories(${Boost_INCLUDE_DIRS})
-endif()
-
 add_subdirectory(instance)
 add_subdirectory(surface)
 add_subdirectory(debug_messenger)
@@ -20,4 +16,6 @@ add_subdirectory(synchronization)
 add_subdirectory(util)
 add_subdirectory(builders)
 
-add_subdirectory(tests)
+if(BEJZAK_ENGINE_BUILD_TESTS)
+    add_subdirectory(tests)
+endif()

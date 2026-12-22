@@ -6,7 +6,7 @@
 #include <format>
 #include <ktx.h>
 #include <span>
-#include <stb_image/stb_image.h>
+#include <stb_image.h>
 #include <stdexcept>
 #include <string_view>
 #include <tuple>

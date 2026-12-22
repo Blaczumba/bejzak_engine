@@ -1,18 +1,15 @@
-add_library(AssetManager asset_manager.h asset_manager.cpp pipeline_manager.h pipeline_manager.cpp 
+add_library(GraphicsVulkanResourceManager asset_manager.h asset_manager.cpp pipeline_manager.h pipeline_manager.cpp 
 hasher.h 
 bindless_descriptor_set_writer.h bindless_descriptor_set_writer.cpp util.h sampler_manager.h sampler_manager.cpp
 framebuffer_manager.h framebuffer_manager.cpp handle.h
 ref.h buffer_manager.h buffer_manager.cpp image_manager.h image_manager.cpp)
 
-target_link_libraries(AssetManager PUBLIC Vulkan::Vulkan glm::glm)
-target_link_libraries(AssetManager PUBLIC CommonModelLoader CommonRef LogicalDevice MemoryObjects Sampler CommonUtil VulkanWrapperUtil)
-
-target_include_directories(AssetManager PUBLIC ${PROJECT_SOURCE_DIR})
-target_include_directories(AssetManager PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(GraphicsVulkanResourceManager PUBLIC Vulkan::Vulkan glm::glm)
+target_link_libraries(GraphicsVulkanResourceManager PUBLIC CommonModelLoader CommonRef GraphicsVulkanWrapperLogicalDevice GraphicsVulkanWrapperMemoryObjects GraphicsVulkanWrapperSampler CommonUtil GraphicsVulkanWrapperUtil)
 
 # TODO: refactor
 if (ANDROID)
-    target_compile_definitions(AssetManager PUBLIC SHADERS_PATH="shaders/")
+    target_compile_definitions(GraphicsVulkanResourceManager PRIVATE SHADERS_PATH="shaders/")
 else ()
-    target_compile_definitions(AssetManager PUBLIC SHADERS_PATH="${PROJECT_SOURCE_DIR}/shaders/")
+    target_compile_definitions(GraphicsVulkanResourceManager PRIVATE SHADERS_PATH="${PROJECT_SOURCE_DIR}/shaders/")
 endif ()

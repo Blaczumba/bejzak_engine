@@ -1,7 +1,4 @@
-add_library(OpenxrCore core.h core.cpp)
+add_library(XrOpenxrWrapperCore core.h core.cpp)
 
-target_link_libraries(OpenxrCore PRIVATE OpenXR::headers)
-target_link_libraries(OpenxrCore PRIVATE OpenxrGraphicsPlugin)
-
-target_include_directories(OpenxrCore PRIVATE ${PROJECT_SOURCE_DIR})
-target_include_directories(OpenxrCore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(XrOpenxrWrapperCore PRIVATE OpenXR::headers)
+target_link_libraries(XrOpenxrWrapperCore PRIVATE XrOpenxrWrapperGraphicsPlugin)

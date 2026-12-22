@@ -1,6 +1,3 @@
-add_library(LogicalDevice logical_device.h logical_device.cpp resource_destroyer.h resource_destroyer.cpp lib.h lib.cpp)
+add_library(GraphicsVulkanWrapperLogicalDevice logical_device.h logical_device.cpp resource_destroyer.h resource_destroyer.cpp lib.h lib.cpp)
 
-target_link_libraries(LogicalDevice PUBLIC PhysicalDevice MemoryAllocator)
-
-target_include_directories(LogicalDevice PUBLIC ${PROJECT_SOURCE_DIR})
-target_include_directories(LogicalDevice PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(GraphicsVulkanWrapperLogicalDevice PUBLIC GraphicsVulkanWrapperPhysicalDevice GraphicsVulkanWrapperMemoryAllocator)
