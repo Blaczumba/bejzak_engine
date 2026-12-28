@@ -157,6 +157,44 @@ std::expected<Pose, InputManager::Error> InputManager::getActionState(
   //  return translateXrPosef(spaceLocation.pose);
 }
 
+std::expected<bool, InputManager::Error> InputManager::getActionState(xr::Action<bool>& action) {
+  WeakRef<Action> actionView(action.getRef());
+  assert(actionView.getMetadata().type == XR_ACTION_TYPE_BOOLEAN_INPUT
+         && "XrAction has different type from XR_ACTION_TYPE_BOOLEAN_INPUT.");
+  if (!_sessionManager.isSessionFocused()) {
+    return std::unexpected(Error::SESSION_NOT_FOCUSED);
+  }
+  const XrActionStateGetInfo actionStateGetInfo{
+    .type = XR_TYPE_ACTION_STATE_GET_INFO, .action = actionView.getXrResource()};
+  XrActionStateBoolean actionState{.type = XR_TYPE_ACTION_STATE_BOOLEAN};
+  CHECK_XRCMD(xrGetActionStateBoolean(
+                  _sessionManager.getXrSession(), &actionStateGetInfo, &actionState),
+              "Failed to get the boolean action state.");
+  if (actionState.isActive == XR_FALSE) [[unlikely]] {
+    return std::unexpected(Error::ACTION_INACTIVE);
+  }
+  return actionState.currentState == XR_TRUE;
+}
+
+std::expected<float, InputManager::Error> InputManager::getActionState(xr::Action<float>& action) {
+  WeakRef<Action> actionView(action.getRef());
+  assert(actionView.getMetadata().type == XR_ACTION_TYPE_FLOAT_INPUT
+         && "XrAction has different type from XR_ACTION_TYPE_FLOAT_INPUT.");
+  if (!_sessionManager.isSessionFocused()) {
+    return std::unexpected(Error::SESSION_NOT_FOCUSED);
+  }
+  const XrActionStateGetInfo actionStateGetInfo{
+    .type = XR_TYPE_ACTION_STATE_GET_INFO, .action = actionView.getXrResource()};
+  XrActionStateFloat actionState{.type = XR_TYPE_ACTION_STATE_FLOAT};
+  CHECK_XRCMD(
+      xrGetActionStateFloat(_sessionManager.getXrSession(), &actionStateGetInfo, &actionState),
+      "Failed to get the float action state.");
+  if (actionState.isActive == XR_FALSE) [[unlikely]] {
+    return std::unexpected(Error::ACTION_INACTIVE);
+  }
+  return actionState.currentState;
+}
+
 std::expected<ActionState, InputManager::Error> InputManager::getActionState(
     common::Ref<common::RefType::XrAction>& action) {
   return {};
