@@ -12,9 +12,8 @@
 #include <optional>
 #include <unordered_map>
 
-#include "common/abstractions/contexts.h"
-#include "common/abstractions/graphics_context.h"
 #include "graphics/format.h"
+#include "graphics/graphics_context.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
 #include "graphics/vulkan/wrapper/instance/instance.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
@@ -23,6 +22,7 @@
 #include "graphics_plugin.h"
 #include "lib/buffer/buffer.h"
 #include "platform/system.h"
+#include "presentation/present_resources.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace xr::openxr {
@@ -51,9 +51,9 @@ public:
   void createSwapchainContext(XrSwapchain swapchain, int64_t format, uint32_t width,
                               uint32_t height, uint32_t layerCount) override;
 
-  common::PresentResources getSwapchainContext(XrSwapchain swapchain) override;
+  presentation::PresentResources getSwapchainContext(XrSwapchain swapchain) override;
 
-  std::unique_ptr<common::GraphicsContext> createGraphicsContext(
+  std::unique_ptr<graphics::GraphicsContext> createGraphicsContext(
       const platform::System& system,
       engine::PresentationGraphicsCommunication& cummunicationLayer) override;
 
@@ -66,7 +66,7 @@ private:
 
   XrGraphicsBindingVulkanKHR _graphicsBinding;
 
-  std::unordered_map<XrSwapchain, common::PresentResources> _presentResources;
+  std::unordered_map<XrSwapchain, presentation::PresentResources> _presentResources;
   std::unordered_map<XrSwapchain, lib::Buffer<VkImageView>> _swapchainViews;
 };
 

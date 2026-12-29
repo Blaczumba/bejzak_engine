@@ -3,9 +3,9 @@
 #include <memory>
 #include <typeindex>
 
-#include "common/abstractions/presentation_plugin.h"
 #include "platform/system.h"
 #include "presentation/presentation.h"
+#include "presentation/presentation_plugin.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace presentation {
@@ -13,7 +13,7 @@ namespace presentation {
 class NativeSwapchainPresentation : public Presentation {
 public:
   NativeSwapchainPresentation(
-      const platform::System& system, common::PresentationPlugin& presentationPlugin);
+      const platform::System& system, PresentationPlugin& presentationPlugin);
 
   engine::PresentationGraphicsCommunication& getPresentationGraphicsCommunicationLayer() override;
 
@@ -29,7 +29,7 @@ private:
   }
 
   const platform::System& _system;
-  common::PresentationPlugin& _presentationPlugin;
+  PresentationPlugin& _presentationPlugin;
   std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;
 };
 

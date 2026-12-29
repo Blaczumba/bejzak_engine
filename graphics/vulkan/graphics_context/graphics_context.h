@@ -12,8 +12,6 @@
 #include <vector>
 #include <vulkan/vulkan.h>
 
-#include "common/abstractions/contexts.h"
-#include "common/abstractions/graphics_context.h"
 #include "common/entity_component_system/entity/entity.h"
 #include "common/entity_component_system/registry/registry.h"
 #include "common/model_loader/model_loader.h"
@@ -21,6 +19,7 @@
 #include "common/scene/octree.h"
 #include "common/util/primitives.h"
 #include "common/util/resource_handles.h"
+#include "graphics/graphics_context.h"
 #include "graphics/vulkan/graphics_context/presentation_plugin.h"
 #include "graphics/vulkan/resource_manager/asset_manager.h"
 #include "graphics/vulkan/resource_manager/bindless_descriptor_set_writer.h"
@@ -49,6 +48,7 @@
 #include "graphics/vulkan/wrapper/sampler/sampler.h"
 #include "graphics/vulkan/wrapper/synchronization/fence.h"
 #include "platform/file_loader/file_loader.h"
+#include "presentation/present_resources.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace graphics::vulkan {
@@ -65,7 +65,7 @@ inline VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback1(
 }
 
 template <bool SYNCED_OUTSIDE>
-class GraphicsContext final : public common::GraphicsContext {
+class GraphicsContext final : public graphics::GraphicsContext {
   GraphicsContext(
       std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
       std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
@@ -75,7 +75,7 @@ class GraphicsContext final : public common::GraphicsContext {
       std::shared_ptr<PresentationPlugin> presentationPlugin);
 
 public:
-  static std::unique_ptr<common::GraphicsContext> create(
+  static std::unique_ptr<graphics::GraphicsContext> create(
       std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
       std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
       PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
@@ -93,7 +93,7 @@ public:
 
   void waitCompleteExecution() const override;
 
-  void createPresentingResources(const common::PresentResources& presentResources) override;
+  void createPresentingResources(const presentation::PresentResources& presentResources) override;
 
   void waitDeviceIdle() const override;
 
@@ -265,9 +265,10 @@ private:
       const glm::mat4& cameraProj, const glm::mat4& cameraView, uint32_t imageIndex,
       std::span<const std::pair<uint32_t, uint32_t>> screenPoses);
 
-  void createPresentingResourcesForFdmOffset(const common::PresentResources& presentResources);
+  void createPresentingResourcesForFdmOffset(
+      const presentation::PresentResources& presentResources);
 
-  void createPresentingResourcesForFsr(const common::PresentResources& presentResources);
+  void createPresentingResourcesForFsr(const presentation::PresentResources& presentResources);
 };
 
 // The two specializations are explicitly instantiated in graphics_context.cpp.

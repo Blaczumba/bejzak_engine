@@ -2,7 +2,7 @@
 
 #include <cstdint>
 
-#include "common/abstractions/graphics_context.h"
+#include "graphics/graphics_context.h"
 
 namespace engine {
 
@@ -34,7 +34,7 @@ struct LayerInfo {
 class FrameComposer {
 public:
   virtual void renderLayer(
-      common::GraphicsContext& context, const LayerInfo& layerInfo, float deltaTime) = 0;
+      graphics::GraphicsContext& context, const LayerInfo& layerInfo, float deltaTime) = 0;
 };
 
 }  //  namespace engine

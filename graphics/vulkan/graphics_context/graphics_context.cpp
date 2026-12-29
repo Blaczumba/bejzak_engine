@@ -22,9 +22,7 @@
 #include <vector>
 #include <vulkan/vulkan.h>
 
-#include "common/abstractions/asset_manager.h"
 #include "common/abstractions/contexts.h"
-#include "common/abstractions/graphics_context.h"
 #include "common/buffer/buffer_lib.h"
 #include "common/entity_component_system/component/material.h"
 #include "common/entity_component_system/component/mesh.h"
@@ -40,6 +38,8 @@
 #include "common/util/geometry.h"
 #include "common/util/primitives.h"
 #include "common/util/resource_handles.h"
+#include "graphics/asset_manager.h"
+#include "graphics/graphics_context.h"
 #include "graphics/vulkan/graphics_context/graphics_context_lib.h"
 #include "graphics/vulkan/graphics_context/presentation_plugin.h"
 #include "graphics/vulkan/resource_manager/asset_manager.h"
@@ -75,6 +75,7 @@
 #include "graphics/vulkan/wrapper/util/index_buffer_util.h"
 #include "lib/bitwise.h"
 #include "lib/buffer/buffer.h"
+#include "presentation/present_resources.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 #define GCONTEXT_TEMPLATE template <bool SYNCED_OUTSIDE>
@@ -203,14 +204,14 @@ void GCONTEXT_CLASS setup() {
 
     std::string cubeFileContents = _fileLoader.loadFileToString(MODELS_PATH "cube.obj");
     common::AssetData cubeData = common::loadObj(*_assetManager, "cube.obj", cubeFileContents);
-    common::waitForAssetToLoad(cubeData.vertexData->loadState);
+    graphics::waitForAssetToLoad(cubeData.vertexData->loadState);
     cubeData.diffuseTexture = {
       _assetManager->loadImageAsync([this]() {
         static constexpr std::string_view filePath = TEXTURES_PATH "cubemap_yokohama_rgba.ktx";
         return loadImage(_fileLoader.loadFileToBuffer(filePath), filePath);
       }),
       TEXTURES_PATH "cubemap_yokohama_rgba.ktx"};
-    common::waitForAssetToLoad(cubeData.diffuseTexture.imageData->loadState);
+    graphics::waitForAssetToLoad(cubeData.diffuseTexture.imageData->loadState);
     auto [skyboxImage, skyboxMetadata] = createSkybox(
         *_logicalDevice, handle, *cubeData.diffuseTexture.imageData, VK_FORMAT_R8G8B8A8_SRGB);
     _skyboxEntity = loadObject(
@@ -501,7 +502,7 @@ std::tuple<UniformTextureHandle, ImageHandle> GCONTEXT_CLASS getOrLoadTexture(
     std::unordered_map<uint64_t, std::pair<UniformTextureHandle, ImageHandle>>& textureCache,
     const AssetManager::ImageData& imageData, VkFormat format, const CommandBuffer& commandBuffer,
     float maxSamplerAnisotropy, Ref<Sampler>& samplerRef) {
-  common::waitForAssetToLoad(imageData.loadState);
+  graphics::waitForAssetToLoad(imageData.loadState);
   auto [it, inserted] = textureCache.try_emplace(
       (static_cast<uint64_t>(imageData.stagingBuffer.getHandle()) << 32)
       | imageData.virtualAllocation.getHandle());
@@ -557,7 +558,7 @@ void GCONTEXT_CLASS loadObjects(
         e, MaterialComponent{diffuseHandle, normalHandle, metallicRoughnessHandle, pipelineHandle});
     MeshComponent msh;
     const AssetManager::VertexData& vData = *sceneObject.vertexData;
-    common::waitForAssetToLoad(vData.loadState);
+    graphics::waitForAssetToLoad(vData.loadState);
     Ref<Buffer> ptntBufferRef;
     Ref<VirtualAllocation> ptntVirtualAllocationRef;
     std::tie(ptntBufferRef, ptntVirtualAllocationRef, std::ignore) = vData.buffers.at("PTNT");
@@ -1214,7 +1215,7 @@ GCONTEXT_CLASS GraphicsContext(
 }
 
 GCONTEXT_TEMPLATE
-std::unique_ptr<common::GraphicsContext> GCONTEXT_CLASS create(
+std::unique_ptr<graphics::GraphicsContext> GCONTEXT_CLASS create(
     std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
     std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
     PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const platform::FileLoader& fileLoader,
@@ -1297,7 +1298,7 @@ void GCONTEXT_CLASS waitCompleteExecution() const {
 
 GCONTEXT_TEMPLATE
 void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
-    const common::PresentResources& presentResources) {
+    const presentation::PresentResources& presentResources) {
   static constexpr VkSampleCountFlagBits msaaSamples = VK_SAMPLE_COUNT_2_BIT;
   const VkFormat swapchainImageFormat = static_cast<VkFormat>(presentResources.imageFormat);
   const VkExtent2D extent = VkExtent2D{presentResources.width, presentResources.height};
@@ -1456,7 +1457,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
 
 GCONTEXT_TEMPLATE
 void GCONTEXT_CLASS createPresentingResourcesForFsr(
-    const common::PresentResources& presentResources) {
+    const presentation::PresentResources& presentResources) {
   static constexpr VkSampleCountFlagBits msaaSamples = VK_SAMPLE_COUNT_2_BIT;
   const VkFormat swapchainImageFormat = static_cast<VkFormat>(presentResources.imageFormat);
   const VkExtent2D extent = VkExtent2D{presentResources.width, presentResources.height};
@@ -1573,7 +1574,8 @@ void GCONTEXT_CLASS createPresentingResourcesForFsr(
 }
 
 GCONTEXT_TEMPLATE
-void GCONTEXT_CLASS createPresentingResources(const common::PresentResources& presentResources) {
+void GCONTEXT_CLASS createPresentingResources(
+    const presentation::PresentResources& presentResources) {
   if (_extendedFeatures.fragmentShadingRateModifier.getSelectedFeature()
       == AttachmentBasedFragmentShadingRateModifier::SupportedFeature::
           FRAGMENT_DENSITY_MAP_OFFSET) {
@@ -1593,7 +1595,7 @@ namespace {
 std::tuple<Image, ImageMetadata> createSkybox(
     const LogicalDevice& logicalDevice, const CommandBuffer& commandBuffer,
     const AssetManager::ImageData& imageData, VkFormat format) {
-  common::waitForAssetToLoad(imageData.loadState);
+  graphics::waitForAssetToLoad(imageData.loadState);
   auto [image, imageMetadata] =
       ImageBuilder()
           .withExtent(imageData.width, imageData.height)

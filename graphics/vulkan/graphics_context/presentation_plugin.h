@@ -7,19 +7,19 @@
 #include <span>
 #include <vulkan/vulkan.h>
 
-#include "common/abstractions/contexts.h"
-#include "common/abstractions/presentation_plugin.h"
 #include "graphics/vulkan/wrapper/builders/submit_info_builder.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/swapchain/swapchain.h"
 #include "graphics/vulkan/wrapper/synchronization/semaphore.h"
 #include "lib/buffer/buffer.h"
+#include "presentation/present_resources.h"
+#include "presentation/presentation_plugin.h"
 
 namespace graphics::vulkan {
 
 constexpr size_t MAX_FRAMES_IN_FLIGHT = 3;
 
-class PresentationPlugin : public common::PresentationPlugin {
+class PresentationPlugin : public presentation::PresentationPlugin {
   PresentationPlugin(Swapchain&& swapchain, std::span<Semaphore> imageAvailableSemaphores,
                      lib::Buffer<Semaphore>&& renderFinishedSemaphores);
 
@@ -42,7 +42,7 @@ public:
 
   void present() const override;
 
-  common::PresentResources getPresentResources() override;
+  presentation::PresentResources getPresentResources() override;
 
   void synchronizeSubmit(SubmitInfoOwningBuilder* submitInfoBuilder) const;
 

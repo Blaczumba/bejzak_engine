@@ -16,9 +16,9 @@
 #include <utility>
 #include <vulkan/vulkan.h>
 
-#include "common/abstractions/asset_manager.h"
 #include "common/buffer/index_buffer_lib.h"
 #include "common/model_loader/image_loader/types.h"
+#include "graphics/asset_manager.h"
 #include "graphics/vulkan/resource_manager/ref.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
@@ -113,7 +113,7 @@ TransferThread::TransferThread(
 }
 
 CountingSemaphoreTransferIndex TransferThread::transferImageData(
-    Ref<Image> imageRef, std::shared_ptr<common::AssetManager::ImageData> imageData) {
+    Ref<Image> imageRef, std::shared_ptr<graphics::AssetManager::ImageData> imageData) {
   {
     std::lock_guard<std::mutex> lck(_mutex);
     _pushedJobs.push_back(ImageProcessingState{
@@ -126,7 +126,7 @@ CountingSemaphoreTransferIndex TransferThread::transferImageData(
 
 CountingSemaphoreTransferIndex TransferThread::transferVertexData(
     Ref<Buffer> bufferRef, Ref<VirtualAllocation> virtualAllocationRef,
-    std::shared_ptr<common::AssetManager::VertexData> vertexData) {
+    std::shared_ptr<graphics::AssetManager::VertexData> vertexData) {
   {
     std::lock_guard<std::mutex> lck(_mutex);
     _pushedJobs.push_back(VertexProcessingState{
@@ -179,7 +179,7 @@ void TransferThread::doWork() {
       //               -> std::tuple<size_t, bool> {
       //             size_t budget = 0;
       //             if (vertexProcessingState.vertexData->loadState.load(std::memory_order_acquire)
-      //                 != common::AssetManager::LoadState::FINISHED) {
+      //                 != graphics::AssetManager::LoadState::FINISHED) {
       //               return {budget, false};
       //             }
       //             const VirtualAllocationMetadata& indexBufferVirtualAllocationMetadata =
@@ -231,7 +231,7 @@ void TransferThread::doWork() {
       //          [this, &commandBuffer](
       //              ImageProcessingState& imageProcessingState) -> std::tuple<size_t, bool> {
       //            if (imageProcessingState.imageData->loadState.load(std::memory_order_acquire)
-      //                != common::AssetManager::LoadState::FINISHED) {
+      //                != graphics::AssetManager::LoadState::FINISHED) {
       //              return {0, false};
       //            }
 

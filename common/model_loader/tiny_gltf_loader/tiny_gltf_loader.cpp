@@ -30,7 +30,6 @@
 #include <utility>
 #include <vector>
 
-#include "common/abstractions/asset_manager.h"
 #include "common/buffer/index_buffer_lib.h"
 #include "common/buffer/vertex_buffer_lib.h"
 #include "common/file/file.h"
@@ -39,6 +38,7 @@
 #include "common/model_loader/model_loader.h"
 #include "common/util/engine_exception.h"
 #include "common/util/geometry.h"
+#include "graphics/asset_manager.h"
 #include "lib/buffer/buffer.h"
 #include "platform/file_loader/file_loader.h"
 
@@ -61,17 +61,17 @@ struct SharedData {
 };
 
 using TextureCache =
-    std::unordered_map<std::string, std::shared_ptr<const AssetManager::ImageData>>;
+    std::unordered_map<std::string, std::shared_ptr<const graphics::AssetManager::ImageData>>;
 
 struct PrimitiveAssets {
-  std::shared_ptr<const AssetManager::VertexData> vertexData;
+  std::shared_ptr<const graphics::AssetManager::VertexData> vertexData;
   ImageID diffuse;
   ImageID normal;
   ImageID metallicRoughness;
 };
 
 struct LoadContext {
-  AssetManager& assetManager;
+  graphics::AssetManager& assetManager;
   const platform::FileLoader& fileLoader;
   std::shared_ptr<SharedData> sharedData;
   std::string baseDir;
@@ -399,7 +399,7 @@ void processNode(LoadContext& ctx, int nodeIndex, const glm::mat4& parentTransfo
 }
 
 std::vector<AssetData> collectAssets(
-    AssetManager& assetManager, const platform::FileLoader& fileLoader,
+    graphics::AssetManager& assetManager, const platform::FileLoader& fileLoader,
     std::shared_ptr<SharedData> sharedData, std::string baseDir, std::string sourceName) {
   LoadContext ctx{
     .assetManager = assetManager,
@@ -433,7 +433,7 @@ std::string lowercaseExtension(const std::string& filePath) {
 }  // namespace
 
 std::vector<AssetData> LoadGltfFromFile(
-    AssetManager& assetManager, const platform::FileLoader& fileLoader,
+    graphics::AssetManager& assetManager, const platform::FileLoader& fileLoader,
     const std::string& filePath) {
   auto sharedData = std::make_shared<SharedData>();
   tinygltf::TinyGLTF loader;
@@ -459,7 +459,7 @@ std::vector<AssetData> LoadGltfFromFile(
 }
 
 std::vector<AssetData> LoadGltfFromString(
-    AssetManager& assetManager, const platform::FileLoader& fileLoader,
+    graphics::AssetManager& assetManager, const platform::FileLoader& fileLoader,
     const std::string& dataString, const std::string& baseDir) {
   auto sharedData = std::make_shared<SharedData>();
   tinygltf::TinyGLTF loader;

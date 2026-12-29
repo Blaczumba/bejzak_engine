@@ -1,14 +1,14 @@
 #include "presentation/native_swapchain_presentation.h"
 
-#include "common/abstractions/presentation_plugin.h"
 #include "platform/system.h"
 #include "presentation/presentation.h"
+#include "presentation/presentation_plugin.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace presentation {
 
 NativeSwapchainPresentation::NativeSwapchainPresentation(
-    const platform::System& system, common::PresentationPlugin& presentationPlugin)
+    const platform::System& system, PresentationPlugin& presentationPlugin)
   : _system(system), _presentationPlugin(presentationPlugin),
     _communicationLayer(engine::PresentationGraphicsCommunication::create(1)) {}
 

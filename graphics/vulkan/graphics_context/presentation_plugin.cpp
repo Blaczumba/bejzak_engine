@@ -9,13 +9,13 @@
 #include <utility>
 #include <vulkan/vulkan.h>
 
-#include "common/abstractions/contexts.h"
 #include "graphics/vulkan/wrapper/builders/submit_info_builder.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/swapchain/swapchain.h"
 #include "graphics/vulkan/wrapper/synchronization/semaphore.h"
 #include "graphics/vulkan/wrapper/util/check.h"
 #include "lib/buffer/buffer.h"
+#include "presentation/present_resources.h"
 
 namespace graphics::vulkan {
 
@@ -86,10 +86,10 @@ void PresentationPlugin::present() const {
       "Failed to present swapchain image.");
 }
 
-common::PresentResources PresentationPlugin::getPresentResources() {
+presentation::PresentResources PresentationPlugin::getPresentResources() {
   const auto [width, height] = _swapchain.getExtent();
   std::span<const VkImageView> imageViews = _swapchain.getImageViews();
-  return common::PresentResources{
+  return presentation::PresentResources{
     .imageFormat = static_cast<int64_t>(_swapchain.getVkFormat()),
     .width = width,
     .height = height,

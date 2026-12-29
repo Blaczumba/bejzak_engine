@@ -2,11 +2,12 @@
 
 #include <string>
 
-#include "common/abstractions/asset_manager.h"
 #include "common/model_loader/model_loader.h"
+#include "graphics/asset_manager.h"
 
 namespace common {
 
-AssetData loadObj(AssetManager& assetManager, const std::string& name, std::string& stringData);
+AssetData loadObj(
+    graphics::AssetManager& assetManager, const std::string& name, std::string& stringData);
 
 }  // namespace common

@@ -16,10 +16,10 @@
 #include <utility>
 #include <vector>
 
-#include "common/abstractions/asset_manager.h"
 #include "common/buffer/index_buffer_lib.h"
 #include "common/buffer/vertex_buffer_lib.h"
 #include "common/model_loader/model_loader.h"
+#include "graphics/asset_manager.h"
 
 namespace common {
 namespace {
@@ -46,7 +46,8 @@ struct Indices {
 
 }  // namespace
 
-AssetData loadObj(AssetManager& assetManager, const std::string& name, std::string& stringData) {
+AssetData loadObj(
+    graphics::AssetManager& assetManager, const std::string& name, std::string& stringData) {
   tinyobj::attrib_t attrib;
   std::vector<tinyobj::shape_t> shapes;
   std::vector<tinyobj::material_t> materials;
@@ -103,7 +104,7 @@ AssetData loadObj(AssetManager& assetManager, const std::string& name, std::stri
       std::span<const glm::vec2>(model->texCoords.data(), model->texCoords.size()),
       std::span<const glm::vec3>(model->normals.data(), model->normals.size()));
 
-  std::shared_ptr<const AssetManager::VertexData> vertexResourceID =
+  std::shared_ptr<const graphics::AssetManager::VertexData> vertexResourceID =
       assetManager.loadVertexDataInterleavingAsync(
           model,
           std::span(reinterpret_cast<const std::byte*>(model->indices.data()),

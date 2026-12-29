@@ -2,7 +2,7 @@
 
 #include <memory>
 
-#include "common/abstractions/graphics_context.h"
+#include "graphics/graphics_context.h"
 #include "platform/system.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
@@ -12,7 +12,7 @@ class GraphicsPlugin {
 public:
   virtual ~GraphicsPlugin() = default;
 
-  virtual std::unique_ptr<common::GraphicsContext> createGraphicsContext(
+  virtual std::unique_ptr<graphics::GraphicsContext> createGraphicsContext(
       const platform::System& system,
       engine::PresentationGraphicsCommunication& cummunicationLayer) = 0;
 };

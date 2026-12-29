@@ -1,9 +1,9 @@
 #pragma once
 
-#include "common/abstractions/asset_manager.h"
-#include "common/abstractions/contexts.h"
+#include "graphics/asset_manager.h"
+#include "presentation/present_resources.h"
 
-namespace common {
+namespace graphics {
 
 class GraphicsContext {
 public:
@@ -17,9 +17,10 @@ public:
 
   virtual void waitCompleteExecution() const = 0;
 
-  virtual void createPresentingResources(const PresentResources& presentResources) = 0;
+  virtual void createPresentingResources(
+      const presentation::PresentResources& presentResources) = 0;
 
   virtual void waitDeviceIdle() const = 0;
 };
 
-}  // namespace common
+}  // namespace graphics

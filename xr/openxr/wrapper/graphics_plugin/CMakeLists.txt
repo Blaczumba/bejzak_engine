@@ -12,4 +12,4 @@ if (Vulkan_FOUND)
     target_link_libraries(XrOpenxrWrapperGraphicsPlugin PRIVATE XrOpenxrWrapperGraphicsPluginVulkan)
 endif ()
 
-target_link_libraries(XrOpenxrWrapperGraphicsPlugin PUBLIC CommonAbstractions PresentationGraphicsCommunication)
+target_link_libraries(XrOpenxrWrapperGraphicsPlugin PUBLIC Graphics PresentationGraphicsCommunication)

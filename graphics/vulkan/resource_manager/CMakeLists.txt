@@ -5,7 +5,7 @@ framebuffer_manager.h framebuffer_manager.cpp handle.h
 ref.h buffer_manager.h buffer_manager.cpp image_manager.h image_manager.cpp)
 
 target_link_libraries(GraphicsVulkanResourceManager PUBLIC Vulkan::Vulkan glm::glm)
-target_link_libraries(GraphicsVulkanResourceManager PUBLIC CommonModelLoader CommonRef GraphicsVulkanWrapperLogicalDevice GraphicsVulkanWrapperMemoryObjects GraphicsVulkanWrapperSampler CommonUtil GraphicsVulkanWrapperUtil)
+target_link_libraries(GraphicsVulkanResourceManager PUBLIC Graphics CommonModelLoader CommonRef GraphicsVulkanWrapperLogicalDevice GraphicsVulkanWrapperMemoryObjects GraphicsVulkanWrapperSampler CommonUtil GraphicsVulkanWrapperUtil)
 
 # TODO: refactor
 if (ANDROID)

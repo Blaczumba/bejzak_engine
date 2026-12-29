@@ -1,9 +1,9 @@
-#include "common/abstractions/asset_manager.h"
+#include "graphics/asset_manager.h"
 
 #include <atomic>
 #include <thread>
 
-namespace common {
+namespace graphics {
 
 void waitForAssetToLoad(const std::atomic<AssetManager::LoadState>& loadState) {
   while (loadState.load(std::memory_order_acquire) == AssetManager::LoadState::PENDING) {
@@ -25,4 +25,4 @@ void waitForAssetUntilReachesState(
   }
 }
 
-}  // namespace common
+}  // namespace graphics

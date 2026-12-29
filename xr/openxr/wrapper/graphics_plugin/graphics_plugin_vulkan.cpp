@@ -19,10 +19,9 @@
 #include <vector>
 #include <vulkan/vulkan.h>
 
-#include "common/abstractions/contexts.h"
-#include "common/abstractions/graphics_context.h"
 #include "common/util/engine_exception.h"
 #include "graphics/format.h"
+#include "graphics/graphics_context.h"
 #include "graphics/vulkan/graphics_context/graphics_context.h"
 #include "graphics/vulkan/lib/format.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
@@ -38,6 +37,7 @@
 #include "graphics/vulkan/wrapper/util/check.h"
 #include "lib/buffer/buffer.h"
 #include "platform/system.h"
+#include "presentation/present_resources.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 #include "xr/openxr/wrapper/util/check.h"
 
@@ -363,7 +363,7 @@ void GraphicsPluginVulkan::createSwapchainContext(
         return _logicalDevice->createImageView(imageViewCreateInfo);
       });
 
-  _presentResources[swapchain] = common::PresentResources{
+  _presentResources[swapchain] = presentation::PresentResources{
     .imageFormat = format,
     .width = width,
     .height = height,
@@ -373,7 +373,7 @@ void GraphicsPluginVulkan::createSwapchainContext(
     .multiview = (layerCount == 2)};
 }
 
-common::PresentResources GraphicsPluginVulkan::getSwapchainContext(XrSwapchain swapchain) {
+presentation::PresentResources GraphicsPluginVulkan::getSwapchainContext(XrSwapchain swapchain) {
   auto it = _presentResources.find(swapchain);
   if (it == _presentResources.cend()) {
     throw EngineException(std::format("XrSwapchain {} does not exist.", (size_t)swapchain));
@@ -381,12 +381,12 @@ common::PresentResources GraphicsPluginVulkan::getSwapchainContext(XrSwapchain s
   return it->second;
 }
 
-std::unique_ptr<common::GraphicsContext> GraphicsPluginVulkan::createGraphicsContext(
+std::unique_ptr<graphics::GraphicsContext> GraphicsPluginVulkan::createGraphicsContext(
     const platform::System& system, engine::PresentationGraphicsCommunication& communicationLayer) {
   auto graphicsContext = graphics::vulkan::GraphicsContext<true>::create(
       _instance, _debugMessenger, _physicalDevice, _logicalDevice, _extendedFeatures,
       system.getFileLoader(), communicationLayer, nullptr);
-  for (const common::PresentResources& resources : std::views::values(_presentResources)) {
+  for (const presentation::PresentResources& resources : std::views::values(_presentResources)) {
     graphicsContext->createPresentingResources(resources);
   }
   graphicsContext->initializeResources();

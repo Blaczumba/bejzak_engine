@@ -3,7 +3,7 @@
 #include <memory>
 #include <tuple>
 
-#include "common/abstractions/graphics_context.h"
+#include "graphics/graphics_context.h"
 #include "graphics/vulkan/graphics_context/presentation_plugin.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
 #include "graphics/vulkan/wrapper/instance/instance.h"
@@ -31,7 +31,7 @@ public:
   static std::tuple<std::unique_ptr<GraphicsPlugin>, std::shared_ptr<PresentationPlugin>> create(
       const platform::Window& window);
 
-  std::unique_ptr<common::GraphicsContext> createGraphicsContext(
+  std::unique_ptr<graphics::GraphicsContext> createGraphicsContext(
       const platform::System& system,
       engine::PresentationGraphicsCommunication& cummunicationLayer) override;
 

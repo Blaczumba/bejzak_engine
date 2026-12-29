@@ -5,9 +5,9 @@
 #include <openxr/openxr.h>
 #include <optional>
 
-#include "common/abstractions/contexts.h"
 #include "graphics/format.h"
 #include "presentation/graphics_plugin.h"
+#include "presentation/present_resources.h"
 
 namespace xr::openxr {
 
@@ -26,7 +26,7 @@ public:
   virtual void createSwapchainContext(XrSwapchain swapchain, int64_t format, uint32_t width,
                                       uint32_t height, uint32_t layerCount) = 0;
 
-  virtual common::PresentResources getSwapchainContext(XrSwapchain swapchain) = 0;
+  virtual presentation::PresentResources getSwapchainContext(XrSwapchain swapchain) = 0;
 };
 
 }  // namespace xr::openxr

@@ -95,6 +95,7 @@ target_link_libraries(BejzakEngineCOMMON INTERFACE
 
     # Move it to other place
     Engine
+    Graphics
     Presentation
 )
 

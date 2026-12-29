@@ -2,9 +2,9 @@
 
 #include <cstdint>
 
-#include "common/abstractions/contexts.h"
+#include "presentation/present_resources.h"
 
-namespace common {
+namespace presentation {
 
 class PresentationPlugin {
 public:
@@ -17,4 +17,4 @@ public:
   virtual PresentResources getPresentResources() = 0;
 };
 
-}  // namespace common
+}  // namespace presentation

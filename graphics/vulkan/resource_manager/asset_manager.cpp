@@ -17,11 +17,11 @@
 #include <vector>
 #include <vulkan/vulkan.h>
 
-#include "common/abstractions/asset_manager.h"
 #include "common/buffer/index_buffer_lib.h"
 #include "common/buffer/vertex_buffer_lib.h"
 #include "common/model_loader/image_loader/types.h"
 #include "common/util/engine_exception.h"
+#include "graphics/asset_manager.h"
 #include "graphics/vulkan/resource_manager/buffer_manager.h"
 #include "graphics/vulkan/resource_manager/ref.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
@@ -145,9 +145,9 @@ std::tuple<Ref<Buffer>, Ref<VirtualAllocation>, VirtualAllocationMetadata> Asset
                          virtualAllocationMetadata);
 }
 
-std::shared_ptr<const common::AssetManager::ImageData> AssetManager::loadImageAsync(
+std::shared_ptr<const graphics::AssetManager::ImageData> AssetManager::loadImageAsync(
     std::function<std::tuple<ImageResource, OwnedImageData>(void)>&& imageFunction) {
-  auto promise = std::make_shared<common::AssetManager::ImageData>();
+  auto promise = std::make_shared<graphics::AssetManager::ImageData>();
   {
     std::lock_guard lock(_mutex);
     _tasks.push_back([this, promise, imageFunction = std::move(imageFunction)](
@@ -168,16 +168,16 @@ std::shared_ptr<const common::AssetManager::ImageData> AssetManager::loadImageAs
       promise->copyRegions = std::move(resource.subresources);
       promise->residentMips.store(0, std::memory_order_relaxed);
       promise->loadState.store(
-          common::AssetManager::LoadState::FINISHED, std::memory_order_release);
+          graphics::AssetManager::LoadState::FINISHED, std::memory_order_release);
     });
   }
   _conditionVariable.notify_one();
   return promise;
 }
 
-std::shared_ptr<const common::AssetManager::ImageData> AssetManager::loadImageAsync(
+std::shared_ptr<const graphics::AssetManager::ImageData> AssetManager::loadImageAsync(
     std::shared_ptr<void> modelPtr, ImageResource&& resource) {
-  auto promise = std::make_shared<common::AssetManager::ImageData>();
+  auto promise = std::make_shared<graphics::AssetManager::ImageData>();
   {
     std::lock_guard lock(_mutex);
     _tasks.push_back(
@@ -198,18 +198,18 @@ std::shared_ptr<const common::AssetManager::ImageData> AssetManager::loadImageAs
           promise->copyRegions = std::move(resource.subresources);
           promise->residentMips.store(0, std::memory_order_relaxed);
           promise->loadState.store(
-              common::AssetManager::LoadState::FINISHED, std::memory_order_release);
+              graphics::AssetManager::LoadState::FINISHED, std::memory_order_release);
         });
   }
   _conditionVariable.notify_one();
   return promise;
 }
 
-std::shared_ptr<const common::AssetManager::VertexData>
+std::shared_ptr<const graphics::AssetManager::VertexData>
 AssetManager::loadVertexDataInterleavingAsync(
     std::shared_ptr<void> modelPtr, std::span<const std::byte> indices, common::IndexType indexType,
     std::vector<common::BufferDescription>&& bufferDescriptions) {
-  auto promise = std::make_shared<common::AssetManager::VertexData>();
+  auto promise = std::make_shared<graphics::AssetManager::VertexData>();
   {
     std::lock_guard lock(_mutex);
     _tasks.push_back([this, promise, modelPtr = std::move(modelPtr), indices, indexType,
@@ -241,7 +241,7 @@ AssetManager::loadVertexDataInterleavingAsync(
       promise->indexBuffer =
           std::make_tuple(std::move(stagingBufferRef), std::move(virtualAllocationRef));
       promise->loadState.store(
-          common::AssetManager::LoadState::FINISHED, std::memory_order_release);
+          graphics::AssetManager::LoadState::FINISHED, std::memory_order_release);
     });
   }
   _conditionVariable.notify_one();

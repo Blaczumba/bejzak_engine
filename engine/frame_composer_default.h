@@ -1,8 +1,8 @@
 #pragma once
 
-#include "common/abstractions/graphics_context.h"
 #include "engine/frame_composer.h"
 #include "engine/input_manager.h"
+#include "graphics/graphics_context.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace engine {
@@ -13,7 +13,7 @@ public:
       PresentationGraphicsCommunication& communicationLayer, const InputManager& inputManager);
 
   void renderLayer(
-      common::GraphicsContext& context, const LayerInfo& layerInfo, float deltaTime) override;
+      graphics::GraphicsContext& context, const LayerInfo& layerInfo, float deltaTime) override;
 
 private:
   // TODO: This should not be here directly.

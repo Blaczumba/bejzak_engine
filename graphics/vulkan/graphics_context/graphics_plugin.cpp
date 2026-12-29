@@ -6,7 +6,7 @@
 #include <vector>
 #include <vulkan/vulkan.h>
 
-#include "common/abstractions/graphics_context.h"
+#include "graphics/graphics_context.h"
 #include "graphics/vulkan/graphics_context/graphics_context.h"
 #include "graphics/vulkan/graphics_context/presentation_plugin.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
@@ -88,7 +88,7 @@ GraphicsPlugin::create(const platform::Window& window) {
     presentationPlugin};
 }
 
-std::unique_ptr<common::GraphicsContext> GraphicsPlugin::createGraphicsContext(
+std::unique_ptr<graphics::GraphicsContext> GraphicsPlugin::createGraphicsContext(
     const platform::System& system, engine::PresentationGraphicsCommunication& cummunicationLayer) {
   auto graphicsContext = GraphicsContext<false>::create(
       _instance, _debugMessenger, _physicalDevice, _logicalDevice, _optionalExtendedFeatures,

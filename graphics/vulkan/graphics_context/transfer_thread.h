@@ -17,7 +17,7 @@
 #include <vector>
 #include <vulkan/vulkan.h>
 
-#include "common/abstractions/asset_manager.h"
+#include "graphics/asset_manager.h"
 #include "graphics/vulkan/resource_manager/ref.h"
 #include "graphics/vulkan/wrapper/command_buffer/command_buffer.h"
 #include "graphics/vulkan/wrapper/command_buffer/command_pool.h"
@@ -44,14 +44,14 @@ public:
   ~TransferThread();
 
   CountingSemaphoreTransferIndex transferImageData(
-      Ref<Image> imageRef, std::shared_ptr<common::AssetManager::ImageData>);
+      Ref<Image> imageRef, std::shared_ptr<graphics::AssetManager::ImageData>);
 
   std::vector<CountingSemaphoreTransferIndex> transferImageData(
-      std::span<std::shared_ptr<common::AssetManager::ImageData>> imageData);
+      std::span<std::shared_ptr<graphics::AssetManager::ImageData>> imageData);
 
   CountingSemaphoreTransferIndex transferVertexData(
       Ref<Buffer> bufferRef, Ref<VirtualAllocation> virtualAllocationRef,
-      std::shared_ptr<common::AssetManager::VertexData> vertexData);
+      std::shared_ptr<graphics::AssetManager::VertexData> vertexData);
 
   VkSemaphore getTimelineSemaphore() const noexcept;
 
@@ -63,7 +63,7 @@ private:
     Ref<Image> imageRef;
     VkImageAspectFlags aspect;
     VkImageLayout dstLayout;
-    std::shared_ptr<common::AssetManager::ImageData> imageData;
+    std::shared_ptr<graphics::AssetManager::ImageData> imageData;
     std::optional<uint32_t> processedMipLevel;
   };
 
@@ -72,7 +72,7 @@ private:
     lib::Buffer<std::pair<Ref<Buffer>, Ref<VirtualAllocation>>> vertexBuffers;
     Ref<Buffer> indexBufferRef;
     Ref<VirtualAllocation> indexBufferVirtualAllocationRef;
-    std::shared_ptr<common::AssetManager::VertexData> vertexData;
+    std::shared_ptr<graphics::AssetManager::VertexData> vertexData;
   };
 
   using ProcessingState = std::variant<ImageProcessingState, VertexProcessingState>;

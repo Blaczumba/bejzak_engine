@@ -18,7 +18,7 @@
 #include "lib/association_list/association_list.h"
 #include "lib/buffer/buffer.h"
 
-namespace common {
+namespace graphics {
 
 class AssetManager {
 public:
@@ -29,8 +29,8 @@ public:
   };
 
   struct ImageData {
-    Ref<RefType::Buffer> stagingBuffer;
-    Ref<RefType::VirtualAllocation> virtualAllocation;
+    common::Ref<common::RefType::Buffer> stagingBuffer;
+    common::Ref<common::RefType::VirtualAllocation> virtualAllocation;
     uint32_t width;
     uint32_t height;
     uint32_t mipLevels;
@@ -41,11 +41,14 @@ public:
   };
 
   struct VertexData {
-    lib::DynamicAssociationList<
-        std::string, std::tuple<Ref<RefType::Buffer>, Ref<RefType::VirtualAllocation>, size_t>>
+    lib::DynamicAssociationList<std::string,
+                                std::tuple<common::Ref<common::RefType::Buffer>,
+                                           common::Ref<common::RefType::VirtualAllocation>, size_t>>
         buffers;
-    std::tuple<Ref<RefType::Buffer>, Ref<RefType::VirtualAllocation>> indexBuffer;
-    IndexType indexType;
+    std::
+        tuple<common::Ref<common::RefType::Buffer>, common::Ref<common::RefType::VirtualAllocation>>
+            indexBuffer;
+    common::IndexType indexType;
     std::atomic<LoadState> loadState = LoadState::PENDING;
   };
 
@@ -56,8 +59,8 @@ public:
       std::shared_ptr<void> modelPtr, ImageResource&& imageResource) = 0;
 
   virtual std::shared_ptr<const VertexData> loadVertexDataInterleavingAsync(
-      std::shared_ptr<void> modelPtr, std::span<const std::byte> indices, IndexType indexSize,
-      std::vector<BufferDescription>&& bufferDescriptions) = 0;
+      std::shared_ptr<void> modelPtr, std::span<const std::byte> indices,
+      common::IndexType indexSize, std::vector<common::BufferDescription>&& bufferDescriptions) = 0;
 };
 
 void waitForAssetToLoad(const std::atomic<AssetManager::LoadState>& loadState);
@@ -68,4 +71,4 @@ void waitForAssetUntilChangesState(
 void waitForAssetUntilReachesState(
     const std::atomic<AssetManager::LoadState>& loadState, AssetManager::LoadState expectedState);
 
-}  // namespace common
+}  // namespace graphics

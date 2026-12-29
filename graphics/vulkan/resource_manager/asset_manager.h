@@ -13,11 +13,11 @@
 #include <tuple>
 #include <vector>
 
-#include "common/abstractions/asset_manager.h"
 #include "common/buffer/index_buffer_lib.h"
 #include "common/buffer/vertex_buffer_lib.h"
 #include "common/model_loader/image_loader/types.h"
 #include "common/ref/allocation_strategy.h"
+#include "graphics/asset_manager.h"
 #include "graphics/vulkan/resource_manager/buffer_manager.h"
 #include "graphics/vulkan/resource_manager/ref.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
@@ -27,7 +27,7 @@
 
 namespace graphics::vulkan {
 
-class AssetManager : public common::AssetManager {
+class AssetManager : public graphics::AssetManager {
   struct ThreadData {
     std::thread thread;
     struct BufferBlock {
@@ -53,13 +53,13 @@ public:
 
   ~AssetManager();
 
-  std::shared_ptr<const common::AssetManager::ImageData> loadImageAsync(
+  std::shared_ptr<const graphics::AssetManager::ImageData> loadImageAsync(
       std::function<std::tuple<ImageResource, OwnedImageData>(void)>&& imageFunction) override;
 
-  std::shared_ptr<const common::AssetManager::ImageData> loadImageAsync(
+  std::shared_ptr<const graphics::AssetManager::ImageData> loadImageAsync(
       std::shared_ptr<void> modelPtr, ImageResource&& imageResource) override;
 
-  std::shared_ptr<const common::AssetManager::VertexData> loadVertexDataInterleavingAsync(
+  std::shared_ptr<const graphics::AssetManager::VertexData> loadVertexDataInterleavingAsync(
       std::shared_ptr<void> modelPtr, std::span<const std::byte> indices,
       common::IndexType indexSize,
       std::vector<common::BufferDescription>&& bufferDescriptions) override;
