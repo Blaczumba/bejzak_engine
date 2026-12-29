@@ -59,8 +59,8 @@ std::unique_ptr<ResourceDestroyer> createResourceDestroyer(ResourceDestroyerType
 LogicalDevice::LogicalDevice(
     VkDevice logicalDevice, const PhysicalDevice& physicalDevice, VkQueue universalQueue,
     VkQueue dedicatedPresentQueue, VkQueue dedicatedTransferQueue, VkQueue dedicatedComputeQueue,
-    std::unique_ptr<ResourceDestroyer> resourceDestroyer) noexcept
-  : _device(logicalDevice), _physicalDevice(&physicalDevice), _universalQueue(universalQueue),
+    std::unique_ptr<ResourceDestroyer> resourceDestroyer)
+  : _device(logicalDevice), _physicalDevice(physicalDevice), _universalQueue(universalQueue),
     _dedicatedPresentQueue(dedicatedPresentQueue), _dedicatedTransferQueue(dedicatedTransferQueue),
     _dedicatedComputeQueue(dedicatedComputeQueue),
     _memoryAllocator(std::make_unique<MemoryAllocator>(
@@ -71,39 +71,11 @@ LogicalDevice::LogicalDevice(
   const QueueFamilyIndices& queueFamilyIndices = physicalDevice.getQueueFamilyIndices();
 }
 
-LogicalDevice::LogicalDevice(LogicalDevice&& logicalDevice) noexcept
-  : _device(std::exchange(logicalDevice._device, VK_NULL_HANDLE)),
-    _physicalDevice(std::exchange(logicalDevice._physicalDevice, nullptr)),
-    _memoryAllocator(std::move(logicalDevice._memoryAllocator)),
-    _resourceDestroyer(std::move(logicalDevice._resourceDestroyer)),
-    _universalQueue(std::exchange(logicalDevice._universalQueue, VK_NULL_HANDLE)),
-    _dedicatedPresentQueue(std::exchange(logicalDevice._dedicatedPresentQueue, VK_NULL_HANDLE)),
-    _dedicatedTransferQueue(std::exchange(logicalDevice._dedicatedTransferQueue, VK_NULL_HANDLE)),
-    _dedicatedComputeQueue(std::exchange(logicalDevice._dedicatedComputeQueue, VK_NULL_HANDLE)) {}
-
-LogicalDevice& LogicalDevice::operator=(LogicalDevice&& logicalDevice) noexcept {
-  if (this == &logicalDevice) {
-    return *this;
-  }
-  // TODO what if _device != VK_NULL_HANDLE
-  _device = std::exchange(logicalDevice._device, VK_NULL_HANDLE);
-  _physicalDevice = std::exchange(logicalDevice._physicalDevice, nullptr);
-  _memoryAllocator = std::move(logicalDevice._memoryAllocator);
-  _resourceDestroyer = std::move(logicalDevice._resourceDestroyer);
-  _universalQueue = std::exchange(logicalDevice._universalQueue, VK_NULL_HANDLE);
-  _dedicatedPresentQueue = std::exchange(logicalDevice._dedicatedPresentQueue, VK_NULL_HANDLE);
-  _dedicatedTransferQueue = std::exchange(logicalDevice._dedicatedTransferQueue, VK_NULL_HANDLE);
-  _dedicatedComputeQueue = std::exchange(logicalDevice._dedicatedComputeQueue, VK_NULL_HANDLE);
-  return *this;
-}
-
 LogicalDevice::~LogicalDevice() {
-  if (_device != VK_NULL_HANDLE) {
-    vkDeviceWaitIdle(_device);
-    _resourceDestroyer.reset();
-    _memoryAllocator.reset();
-    vkDestroyDevice(_device, nullptr);
-  }
+  vkDeviceWaitIdle(_device);
+  _resourceDestroyer.reset();
+  _memoryAllocator.reset();
+  vkDestroyDevice(_device, nullptr);
 }
 
 void LogicalDevice::destroyResource(ResourceDestroyer::Job destroyResource) const {
@@ -117,10 +89,7 @@ LogicalDevice LogicalDevice::create(
   CHECK_VKCMD(vkCreateDevice(
                   physicalDevice.getVkPhysicalDevice(), &deviceCreateInfo, nullptr, &logicalDevice),
               "Failed to create LogicalDevice!");
-  auto [universalQueue, dedicatedPresentQueue, dedicatedTransferQueue, dedicatedComputeQueue] =
-      getVkQueues(logicalDevice, physicalDevice.getQueueFamilyIndices());
-  return LogicalDevice(logicalDevice, physicalDevice, universalQueue, dedicatedPresentQueue,
-                       dedicatedTransferQueue, dedicatedComputeQueue, std::move(resourceDestroyer));
+  return wrap(logicalDevice, physicalDevice, std::move(resourceDestroyer));
 }
 
 LogicalDevice LogicalDevice::wrap(VkDevice logicalDevice, const PhysicalDevice& physicalDevice,
@@ -128,8 +97,14 @@ LogicalDevice LogicalDevice::wrap(VkDevice logicalDevice, const PhysicalDevice& 
   assert(logicalDevice != VK_NULL_HANDLE);
   auto [universalQueue, dedicatedPresentQueue, dedicatedTransferQueue, dedicatedComputeQueue] =
       getVkQueues(logicalDevice, physicalDevice.getQueueFamilyIndices());
-  return LogicalDevice(logicalDevice, physicalDevice, universalQueue, dedicatedPresentQueue,
-                       dedicatedTransferQueue, dedicatedComputeQueue, std::move(resourceDestroyer));
+  try {
+    return LogicalDevice(
+        logicalDevice, physicalDevice, universalQueue, dedicatedPresentQueue,
+        dedicatedTransferQueue, dedicatedComputeQueue, std::move(resourceDestroyer));
+  } catch (...) {
+    vkDestroyDevice(logicalDevice, nullptr);
+    throw;
+  }
 }
 
 VkImageView LogicalDevice::createImageView(const VkImageViewCreateInfo& imageViewCreateInfo) const {
@@ -144,7 +119,7 @@ VkDevice LogicalDevice::getVkDevice() const noexcept {
 }
 
 const PhysicalDevice& LogicalDevice::getPhysicalDevice() const {
-  return *_physicalDevice;
+  return _physicalDevice;
 }
 
 MemoryAllocator& LogicalDevice::getMemoryAllocator() const {

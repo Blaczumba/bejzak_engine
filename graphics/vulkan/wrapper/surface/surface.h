@@ -11,21 +11,20 @@ class Surface {
   Surface(VkSurfaceKHR surface, const Instance& instance) noexcept;
 
 public:
-  Surface() = default;
+  Surface(const Surface&) = delete;
+
+  Surface& operator=(const Surface&) = delete;
 
   static Surface create(const Instance& instance, const platform::Window& window);
-
-  Surface(Surface&& other) noexcept;
-
-  Surface& operator=(Surface&& other) noexcept;
 
   ~Surface();
 
   VkSurfaceKHR getVkSurface() const noexcept;
 
 private:
-  VkSurfaceKHR _surface = VK_NULL_HANDLE;
-  const Instance* _instance = nullptr;
+  const VkSurfaceKHR _surface;
+
+  const Instance& _instance;
 };
 
 }  // namespace graphics::vulkan

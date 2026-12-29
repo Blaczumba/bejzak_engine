@@ -12,11 +12,10 @@ class Instance {
   Instance(VkInstance instance) noexcept;
 
 public:
-  Instance() noexcept = default;
+  // Other objects keep a reference to the instance, so its address must not change.
+  Instance(const Instance&) = delete;
 
-  Instance(Instance&& other) noexcept;
-
-  Instance& operator=(Instance&& other) noexcept;
+  Instance& operator=(const Instance&) = delete;
 
   ~Instance();
 
@@ -31,7 +30,7 @@ public:
   lib::Buffer<VkPhysicalDevice> getAvailablePhysicalDevices() const;
 
 private:
-  VkInstance _instance = VK_NULL_HANDLE;
+  const VkInstance _instance;
 };
 
 }  // namespace graphics::vulkan

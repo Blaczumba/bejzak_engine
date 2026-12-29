@@ -12,7 +12,7 @@
 #include <vector>
 
 #include "lib/buffer/buffer.h"
-#include "xr/openxr/graphics_context/graphics_context_factory.h"
+#include "xr/openxr/graphics_context/graphics_api.h"
 #include "xr/openxr/platform/platform.h"
 #include "xr/openxr/util/check.h"
 #include "xr/openxr/wrapper/instance/instance.h"
@@ -90,11 +90,11 @@ Core::Core(Instance&& instance, System&& system, XrViewConfigurationType viewCon
   : _instance(std::move(instance)), _system(std::move(system)), _viewConfigType(viewConfigType),
     _extensions(std::move(enabledExtensions)) {}
 
-Core Core::create(const Platform& platform) {
+Core Core::create(const Platform& platform, const GraphicsApi& graphicsApi) {
   const std::unordered_set<std::string> supportedExtensions = getSupportedOpenXRExtensions();
   static constexpr const char* userExtensions[] = {XR_EXT_EYE_GAZE_INTERACTION_EXTENSION_NAME};
   std::vector<const char*> extensions = mergeExtensions(
-      supportedExtensions, platform.getExtensions(), getGraphicsExtensions(), userExtensions);
+      supportedExtensions, platform.getExtensions(), graphicsApi.getExtensions(), userExtensions);
   Instance instance = Instance::create("BejzakEngine", platform.getBinding(), extensions);
   System system = System::create(instance.getXrInstance());
   XrViewConfigurationType viewConfigType = getFirstSupportedViewConfigType(
@@ -103,20 +103,6 @@ Core Core::create(const Platform& platform) {
        XR_VIEW_CONFIGURATION_TYPE_PRIMARY_MONO});
   return Core(std::move(instance), std::move(system), viewConfigType,
               {extensions.cbegin(), extensions.cend()});
-}
-
-Core::Core(Core&& other) noexcept
-  : _instance(std::move(other._instance)), _system(std::move(other._system)),
-    _extensions(std::move(other._extensions)) {}
-
-Core& Core::operator=(Core&& other) noexcept {
-  if (this == &other) {
-    return *this;
-  }
-  _instance = std::move(other._instance);
-  _system = std::move(other._system);
-  _extensions = std::move(other._extensions);
-  return *this;
 }
 
 XrInstance Core::getXrInstance() const noexcept {

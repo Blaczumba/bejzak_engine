@@ -22,19 +22,19 @@ enum class QueueType : uint8_t {
 
 class LogicalDevice {
 public:
-  LogicalDevice() noexcept = default;
+  // Other objects keep a pointer to the logical device, so its address must not change.
+  LogicalDevice(const LogicalDevice&) = delete;
+
+  LogicalDevice& operator=(const LogicalDevice&) = delete;
 
   static LogicalDevice create(
       const PhysicalDevice& physicalDevice, const VkDeviceCreateInfo& deviceCreateInfo,
       std::unique_ptr<ResourceDestroyer> resourceDestroyer);
 
+  // Takes ownership of the device. If it throws, the device is destroyed.
   static LogicalDevice wrap(VkDevice device, const PhysicalDevice& physicalDevice,
                             std::unique_ptr<ResourceDestroyer> resourceDestroyer = std::
                                 make_unique<ThreadedResourceDestroyer>());
-
-  LogicalDevice(LogicalDevice&& logicalDevice) noexcept;
-
-  LogicalDevice& operator=(LogicalDevice&& logicalDevice) noexcept;
 
   ~LogicalDevice();
 
@@ -62,11 +62,11 @@ private:
   LogicalDevice(
       VkDevice logicalDevice, const PhysicalDevice& physicalDevice, VkQueue universalQueue,
       VkQueue dedicatedPresentQueue, VkQueue dedicatedTransferQueue, VkQueue dedicatedComputeQueue,
-      std::unique_ptr<ResourceDestroyer> resourceDestroyer) noexcept;
+      std::unique_ptr<ResourceDestroyer> resourceDestroyer);
 
-  VkDevice _device = VK_NULL_HANDLE;
+  const VkDevice _device;
 
-  const PhysicalDevice* _physicalDevice = nullptr;
+  const PhysicalDevice& _physicalDevice;
   MemoryAllocatorPtr _memoryAllocator;
   ResourceDestroyerPtr _resourceDestroyer;
 

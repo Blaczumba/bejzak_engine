@@ -50,7 +50,7 @@ include_directories(${ENGINE_INCLUDE_DIRS})
 add_compile_definitions(
     GLM_FORCE_NO_CTOR_INIT
     GLM_FORCE_DEPTH_ZERO_TO_ONE
-    $<$<NOT:$<CONFIG:Release>>:VALIDATION_LAYERS_ENABLED>
+    $<$<NOT:$<CONFIG:Release,RelWithDebInfo>>:VALIDATION_LAYERS_ENABLED>
 )
 
 if(MSVC)
@@ -138,6 +138,10 @@ target_link_libraries(BejzakEngineOpenxr INTERFACE
     XrOpenxrWrapperSwapchain
     XrOpenxrWrapperSystem
 )
+
+if (Vulkan_FOUND)
+    target_link_libraries(BejzakEngineOpenxr INTERFACE XrOpenxrGraphicsContextVulkan)
+endif ()
 
 add_library(BejzakEngine INTERFACE)
 target_link_libraries(BejzakEngine INTERFACE

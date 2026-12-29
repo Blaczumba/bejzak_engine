@@ -4,6 +4,7 @@
 #include <string>
 #include <unordered_set>
 
+#include "xr/openxr/graphics_context/graphics_api.h"
 #include "xr/openxr/platform/platform.h"
 #include "xr/openxr/wrapper/instance/instance.h"
 #include "xr/openxr/wrapper/system/system.h"
@@ -17,11 +18,11 @@ class Core {
 public:
   ~Core() = default;
 
-  static Core create(const Platform& platform);
+  static Core create(const Platform& platform, const GraphicsApi& graphicsApi);
 
-  Core(Core&& other) noexcept;
+  Core(Core&& other) noexcept = default;
 
-  Core& operator=(Core&& other) noexcept;
+  Core& operator=(Core&& other) noexcept = default;
 
   XrInstance getXrInstance() const noexcept;
 

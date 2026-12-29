@@ -1,6 +1,5 @@
 #include "debug_messenger.h"
 
-#include <utility>
 #include <vulkan/vulkan.h>
 
 #include "common/util/engine_exception.h"
@@ -13,20 +12,6 @@ namespace graphics::vulkan {
 DebugMessenger::DebugMessenger(
     const Instance& instance, VkDebugUtilsMessengerEXT debugUtilsMessenger) noexcept
   : _instance(&instance), _debugUtilsMessenger(debugUtilsMessenger) {}
-
-DebugMessenger::DebugMessenger(DebugMessenger&& debugMessenger) noexcept
-  : _debugUtilsMessenger(std::exchange(debugMessenger._debugUtilsMessenger, VK_NULL_HANDLE)),
-    _instance(std::exchange(debugMessenger._instance, nullptr)) {}
-
-DebugMessenger& DebugMessenger::operator=(DebugMessenger&& other) noexcept {
-  if (this == &other) {
-    return *this;
-  }
-  // TODO what if _debugUtilsMessenger != VK_NULL_HANDLE
-  _debugUtilsMessenger = std::exchange(other._debugUtilsMessenger, VK_NULL_HANDLE);
-  _instance = std::exchange(other._instance, nullptr);
-  return *this;
-}
 
 DebugMessenger DebugMessenger::create(
     const Instance& instance, PFN_vkDebugUtilsMessengerCallbackEXT debugCallback) {

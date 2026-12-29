@@ -243,7 +243,10 @@ lib::Buffer<int64_t> enumerateSwapchainFormats(XrSession session) {
 
 graphics::vulkan::Instance createInstance(XrInstance xrInstance, XrSystemId xrSystemId) {
   static constexpr const char* extensions[] = {
-    VK_EXT_DEBUG_UTILS_EXTENSION_NAME, VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME};
+#ifdef VALIDATION_LAYERS_ENABLED
+    VK_EXT_DEBUG_UTILS_EXTENSION_NAME,
+#endif  // VALIDATION_LAYERS_ENABLED
+    VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME};
   return createInstance("VR BejzakEngine", extensions, debugCallback, xrInstance, xrSystemId);
 }
 

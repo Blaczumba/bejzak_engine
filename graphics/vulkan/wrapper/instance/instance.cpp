@@ -4,7 +4,6 @@
 #include <span>
 #include <string_view>
 #include <unordered_set>
-#include <utility>
 #include <vulkan/vulkan.h>
 
 #include "common/util/engine_exception.h"
@@ -17,22 +16,8 @@ namespace graphics::vulkan {
 
 Instance::Instance(VkInstance instance) noexcept : _instance(instance) {}
 
-Instance::Instance(Instance&& instance) noexcept
-  : _instance(std::exchange(instance._instance, VK_NULL_HANDLE)) {}
-
-Instance& Instance::operator=(Instance&& instance) noexcept {
-  if (this == &instance) {
-    return *this;
-  }
-  // TODO what if _instance != VK_NULL_HANDLE
-  _instance = std::exchange(instance._instance, VK_NULL_HANDLE);
-  return *this;
-}
-
 Instance::~Instance() {
-  if (_instance != VK_NULL_HANDLE) {
-    vkDestroyInstance(_instance, nullptr);
-  }
+  vkDestroyInstance(_instance, nullptr);
 }
 
 namespace {

@@ -10,11 +10,12 @@ class DebugMessenger {
   DebugMessenger(const Instance& instance, VkDebugUtilsMessengerEXT debugUtilsMessenger) noexcept;
 
 public:
+  // Creates an empty messenger, used when the validation layers are disabled.
   DebugMessenger() noexcept = default;
 
-  DebugMessenger(DebugMessenger&& debugMessenger) noexcept;
+  DebugMessenger(const DebugMessenger&) = delete;
 
-  DebugMessenger& operator=(DebugMessenger&& debugMessenger) noexcept;
+  DebugMessenger& operator=(const DebugMessenger&) = delete;
 
   static DebugMessenger create(
       const Instance& instance, PFN_vkDebugUtilsMessengerCallbackEXT debugCallback);
