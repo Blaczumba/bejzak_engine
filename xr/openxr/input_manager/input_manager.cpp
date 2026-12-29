@@ -1,4 +1,4 @@
-#include "xr/openxr/wrapper/input_manager/input_manager.h"
+#include "xr/openxr/input_manager/input_manager.h"
 
 #include <cassert>
 #include <cstdint>
@@ -16,13 +16,13 @@
 #include "lib/buffer/buffer.h"
 #include "xr/action.h"
 #include "xr/input_manager.h"
+#include "xr/openxr/core/core.h"
+#include "xr/openxr/platform/events_manager.h"
+#include "xr/openxr/util/adapter.h"
+#include "xr/openxr/util/check.h"
+#include "xr/openxr/util/ref.h"
 #include "xr/openxr/wrapper/action/action.h"
-#include "xr/openxr/wrapper/core/core.h"
-#include "xr/openxr/wrapper/platform/events_manager.h"
 #include "xr/openxr/wrapper/space/space.h"
-#include "xr/openxr/wrapper/util/adapter.h"
-#include "xr/openxr/wrapper/util/check.h"
-#include "xr/openxr/wrapper/util/ref.h"
 #include "xr/types.h"
 
 namespace xr::openxr {

@@ -3,7 +3,7 @@
 #include <openxr/openxr.h>
 
 #include "platform/events_manager/events_manager.h"
-#include "xr/openxr/wrapper/core/core.h"
+#include "xr/openxr/core/core.h"
 #include "xr/openxr/wrapper/session/session.h"
 
 namespace xr::openxr {

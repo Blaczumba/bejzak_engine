@@ -2,17 +2,17 @@
 
 #include <memory>
 
-#include "graphics/graphics_context.h"
+#include "graphics/rendering_context.h"
 #include "platform/system.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace presentation {
 
-class GraphicsPlugin {
+class GraphicsContext {
 public:
-  virtual ~GraphicsPlugin() = default;
+  virtual ~GraphicsContext() = default;
 
-  virtual std::unique_ptr<graphics::GraphicsContext> createGraphicsContext(
+  virtual std::unique_ptr<graphics::RenderingContext> createRenderingContext(
       const platform::System& system,
       engine::PresentationGraphicsCommunication& cummunicationLayer) = 0;
 };

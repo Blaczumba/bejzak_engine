@@ -1,9 +1,9 @@
-#include "xr/openxr/wrapper/platform/events_manager.h"
+#include "xr/openxr/platform/events_manager.h"
 
 #include <openxr/openxr.h>
 
 #include "platform/events_manager/events_manager.h"
-#include "xr/openxr/wrapper/core/core.h"
+#include "xr/openxr/core/core.h"
 #include "xr/openxr/wrapper/session/session.h"
 // #include <spdlog/spdlog.h>
 

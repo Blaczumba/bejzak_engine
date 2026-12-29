@@ -21,10 +21,10 @@
 #include "presentation/presentation.h"
 #include "presentation_graphics_communication/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
+#include "xr/openxr/core/core.h"
+#include "xr/openxr/graphics_context/graphics_context.h"
+#include "xr/openxr/platform/events_manager.h"
 #include "xr/openxr/wrapper/action/action_set.h"
-#include "xr/openxr/wrapper/core/core.h"
-#include "xr/openxr/wrapper/graphics_plugin/graphics_plugin.h"
-#include "xr/openxr/wrapper/platform/events_manager.h"
 #include "xr/openxr/wrapper/session/session.h"
 #include "xr/openxr/wrapper/space/space.h"
 #include "xr/openxr/wrapper/swapchain/swapchain.h"
@@ -91,7 +91,7 @@ class Presentation final : public presentation::Presentation, public presentatio
 public:
   static std::unique_ptr<Presentation> create(
       const platform::System& system, const Core& core, const Session& session,
-      const EventsManager& sessionManager, GraphicsPlugin& graphicsPlugin);
+      const EventsManager& sessionManager, GraphicsContext& graphicsContext);
 
   ~Presentation() = default;
 
@@ -171,7 +171,7 @@ private:
   XrCompositionLayerBaseHeader* _layer;
   XrTime _predictedDisplayTime;
 
-  bool _graphicsContextCreated = false;
+  bool _renderingContextCreated = false;
 };
 
 }  // namespace xr::openxr

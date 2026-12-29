@@ -1,12 +1,12 @@
-#include "xr/openxr/wrapper/space_manager/space_manager.h"
+#include "xr/openxr/space_manager/space_manager.h"
 
 #include <utility>
 
 #include "common/ref/ref.h"
 #include "common/ref/ref_traits.h"
+#include "xr/openxr/util/adapter.h"
 #include "xr/openxr/wrapper/session/session.h"
 #include "xr/openxr/wrapper/space/space.h"
-#include "xr/openxr/wrapper/util/adapter.h"
 #include "xr/types.h"
 
 namespace xr::openxr {

@@ -4,8 +4,8 @@
 #include <string>
 #include <unordered_set>
 
+#include "xr/openxr/platform/platform.h"
 #include "xr/openxr/wrapper/instance/instance.h"
-#include "xr/openxr/wrapper/platform/platform.h"
 #include "xr/openxr/wrapper/system/system.h"
 
 namespace xr::openxr {

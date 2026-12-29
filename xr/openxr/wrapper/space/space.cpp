@@ -7,7 +7,7 @@
 #include <utility>
 
 #include "common/util/engine_exception.h"
-#include "xr/openxr/wrapper/util/check.h"
+#include "xr/openxr/util/check.h"
 
 namespace xr::openxr {
 

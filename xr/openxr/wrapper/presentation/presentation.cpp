@@ -24,15 +24,15 @@
 #include "presentation/presentation.h"
 #include "presentation_graphics_communication/input_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
+#include "xr/openxr/core/core.h"
+#include "xr/openxr/graphics_context/graphics_context.h"
+#include "xr/openxr/platform/events_manager.h"
+#include "xr/openxr/util/check.h"
 #include "xr/openxr/wrapper/action/action.h"
 #include "xr/openxr/wrapper/action/action_set.h"
-#include "xr/openxr/wrapper/core/core.h"
-#include "xr/openxr/wrapper/graphics_plugin/graphics_plugin.h"
-#include "xr/openxr/wrapper/platform/events_manager.h"
 #include "xr/openxr/wrapper/session/session.h"
 #include "xr/openxr/wrapper/space/space.h"
 #include "xr/openxr/wrapper/swapchain/swapchain.h"
-#include "xr/openxr/wrapper/util/check.h"
 
 namespace xr::openxr {
 namespace {
@@ -300,8 +300,8 @@ Presentation::Presentation(
 
 std::unique_ptr<Presentation> Presentation::create(
     const platform::System& system, const Core& core, const Session& session,
-    const EventsManager& sessionEventManager, GraphicsPlugin& graphicsPlugin) {
-  std::optional<int64_t> format = graphicsPlugin.selectFirstSupportedSwapchainFormat(
+    const EventsManager& sessionEventManager, GraphicsContext& graphicsContext) {
+  std::optional<int64_t> format = graphicsContext.selectFirstSupportedSwapchainFormat(
       session.getXrSession(), {graphics::Format::B8G8R8A8_SRGB, graphics::Format::R8G8B8A8_SRGB});
   if (!format.has_value()) {
     throw std::runtime_error("Could not find the supported format for the swapchain.");
@@ -324,7 +324,7 @@ std::unique_ptr<Presentation> Presentation::create(
             .withArraySize(static_cast<uint32_t>(viewIndices.size()))
             .withMipCount(1)
             .build(session.getXrSession()));
-    graphicsPlugin.createSwapchainContext(
+    graphicsContext.createSwapchainContext(
         swapchain.getSwapchain(), *format, configurationView.recommendedImageRectWidth,
         configurationView.recommendedImageRectHeight, viewIndices.size());
   }

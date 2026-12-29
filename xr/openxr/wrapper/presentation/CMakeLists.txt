@@ -2,4 +2,4 @@ add_library(XrOpenxrWrapperPresentation presentation.h presentation.cpp)
 
 target_link_libraries(XrOpenxrWrapperPresentation PRIVATE OpenXR::headers spdlog glm::glm)
 target_link_libraries(XrOpenxrWrapperPresentation PRIVATE XrOpenxrWrapperSystem XrOpenxrWrapperSession XrOpenxrWrapperSpace)
-target_link_libraries(XrOpenxrWrapperPresentation PUBLIC XrOpenxrWrapperGraphicsPlugin XrOpenxrWrapperPlatform)
+target_link_libraries(XrOpenxrWrapperPresentation PUBLIC XrOpenxrGraphicsContext XrOpenxrPlatform)

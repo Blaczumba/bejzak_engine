@@ -12,11 +12,11 @@
 #include "platform/input_manager/input_poller.h"
 #include "xr/action.h"
 #include "xr/input_manager.h"
+#include "xr/openxr/core/core.h"
+#include "xr/openxr/platform/events_manager.h"
+#include "xr/openxr/util/ref.h"
 #include "xr/openxr/wrapper/action/action.h"
 #include "xr/openxr/wrapper/action/action_set.h"
-#include "xr/openxr/wrapper/core/core.h"
-#include "xr/openxr/wrapper/platform/events_manager.h"
-#include "xr/openxr/wrapper/util/ref.h"
 #include "xr/types.h"
 
 namespace xr::openxr {

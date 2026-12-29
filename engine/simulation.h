@@ -3,7 +3,7 @@
 #include "engine/frame_composer.h"
 #include "engine/input_manager.h"
 #include "engine/timer.h"
-#include "graphics/graphics_context.h"
+#include "graphics/rendering_context.h"
 #include "platform/events_manager/events_manager.h"
 #include "platform/window/window.h"
 #include "presentation/presentation.h"
@@ -13,7 +13,7 @@ namespace engine {
 class Simulation {
 public:
   Simulation(platform::Window& window, platform::EventsManager& eventsManager,
-             graphics::GraphicsContext& graphicsContext, presentation::Presentation& presentation,
+             graphics::RenderingContext& renderingContext, presentation::Presentation& presentation,
              FrameComposer& frameComposer, InputManager& inputManager) noexcept;
 
   void run();
@@ -27,7 +27,7 @@ private:
   platform::EventsManager& _eventsManager;
   presentation::Presentation& _presentation;
   FrameComposer& _frameComposer;
-  graphics::GraphicsContext& _graphicsContext;
+  graphics::RenderingContext& _renderingContext;
 
   InputManager& _inputManager;
 

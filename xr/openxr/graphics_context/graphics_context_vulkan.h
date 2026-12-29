@@ -13,13 +13,13 @@
 #include <unordered_map>
 
 #include "graphics/format.h"
-#include "graphics/graphics_context.h"
+#include "graphics/rendering_context.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
 #include "graphics/vulkan/wrapper/instance/instance.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/physical_device/optional_extended_features.h"
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
-#include "graphics_plugin.h"
+#include "graphics_context.h"
 #include "lib/buffer/buffer.h"
 #include "lib/types/noncopyable.h"
 #include "platform/system.h"
@@ -28,13 +28,13 @@
 
 namespace xr::openxr {
 
-// Owns the basic Vulkan objects. They point to each other, so the plugin is neither copyable nor
+// Owns the basic Vulkan objects. They point to each other, so the context is neither copyable nor
 // movable. It must outlive every object created from it.
-class GraphicsPluginVulkan final : public GraphicsPlugin, private lib::Noncopyable {
+class GraphicsContextVulkan final : public GraphicsContext, private lib::Noncopyable {
 public:
-  GraphicsPluginVulkan(XrInstance xrInstance, XrSystemId xrSystemId);
+  GraphicsContextVulkan(XrInstance xrInstance, XrSystemId xrSystemId);
 
-  ~GraphicsPluginVulkan() override;
+  ~GraphicsContextVulkan() override;
 
   const XrBaseInStructure& getBinding() const override;
 
@@ -49,7 +49,7 @@ public:
 
   presentation::PresentResources getSwapchainContext(XrSwapchain swapchain) override;
 
-  std::unique_ptr<graphics::GraphicsContext> createGraphicsContext(
+  std::unique_ptr<graphics::RenderingContext> createRenderingContext(
       const platform::System& system,
       engine::PresentationGraphicsCommunication& cummunicationLayer) override;
 

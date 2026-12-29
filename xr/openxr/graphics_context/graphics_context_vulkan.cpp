@@ -1,4 +1,4 @@
-#include "graphics_plugin_vulkan.h"
+#include "graphics_context_vulkan.h"
 
 #include <algorithm>
 #include <cstddef>
@@ -20,8 +20,8 @@
 
 #include "common/util/engine_exception.h"
 #include "graphics/format.h"
-#include "graphics/graphics_context.h"
-#include "graphics/vulkan/graphics_context/graphics_context.h"
+#include "graphics/rendering_context.h"
+#include "graphics/vulkan/graphics_context/rendering_context.h"
 #include "graphics/vulkan/lib/format.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
 #include "graphics/vulkan/wrapper/debug_messenger/debug_messenger_utils.h"
@@ -38,7 +38,7 @@
 #include "platform/system.h"
 #include "presentation/present_resources.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
-#include "xr/openxr/wrapper/util/check.h"
+#include "xr/openxr/util/check.h"
 
 namespace xr::openxr {
 namespace {
@@ -278,7 +278,7 @@ graphics::vulkan::LogicalDevice createLogicalDevice(
 
 }  // namespace
 
-GraphicsPluginVulkan::GraphicsPluginVulkan(XrInstance xrInstance, XrSystemId xrSystemId)
+GraphicsContextVulkan::GraphicsContextVulkan(XrInstance xrInstance, XrSystemId xrSystemId)
   : _instance(createInstance(xrInstance, xrSystemId)),
     _debugMessenger(createDebugMessenger(_instance)),
     _physicalDevice(createPhysicalDevice(xrInstance, xrSystemId, _instance)),
@@ -292,7 +292,7 @@ GraphicsPluginVulkan::GraphicsPluginVulkan(XrInstance xrInstance, XrSystemId xrS
     .queueFamilyIndex = _physicalDevice.getQueueFamilyIndices().universalFamily};
 }
 
-GraphicsPluginVulkan::~GraphicsPluginVulkan() {
+GraphicsContextVulkan::~GraphicsContextVulkan() {
   for (const auto& [swapchain, views] : _swapchainViews) {
     for (VkImageView view : views) {
       vkDestroyImageView(_logicalDevice.getVkDevice(), view, nullptr);
@@ -300,11 +300,11 @@ GraphicsPluginVulkan::~GraphicsPluginVulkan() {
   }
 }
 
-const XrBaseInStructure& GraphicsPluginVulkan::getBinding() const {
+const XrBaseInStructure& GraphicsContextVulkan::getBinding() const {
   return reinterpret_cast<const XrBaseInStructure&>(_graphicsBinding);
 }
 
-std::optional<int64_t> GraphicsPluginVulkan::selectFirstSupportedSwapchainFormat(
+std::optional<int64_t> GraphicsContextVulkan::selectFirstSupportedSwapchainFormat(
     XrSession session, std::initializer_list<graphics::Format> formats) const {
   lib::Buffer<int64_t> swapchainFormats = enumerateSwapchainFormats(session);
   for (graphics::Format format : formats) {
@@ -318,7 +318,7 @@ std::optional<int64_t> GraphicsPluginVulkan::selectFirstSupportedSwapchainFormat
   return std::nullopt;
 }
 
-std::optional<int64_t> GraphicsPluginVulkan::isSupportedSwapchainFormat(
+std::optional<int64_t> GraphicsContextVulkan::isSupportedSwapchainFormat(
     XrSession session, graphics::Format format) const {
   lib::Buffer<int64_t> swapchainFormats = enumerateSwapchainFormats(session);
   auto it = std::find(swapchainFormats.cbegin(), swapchainFormats.cend(),
@@ -329,7 +329,7 @@ std::optional<int64_t> GraphicsPluginVulkan::isSupportedSwapchainFormat(
   return std::nullopt;
 }
 
-void GraphicsPluginVulkan::createSwapchainContext(
+void GraphicsContextVulkan::createSwapchainContext(
     XrSwapchain swapchain, int64_t format, uint32_t width, uint32_t height, uint32_t layerCount) {
   uint32_t imageCount;
   CHECK_XRCMD(xrEnumerateSwapchainImages(swapchain, 0, &imageCount, nullptr),
@@ -370,7 +370,7 @@ void GraphicsPluginVulkan::createSwapchainContext(
     .multiview = (layerCount == 2)};
 }
 
-presentation::PresentResources GraphicsPluginVulkan::getSwapchainContext(XrSwapchain swapchain) {
+presentation::PresentResources GraphicsContextVulkan::getSwapchainContext(XrSwapchain swapchain) {
   auto it = _presentResources.find(swapchain);
   if (it == _presentResources.cend()) {
     throw EngineException(std::format("XrSwapchain {} does not exist.", (size_t)swapchain));
@@ -378,15 +378,15 @@ presentation::PresentResources GraphicsPluginVulkan::getSwapchainContext(XrSwapc
   return it->second;
 }
 
-std::unique_ptr<graphics::GraphicsContext> GraphicsPluginVulkan::createGraphicsContext(
+std::unique_ptr<graphics::RenderingContext> GraphicsContextVulkan::createRenderingContext(
     const platform::System& system, engine::PresentationGraphicsCommunication& communicationLayer) {
-  auto graphicsContext = graphics::vulkan::GraphicsContext<true>::create(
+  auto renderingContext = graphics::vulkan::RenderingContext<true>::create(
       _logicalDevice, _extendedFeatures, system.getFileLoader(), communicationLayer, nullptr);
   for (const presentation::PresentResources& resources : std::views::values(_presentResources)) {
-    graphicsContext->createPresentingResources(resources);
+    renderingContext->createPresentingResources(resources);
   }
-  graphicsContext->initializeResources();
-  return graphicsContext;
+  renderingContext->initializeResources();
+  return renderingContext;
 }
 
 }  // namespace xr::openxr

@@ -5,9 +5,9 @@
 
 namespace graphics {
 
-class GraphicsContext {
+class RenderingContext {
 public:
-  virtual ~GraphicsContext() = default;
+  virtual ~RenderingContext() = default;
 
   virtual void draw() = 0;
 

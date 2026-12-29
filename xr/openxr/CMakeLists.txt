@@ -1,1 +1,6 @@
+add_subdirectory(core)
+add_subdirectory(graphics_context)
+add_subdirectory(input_manager)
+add_subdirectory(platform)
+add_subdirectory(space_manager)
 add_subdirectory(wrapper)

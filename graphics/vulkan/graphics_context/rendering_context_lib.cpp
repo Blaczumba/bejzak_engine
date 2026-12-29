@@ -1,4 +1,4 @@
-#include "graphics/vulkan/graphics_context/graphics_context_lib.h"
+#include "graphics/vulkan/graphics_context/rendering_context_lib.h"
 
 #include <algorithm>
 #include <cstddef>

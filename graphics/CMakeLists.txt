@@ -1,4 +1,4 @@
-add_library(Graphics asset_manager.h asset_manager.cpp graphics_context.h format.h)
+add_library(Graphics asset_manager.h asset_manager.cpp rendering_context.h format.h)
 
 target_link_libraries(Graphics PUBLIC CommonAbstractions CommonModelLoaderImageLoader)
 

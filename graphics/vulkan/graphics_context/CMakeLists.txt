@@ -1,8 +1,8 @@
 add_library(GraphicsVulkanGraphicsContext transfer_thread.cpp
+rendering_context.h rendering_context.cpp
 graphics_context.h graphics_context.cpp
-graphics_plugin.h graphics_plugin.cpp
 presentation_plugin.h presentation_plugin.cpp
-graphics_context_lib.h graphics_context_lib.cpp)
+rendering_context_lib.h rendering_context_lib.cpp)
 
 target_link_libraries(GraphicsVulkanGraphicsContext PUBLIC Vulkan::Vulkan)
 target_link_libraries(GraphicsVulkanGraphicsContext PRIVATE glm::glm)

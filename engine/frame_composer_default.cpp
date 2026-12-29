@@ -9,7 +9,7 @@
 #include "common/math/engine_math.h"
 #include "engine/frame_composer.h"
 #include "engine/input_manager.h"
-#include "graphics/graphics_context.h"
+#include "graphics/rendering_context.h"
 #include "platform/input_manager/mouse_keyboard_manager.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
@@ -20,7 +20,7 @@ FrameComposerDefault::FrameComposerDefault(
   : _communicationLayer(communicationLayer), _inputManager(inputManager) {}
 
 void FrameComposerDefault::renderLayer(
-    graphics::GraphicsContext& context, const LayerInfo& layerInfo, float deltaTime) {
+    graphics::RenderingContext& context, const LayerInfo& layerInfo, float deltaTime) {
   // To be removed:
   //_mouseKeyboardManager->setKeyboardCallback([&](Keyboard::Key key, int action) {
   //  switch (key) {

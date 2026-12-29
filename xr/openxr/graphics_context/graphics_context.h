@@ -6,14 +6,14 @@
 #include <optional>
 
 #include "graphics/format.h"
-#include "presentation/graphics_plugin.h"
+#include "presentation/graphics_context.h"
 #include "presentation/present_resources.h"
 
 namespace xr::openxr {
 
-class GraphicsPlugin : public presentation::GraphicsPlugin {
+class GraphicsContext : public presentation::GraphicsContext {
 public:
-  virtual ~GraphicsPlugin() = default;
+  virtual ~GraphicsContext() = default;
 
   virtual const XrBaseInStructure& getBinding() const = 0;
 

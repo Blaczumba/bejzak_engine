@@ -1,4 +1,4 @@
-#include "xr/openxr/wrapper/core/core.h"
+#include "xr/openxr/core/core.h"
 
 #include <cstdint>
 #include <format>
@@ -12,11 +12,11 @@
 #include <vector>
 
 #include "lib/buffer/buffer.h"
-#include "xr/openxr/wrapper/graphics_plugin/graphics_plugin_factory.h"
+#include "xr/openxr/graphics_context/graphics_context_factory.h"
+#include "xr/openxr/platform/platform.h"
+#include "xr/openxr/util/check.h"
 #include "xr/openxr/wrapper/instance/instance.h"
-#include "xr/openxr/wrapper/platform/platform.h"
 #include "xr/openxr/wrapper/system/system.h"
-#include "xr/openxr/wrapper/util/check.h"
 
 namespace xr::openxr {
 namespace {

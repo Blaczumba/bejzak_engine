@@ -1,7 +1,7 @@
 #include "engine/frame_composer_xr.h"
 
 #include "engine/frame_composer.h"
-#include "graphics/graphics_context.h"
+#include "graphics/rendering_context.h"
 #include "presentation/layer_composer_xr.h"
 
 namespace engine {
@@ -10,7 +10,7 @@ FrameComposerXr::FrameComposerXr(presentation::LayerComposerXr& layerComposer) n
   : _layerComposer(layerComposer) {}
 
 void FrameComposerXr::renderLayer(
-    graphics::GraphicsContext& context, const LayerInfo& layerInfo, float deltaTime) {
+    graphics::RenderingContext& context, const LayerInfo& layerInfo, float deltaTime) {
   _layerComposer.renderProjectionLayer([&] {
     context.draw();
   });

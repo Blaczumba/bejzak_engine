@@ -1,7 +1,7 @@
 #pragma once
 
 #include "engine/frame_composer.h"
-#include "graphics/graphics_context.h"
+#include "graphics/rendering_context.h"
 #include "presentation/layer_composer_xr.h"
 
 namespace engine {
@@ -11,7 +11,7 @@ public:
   FrameComposerXr(presentation::LayerComposerXr& layerComposer) noexcept;
 
   void renderLayer(
-      graphics::GraphicsContext& context, const LayerInfo& layerInfo, float deltaTime) override;
+      graphics::RenderingContext& context, const LayerInfo& layerInfo, float deltaTime) override;
 
 private:
   presentation::LayerComposerXr& _layerComposer;

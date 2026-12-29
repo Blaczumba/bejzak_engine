@@ -5,7 +5,7 @@
 #include <openxr/openxr.h>
 #include <utility>
 
-#include "xr/openxr/wrapper/util/check.h"
+#include "xr/openxr/util/check.h"
 
 namespace xr::openxr {
 

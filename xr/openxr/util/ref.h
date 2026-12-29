@@ -2,10 +2,10 @@
 
 #include "common/ref/ref.h"
 #include "common/ref/ref_traits.h"
+#include "xr/openxr/util/ref_traits.h"
 #include "xr/openxr/wrapper/action/action.h"
 #include "xr/openxr/wrapper/action/action_set.h"
 #include "xr/openxr/wrapper/space/space.h"
-#include "xr/openxr/wrapper/util/ref_traits.h"
 
 namespace xr::openxr {
 

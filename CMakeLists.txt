@@ -126,15 +126,15 @@ add_library(BejzakEngineOpenxr INTERFACE)
 target_link_libraries(BejzakEngineOpenxr INTERFACE
     OpenXR::headers
     XrOpenxrWrapperAction
-    XrOpenxrWrapperCore
-    XrOpenxrWrapperGraphicsPlugin
-    XrOpenxrWrapperInputManager
+    XrOpenxrCore
+    XrOpenxrGraphicsContext
+    XrOpenxrInputManager
     XrOpenxrWrapperInstance
-    XrOpenxrWrapperPlatform
+    XrOpenxrPlatform
     XrOpenxrWrapperPresentation
     XrOpenxrWrapperSession
     XrOpenxrWrapperSpace
-    XrOpenxrWrapperSpaceManager
+    XrOpenxrSpaceManager
     XrOpenxrWrapperSwapchain
     XrOpenxrWrapperSystem
 )
