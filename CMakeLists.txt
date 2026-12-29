@@ -28,6 +28,8 @@ include(CheckIPOSupported)
 check_ipo_supported(RESULT IPO_SUPPORTED OUTPUT IPO_ERROR)
 if(IPO_SUPPORTED)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION ON)
+    # LTO makes debugging harder and linking slower.
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_DEBUG OFF)
 else()
     message(STATUS "IPO / LTO is not supported: ${IPO_ERROR}")
 endif()

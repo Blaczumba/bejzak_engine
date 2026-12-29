@@ -72,7 +72,10 @@ XrAction Action::getXrResource() const noexcept {
   return _action;
 }
 
-ActionBuilder&& ActionBuilder::withType(XrActionType type) && noexcept {}
+ActionBuilder&& ActionBuilder::withType(XrActionType type) && noexcept {
+  _createInfo.actionType = type;
+  return std::move(*this);
+}
 
 ActionBuilder&& ActionBuilder::withName(std::string_view name) && noexcept {
   assert(name.size() < XR_MAX_ACTION_NAME_SIZE);
