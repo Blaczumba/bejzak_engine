@@ -31,12 +31,10 @@
 #include "graphics/vulkan/resource_manager/sampler_manager.h"
 #include "graphics/vulkan/wrapper/command_buffer/command_buffer.h"
 #include "graphics/vulkan/wrapper/command_buffer/command_pool.h"
-#include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_pool.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set_writer.h"
 #include "graphics/vulkan/wrapper/framebuffer/framebuffer.h"
-#include "graphics/vulkan/wrapper/instance/instance.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/memory_objects/buffer.h"
 #include "graphics/vulkan/wrapper/memory_objects/image.h"
@@ -67,21 +65,17 @@ inline VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback1(
 template <bool SYNCED_OUTSIDE>
 class GraphicsContext final : public graphics::GraphicsContext {
   GraphicsContext(
-      std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
-      std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
-      PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
+      const LogicalDevice& logicalDevice, PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
       const platform::FileLoader& fileLoader,
       engine::PresentationGraphicsCommunication& cummunicationLayer,
-      std::shared_ptr<PresentationPlugin> presentationPlugin);
+      PresentationPlugin* presentationPlugin);
 
 public:
   static std::unique_ptr<graphics::GraphicsContext> create(
-      std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
-      std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
-      PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
+      const LogicalDevice& logicalDevice, PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
       const platform::FileLoader& fileLoader,
       engine::PresentationGraphicsCommunication& cummunicationLayer,
-      std::shared_ptr<PresentationPlugin> presentationPlugin = nullptr);
+      PresentationPlugin* presentationPlugin = nullptr);
 
   ~GraphicsContext();
 
@@ -100,12 +94,10 @@ public:
   static constexpr uint32_t MAX_THREADS_IN_POOL = 2;
 
 private:
-  std::shared_ptr<Instance> _instance;
-  std::shared_ptr<DebugMessenger> _debugMessenger;
-  std::shared_ptr<PhysicalDevice> _physicalDevice;
-  std::shared_ptr<LogicalDevice> _logicalDevice;
+  const LogicalDevice& _logicalDevice;
+  const PhysicalDevice& _physicalDevice;
   PhysicalDeviceOptionalExtendedFeatures _extendedFeatures;
-  std::shared_ptr<PresentationPlugin> _presentationPlugin;
+  PresentationPlugin* _presentationPlugin;  // Null if SYNCED_OUTSIDE is true.
   engine::PresentationGraphicsCommunication& _communicationLayer;
 
   const platform::FileLoader& _fileLoader;

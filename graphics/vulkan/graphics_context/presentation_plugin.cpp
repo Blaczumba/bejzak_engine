@@ -4,7 +4,6 @@
 #include <array>
 #include <cstdint>
 #include <iterator>
-#include <memory>
 #include <span>
 #include <utility>
 #include <vulkan/vulkan.h>
@@ -65,12 +64,6 @@ PresentationPlugin PresentationPlugin::create(
   }
   return PresentationPlugin(
       std::move(swapchain), imageAvailableSemaphores, std::move(renderFinishedSemaphores));
-}
-
-std::unique_ptr<PresentationPlugin> PresentationPlugin::createPtr(
-    const LogicalDevice& logicalDevice, VkSurfaceKHR surface, uint32_t width, uint32_t height) {
-  return std::make_unique<PresentationPlugin>(
-      PresentationPlugin::create(logicalDevice, surface, width, height));
 }
 
 uint32_t PresentationPlugin::acquireNextImage() {

@@ -1,6 +1,5 @@
 #include "debug_messenger.h"
 
-#include <memory>
 #include <utility>
 #include <vulkan/vulkan.h>
 
@@ -43,11 +42,6 @@ DebugMessenger DebugMessenger::create(
     throw EngineException("vkCreateDebugUtilsMessengerEXT was not found.");
   }
   return DebugMessenger(instance, debugUtilsMessenger);
-}
-
-std::unique_ptr<DebugMessenger> DebugMessenger::createPtr(
-    const Instance& instance, PFN_vkDebugUtilsMessengerCallbackEXT debugCallback) {
-  return std::make_unique<DebugMessenger>(DebugMessenger::create(instance, debugCallback));
 }
 
 DebugMessenger::~DebugMessenger() {

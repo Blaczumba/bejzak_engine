@@ -1,7 +1,6 @@
 #include "instance.h"
 
 #include <cstdint>
-#include <memory>
 #include <span>
 #include <string_view>
 #include <unordered_set>
@@ -111,27 +110,12 @@ Instance Instance::create(
   return Instance(createVkInstance(engineName, requiredExtensions, debugCallback));
 }
 
-std::unique_ptr<Instance> Instance::createPtr(
-    std::string_view engineName, std::span<const char* const> requiredExtensions,
-    PFN_vkDebugUtilsMessengerCallbackEXT debugCallback) {
-  return std::unique_ptr<Instance>(
-      new Instance(createVkInstance(engineName, requiredExtensions, debugCallback)));
-}
-
 Instance Instance::wrap(VkInstance instance) {
   if (instance == VK_NULL_HANDLE) {
     throw EngineException("Cannot wrap VK_NULL_HANDLE around Instance.");
   }
 
   return Instance(instance);
-}
-
-std::unique_ptr<Instance> Instance::wrapPtr(VkInstance instance) {
-  if (instance == VK_NULL_HANDLE) {
-    throw EngineException("Cannot wrap VK_NULL_HANDLE around Instance.");
-  }
-
-  return std::unique_ptr<Instance>(new Instance(instance));
 }
 
 VkInstance Instance::getVkInstance() const noexcept {

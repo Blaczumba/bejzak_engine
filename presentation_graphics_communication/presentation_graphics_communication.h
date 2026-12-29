@@ -9,7 +9,6 @@
 #include <vector>
 #include <span>
 #include <variant>
-#include <memory>
 #include <utility>
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -50,10 +49,8 @@ struct PresentationInfo {
 // This class is responsible for communication between presentation and graphics layers.
 // We assume that presentation layer and graphics layers run synchronously.
 class PresentationGraphicsCommunication : private lib::Noncopyable {
-  PresentationGraphicsCommunication(uint32_t numLayers) noexcept;
-
 public:
-  static std::unique_ptr<PresentationGraphicsCommunication> create(uint32_t numLayers);
+  explicit PresentationGraphicsCommunication(uint32_t numLayers) noexcept;
 
   ~PresentationGraphicsCommunication() = default;
 

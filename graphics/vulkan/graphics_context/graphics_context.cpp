@@ -56,12 +56,10 @@
 #include "graphics/vulkan/wrapper/builders/subpass_end_info_builder.h"
 #include "graphics/vulkan/wrapper/command_buffer/command_buffer.h"
 #include "graphics/vulkan/wrapper/command_buffer/single_time_command_buffer.h"
-#include "graphics/vulkan/wrapper/debug_messenger/debug_messenger.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_pool.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set.h"
 #include "graphics/vulkan/wrapper/descriptor_set/descriptor_set_writer.h"
 #include "graphics/vulkan/wrapper/framebuffer/framebuffer.h"
-#include "graphics/vulkan/wrapper/instance/instance.h"
 #include "graphics/vulkan/wrapper/logical_device/logical_device.h"
 #include "graphics/vulkan/wrapper/memory_allocator/allocation.h"
 #include "graphics/vulkan/wrapper/memory_objects/buffer.h"
@@ -213,7 +211,7 @@ void GCONTEXT_CLASS setup() {
       TEXTURES_PATH "cubemap_yokohama_rgba.ktx"};
     graphics::waitForAssetToLoad(cubeData.diffuseTexture.imageData->loadState);
     auto [skyboxImage, skyboxMetadata] = createSkybox(
-        *_logicalDevice, handle, *cubeData.diffuseTexture.imageData, VK_FORMAT_R8G8B8A8_SRGB);
+        _logicalDevice, handle, *cubeData.diffuseTexture.imageData, VK_FORMAT_R8G8B8A8_SRGB);
     _skyboxEntity = loadObject(
         commandBuffer, cubeData, PipelineHandle(0), std::move(skyboxImage), skyboxMetadata);
 
@@ -229,9 +227,9 @@ void GCONTEXT_CLASS setup() {
     //     _assetManager->getImageData(razielData.diffuseTexture.ID);
 
     // Texture razielTexture =
-    //     createTexture2D(*_logicalDevice, commandBuffer, razielImageData,
+    //     createTexture2D(_logicalDevice, commandBuffer, razielImageData,
     //     VK_FORMAT_R8G8B8A8_SRGB,
-    //                     _physicalDevice->getMaxSamplerAnisotropy());
+    //                     _physicalDevice.getMaxSamplerAnisotropy());
     //_razielEntity = loadObject(commandBuffer, razielData, _blinnPhongTesselationPipelineHandle,
     //                            std::move(razielTexture));
     //_objects.push_back(Object("Raziel", _razielEntity));
@@ -251,9 +249,9 @@ Entity GCONTEXT_CLASS loadObject(
     Image&& image, const ImageMetadata& metadata) {
   Entity entity = _registry.createEntity();
   Ref<Sampler> samplerRef = _samplerManager->getOrCreateSampler(
-      *_logicalDevice, SamplerBuilder()
-                           .withMaxAnisotropy(_physicalDevice->getMaxSamplerAnisotropy())
-                           .buildMetadata());
+      _logicalDevice, SamplerBuilder()
+                          .withMaxAnisotropy(_physicalDevice.getMaxSamplerAnisotropy())
+                          .buildMetadata());
   VkImageView view = image.getVkImageView();
   Ref<Image> imageRef = _imageManager.storeImage(std::move(image), metadata);
   _registry.addComponent<MaterialComponent>(
@@ -275,20 +273,20 @@ Entity GCONTEXT_CLASS loadObject(
   Ref<VirtualAllocation> pVirtualAllocationRef;
   std::tie(pBufferRef, pVirtualAllocationRef, std::ignore) = cubeData.vertexData->buffers.at("P");
   msh.vertexBufferPrimitiveHandle = copyStagingToGpuBuffer(
-      *_logicalDevice, &_bufferManager, commandBuffer, pBufferRef, pVirtualAllocationRef,
+      _logicalDevice, &_bufferManager, commandBuffer, pBufferRef, pVirtualAllocationRef,
       VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
   Ref<Buffer> ptnBufferRef;
   Ref<VirtualAllocation> ptnVirtualAllocationRef;
   std::tie(ptnBufferRef, ptnVirtualAllocationRef, std::ignore) =
       cubeData.vertexData->buffers.at("PTN");
   msh.vertexBufferHandle = copyStagingToGpuBuffer(
-      *_logicalDevice, &_bufferManager, commandBuffer, ptnBufferRef, ptnVirtualAllocationRef,
+      _logicalDevice, &_bufferManager, commandBuffer, ptnBufferRef, ptnVirtualAllocationRef,
       VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
   Ref<Buffer> indexBufferRef;
   Ref<VirtualAllocation> indexVirtualAllocationRef;
   std::tie(indexBufferRef, indexVirtualAllocationRef) = cubeData.vertexData->indexBuffer;
   msh.indexBufferHandle = copyStagingToGpuBuffer(
-      *_logicalDevice, &_bufferManager, commandBuffer, indexBufferRef, indexVirtualAllocationRef,
+      _logicalDevice, &_bufferManager, commandBuffer, indexBufferRef, indexVirtualAllocationRef,
       VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
   msh.indexType = internal::convertIndexTypeToVkIndexType(cubeData.vertexData->indexType);
   _registry.addComponent(entity, std::move(msh));
@@ -300,13 +298,13 @@ GCONTEXT_TEMPLATE
 void GCONTEXT_CLASS createDescriptorSets() {
   // If VR presentation is enabled then multiply times 2 otherwise times 1.
   const uint32_t size =
-      _logicalDevice->getPhysicalDevice().getMemoryAlignment(sizeof(UniformBufferCamera));
+      _logicalDevice.getPhysicalDevice().getMemoryAlignment(sizeof(UniformBufferCamera));
   {
     auto [buffer, metadata] =
         BufferBuilder()
             .withUsage(VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT)
             .withSize(_communicationLayer.getNumLayers() * MAX_FRAMES_IN_FLIGHT * size)
-            .buildUniformBufferWithMetadata(*_logicalDevice);
+            .buildUniformBufferWithMetadata(_logicalDevice);
     _dynamicUniformBuffersCamera = _bufferManager.storeBuffer(std::move(buffer), metadata);
   }
 
@@ -314,14 +312,14 @@ void GCONTEXT_CLASS createDescriptorSets() {
       _dynamicUniformBuffersCamera.getVkResource(),
       _dynamicUniformBuffersCamera.getMetadata().usage, size, _communicationLayer.getNumLayers());
   _dynamicDescriptorSetWriter.writeDescriptorSet(
-      _logicalDevice->getVkDevice(), _dynamicDescriptorSet.getVkDescriptorSet());
+      _logicalDevice.getVkDevice(), _dynamicDescriptorSet.getVkDescriptorSet());
 
   {
     auto [buffer, metadata] =
         BufferBuilder()
             .withUsage(VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT)
             .withSize(sizeof(UniformBufferLight))
-            .buildUniformBufferWithMetadata(*_logicalDevice);
+            .buildUniformBufferWithMetadata(_logicalDevice);
     _lightHandle = _bindlessWriter->writeBuffer(
         _bufferManager.storeBuffer(std::move(buffer), metadata), metadata.usage, metadata.size);
 
@@ -342,15 +340,15 @@ void GCONTEXT_CLASS createDescriptorSets() {
 GCONTEXT_TEMPLATE
 void GCONTEXT_CLASS createEnvMappingResources() {
   // First pass for rendering the environment map.
-  // const float samplerAnisotropy = _physicalDevice->getMaxSamplerAnisotropy();
+  // const float samplerAnisotropy = _physicalDevice.getMaxSamplerAnisotropy();
   //{
   //  SingleTimeCommandBuffer handle(*_singleTimeCommandPool);
 
   //  _envMappingAttachments = createCubemap(
-  //      *_logicalDevice, handle.getVkCommandBuffer(), VK_IMAGE_ASPECT_COLOR_BIT,
+  //      _logicalDevice, handle.getVkCommandBuffer(), VK_IMAGE_ASPECT_COLOR_BIT,
   //      VK_FORMAT_R8G8B8A8_SRGB, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, samplerAnisotropy);
   //  _envMappingAttachments[1] = createCubemap(
-  //      *_logicalDevice, handle.getVkCommandBuffer(), VK_IMAGE_ASPECT_DEPTH_BIT,
+  //      _logicalDevice, handle.getVkCommandBuffer(), VK_IMAGE_ASPECT_DEPTH_BIT,
   //      VK_FORMAT_D16_UNORM, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT, samplerAnisotropy);
   //}
 
@@ -373,7 +371,7 @@ void GCONTEXT_CLASS createEnvMappingResources() {
   //                 | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
   //             VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT |
   //             VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT)
-  //         .build(*_logicalDevice);
+  //         .build(_logicalDevice);
 
   // auto [framebuffer, metadata] =
   //     createFramebufferFromTextures(_envMappingRenderPass, _envMappingAttachments);
@@ -406,10 +404,10 @@ void GCONTEXT_CLASS createEnvMappingResources() {
   // };
 
   // TODO:
-  //_envMappingUniformBuffer = Buffer::createUniformBuffer(*_logicalDevice, sizeof(faceTransform));
+  //_envMappingUniformBuffer = Buffer::createUniformBuffer(_logicalDevice, sizeof(faceTransform));
   // common::copyData(_envMappingUniformBuffer.getMappedMemory(), 0, faceTransform);
   //_envMappingHandle = _bindlessWriter->writeBuffer(_envMappingUniformBuffer);
-  // Sampler sampler = SamplerBuilder().withAnisotropy(samplerAnisotropy).build(*_logicalDevice);
+  // Sampler sampler = SamplerBuilder().withAnisotropy(samplerAnisotropy).build(_logicalDevice);
   //_envMappingTextureHandle = _bindlessWriter->writeTexture(
   //    _envMappingAttachments[0].getVkImageView(), _envMappingAttachments[0].getVkImageLayout(),
   //    sampler.getVkSampler());
@@ -423,12 +421,12 @@ void GCONTEXT_CLASS createShadowResources() {
     // TODO: Should not be in this function.
     SingleTimeCommandBuffer handle(*_singleTimeCommandPool);
     auto [image, metadata] =
-        createShadowmap(*_logicalDevice, handle, 1024 * 2, 1024 * 2, VK_FORMAT_D32_SFLOAT);
+        createShadowmap(_logicalDevice, handle, 1024 * 2, 1024 * 2, VK_FORMAT_D32_SFLOAT);
     view = image.getVkImageView();
     _shadowMapRef = _imageManager.storeImage(std::move(image), metadata);
   }
   Ref<Sampler> samplerRef = _samplerManager->getOrCreateSampler(
-      *_logicalDevice,
+      _logicalDevice,
       SamplerBuilder()
           .withCompareOp(VK_COMPARE_OP_LESS_OR_EQUAL)
           .withAddressMode(
@@ -444,7 +442,7 @@ void GCONTEXT_CLASS createShadowResources() {
 
   RenderpassBuilder builder(_shadowAttachmentLayout);
   builder.createSubpass().addOutputAttachment(0);
-  _shadowRenderPass = builder.build(*_logicalDevice);
+  _shadowRenderPass = builder.build(_logicalDevice);
   const VkExtent3D& shadowMapExtent = _shadowMapRef.getMetadata().imageExtent;
   auto [framebuffer, framebufferMetadata] =
       FramebufferBuilder()
@@ -478,8 +476,8 @@ void GCONTEXT_CLASS createCommandBuffers() {
     _commandPools[i] =
         CommandPoolBuilder()
             .withFlags(VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT)
-            .withQueueFamilyIndex(_physicalDevice->getQueueFamilyIndices().universalFamily)
-            .build(*_logicalDevice);
+            .withQueueFamilyIndex(_physicalDevice.getQueueFamilyIndices().universalFamily)
+            .build(_logicalDevice);
   }
   _primaryCommandBuffer =
       _commandPools[MAX_THREADS_IN_POOL]->createCommandBuffers<MAX_FRAMES_IN_FLIGHT>(
@@ -493,7 +491,7 @@ void GCONTEXT_CLASS createCommandBuffers() {
 GCONTEXT_TEMPLATE
 void GCONTEXT_CLASS createSyncObjects() {
   for (Fence& fence : _frameFences) {
-    fence = FenceBuilder().build(*_logicalDevice, VK_FENCE_CREATE_SIGNALED_BIT);
+    fence = FenceBuilder().build(_logicalDevice, VK_FENCE_CREATE_SIGNALED_BIT);
   }
 }
 
@@ -512,7 +510,7 @@ std::tuple<UniformTextureHandle, ImageHandle> GCONTEXT_CLASS getOrLoadTexture(
   }
 
   auto [image, metadata] =
-      createTexture2D(*_logicalDevice, commandBuffer, imageData, format, maxSamplerAnisotropy);
+      createTexture2D(_logicalDevice, commandBuffer, imageData, format, maxSamplerAnisotropy);
   VkImageView view = image.getVkImageView();
   Ref<Image> imageRef = _imageManager.storeImage(std::move(image), metadata);
   UniformTextureHandle handle = _bindlessWriter->writeTexture(
@@ -527,17 +525,17 @@ std::tuple<UniformTextureHandle, ImageHandle> GCONTEXT_CLASS getOrLoadTexture(
 GCONTEXT_TEMPLATE
 void GCONTEXT_CLASS loadObjects(
     std::span<const common::AssetData> sceneData, PipelineHandle pipelineHandle) {
-  const float maxSamplerAnisotropy = _physicalDevice->getMaxSamplerAnisotropy();
+  const float maxSamplerAnisotropy = _physicalDevice.getMaxSamplerAnisotropy();
 
   std::unordered_map<uint64_t, std::pair<UniformTextureHandle, ImageHandle>> textureCache;
   textureCache.reserve(sceneData.size());
   SingleTimeCommandBuffer handle(*_singleTimeCommandPool);
   VkCommandBuffer commandBuffer = handle.getVkCommandBuffer();
   Ref<Sampler> samplerRef = _samplerManager->getOrCreateSampler(
-      *_logicalDevice, SamplerBuilder()
-                           .withMaxAnisotropy(_physicalDevice->getMaxSamplerAnisotropy())
-                           .withLodRange(0.0f, VK_LOD_CLAMP_NONE)
-                           .buildMetadata());
+      _logicalDevice, SamplerBuilder()
+                          .withMaxAnisotropy(_physicalDevice.getMaxSamplerAnisotropy())
+                          .withLodRange(0.0f, VK_LOD_CLAMP_NONE)
+                          .buildMetadata());
 
   for (const common::AssetData& sceneObject : sceneData) {
     const auto [diffuseHandle, diffuseTextureIndex] =
@@ -563,13 +561,13 @@ void GCONTEXT_CLASS loadObjects(
     Ref<VirtualAllocation> ptntVirtualAllocationRef;
     std::tie(ptntBufferRef, ptntVirtualAllocationRef, std::ignore) = vData.buffers.at("PTNT");
     msh.vertexBufferHandle = copyStagingToGpuBuffer(
-        *_logicalDevice, &_bufferManager, commandBuffer, ptntBufferRef, ptntVirtualAllocationRef,
+        _logicalDevice, &_bufferManager, commandBuffer, ptntBufferRef, ptntVirtualAllocationRef,
         VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
     Ref<Buffer> pBufferRef;
     Ref<VirtualAllocation> pVirtualAllocationRef;
     std::tie(pBufferRef, pVirtualAllocationRef, std::ignore) = vData.buffers.at("P");
     msh.vertexBufferPrimitiveHandle = copyStagingToGpuBuffer(
-        *_logicalDevice, &_bufferManager, commandBuffer, pBufferRef, pVirtualAllocationRef,
+        _logicalDevice, &_bufferManager, commandBuffer, pBufferRef, pVirtualAllocationRef,
         VK_BUFFER_USAGE_VERTEX_BUFFER_BIT);
     msh.aabb = createAABBfromVertices(
         std::span(reinterpret_cast<glm::vec3*>(pBufferRef.getMetadata().mappedMemory
@@ -580,7 +578,7 @@ void GCONTEXT_CLASS loadObjects(
     Ref<VirtualAllocation> indexVirtualAllocationRef;
     std::tie(indexBufferRef, indexVirtualAllocationRef) = vData.indexBuffer;
     msh.indexBufferHandle = copyStagingToGpuBuffer(
-        *_logicalDevice, &_bufferManager, commandBuffer, indexBufferRef, indexVirtualAllocationRef,
+        _logicalDevice, &_bufferManager, commandBuffer, indexBufferRef, indexVirtualAllocationRef,
         VK_BUFFER_USAGE_INDEX_BUFFER_BIT);
     msh.indexType = internal::convertIndexTypeToVkIndexType(vData.indexType);
 
@@ -723,7 +721,7 @@ void GCONTEXT_CLASS updateUniformBuffer(uint32_t currentFrame) {
     common::copyObject(
         _dynamicUniformBuffersCamera.getMetadata().getMappedMemoryAsSpan(), _ubCamera,
         (cameraContexts.size() * currentFrame + i)
-            * _physicalDevice->getMemoryAlignment(sizeof(_ubCamera)));
+            * _physicalDevice.getMemoryAlignment(sizeof(_ubCamera)));
   }
 }
 
@@ -861,7 +859,7 @@ void GCONTEXT_CLASS recordCommandBuffer(
   CommandBufferBeginInfoNonOwningBuilder beginInfoBuilder;
   beginInfoBuilder.withInheritenceInfo(_fsrProgram.renderPass.getVkRenderPass(), framebuffer, 0);
   static const bool viewportScissorInheritance =
-      _physicalDevice->hasAvailableExtension(VK_NV_INHERITED_VIEWPORT_SCISSOR_EXTENSION_NAME);
+      _physicalDevice.hasAvailableExtension(VK_NV_INHERITED_VIEWPORT_SCISSOR_EXTENSION_NAME);
   if (viewportScissorInheritance) [[likely]] {
     beginInfoBuilder.withViewportScissorInheritenceInfo(viewports);
   }
@@ -1001,7 +999,7 @@ void GCONTEXT_CLASS recordCommandBufferFdmOffset(
       .withFlags(VK_COMMAND_BUFFER_USAGE_RENDER_PASS_CONTINUE_BIT
                  | VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT);
   static const bool viewportScissorInheritance =
-      _physicalDevice->hasAvailableExtension(VK_NV_INHERITED_VIEWPORT_SCISSOR_EXTENSION_NAME);
+      _physicalDevice.hasAvailableExtension(VK_NV_INHERITED_VIEWPORT_SCISSOR_EXTENSION_NAME);
   if (viewportScissorInheritance) [[likely]] {
     beginInfoBuilder.withViewportScissorInheritenceInfo(viewports);
   }
@@ -1153,23 +1151,21 @@ void GCONTEXT_CLASS recordCommandBufferFdmOffset(
 
 GCONTEXT_TEMPLATE
 GCONTEXT_CLASS GraphicsContext(
-    std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
-    std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
-    PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const platform::FileLoader& fileLoader,
+    const LogicalDevice& logicalDevice, PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
+    const platform::FileLoader& fileLoader,
     engine::PresentationGraphicsCommunication& cummunicationLayer,
-    std::shared_ptr<PresentationPlugin> presentationPlugin)
-  : _instance(std::move(instance)), _debugMessenger(std::move(debugMessenger)),
-    _physicalDevice(std::move(physicalDevice)), _logicalDevice(std::move(logicalDevice)),
+    PresentationPlugin* presentationPlugin)
+  : _logicalDevice(logicalDevice), _physicalDevice(logicalDevice.getPhysicalDevice()),
     _extendedFeatures(std::move(extendedFeatures)), _fileLoader(fileLoader),
-    _communicationLayer(cummunicationLayer), _presentationPlugin(std::move(presentationPlugin)) {
+    _communicationLayer(cummunicationLayer), _presentationPlugin(presentationPlugin) {
   _communicationLayer.setMultiview(
-      _physicalDevice->hasAvailableExtension(VK_KHR_MULTIVIEW_EXTENSION_NAME));
+      _physicalDevice.hasAvailableExtension(VK_KHR_MULTIVIEW_EXTENSION_NAME));
   _singleTimeCommandPool =
       CommandPoolBuilder()
           .withFlags(VK_COMMAND_POOL_CREATE_TRANSIENT_BIT)
-          .withQueueFamilyIndex(_physicalDevice->getQueueFamilyIndices().universalFamily)
-          .build(*_logicalDevice);
-  _assetManager = AssetManager::create(*_logicalDevice, _bufferManager);
+          .withQueueFamilyIndex(_physicalDevice.getQueueFamilyIndices().universalFamily)
+          .build(_logicalDevice);
+  _assetManager = AssetManager::create(_logicalDevice, _bufferManager);
   _samplerManager = SamplerManager::create();
   _pipelineManager = PipelineManager::create(fileLoader);
 
@@ -1177,8 +1173,8 @@ GCONTEXT_CLASS GraphicsContext(
     _bindlessDescriptorPool =
         DescriptorPoolBuilder()
             .withFlags(VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT)
-            .build(*_logicalDevice, 1);
-    const auto [layout, metadata] = _pipelineManager->getOrCreateBindlessLayout(*_logicalDevice);
+            .build(_logicalDevice, 1);
+    const auto [layout, metadata] = _pipelineManager->getOrCreateBindlessLayout(_logicalDevice);
     _bindlessDescriptorSet =
         _bindlessDescriptorPool
             ->createDesriptorSet(
@@ -1194,9 +1190,9 @@ GCONTEXT_CLASS GraphicsContext(
               {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 2},
               {VK_DESCRIPTOR_TYPE_STORAGE_IMAGE,          1}
     })
-            .build(*_logicalDevice, 3);
+            .build(_logicalDevice, 3);
     const auto [layout, metadata] = _pipelineManager->getOrCreateCameraLayout(
-        *_logicalDevice, _communicationLayer.isMultiviewEnabled());
+        _logicalDevice, _communicationLayer.isMultiviewEnabled());
     _dynamicDescriptorSet =
         _descriptorPool
             ->createDesriptorSet(
@@ -1205,7 +1201,7 @@ GCONTEXT_CLASS GraphicsContext(
   }
 
   {
-    const auto [layout, metadata] = _pipelineManager->getOrCreateComputeLayout(*_logicalDevice);
+    const auto [layout, metadata] = _pipelineManager->getOrCreateComputeLayout(_logicalDevice);
     _computeDescriptorSet =
         _descriptorPool
             ->createDesriptorSet(
@@ -1216,15 +1212,13 @@ GCONTEXT_CLASS GraphicsContext(
 
 GCONTEXT_TEMPLATE
 std::unique_ptr<graphics::GraphicsContext> GCONTEXT_CLASS create(
-    std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
-    std::shared_ptr<PhysicalDevice> physicalDevice, std::shared_ptr<LogicalDevice> logicalDevice,
-    PhysicalDeviceOptionalExtendedFeatures extendedFeatures, const platform::FileLoader& fileLoader,
+    const LogicalDevice& logicalDevice, PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
+    const platform::FileLoader& fileLoader,
     engine::PresentationGraphicsCommunication& communicationLayer,
-    std::shared_ptr<PresentationPlugin> presentationPlugin) {
+    PresentationPlugin* presentationPlugin) {
   return std::unique_ptr<GraphicsContext<SYNCED_OUTSIDE>>(new GraphicsContext<SYNCED_OUTSIDE>(
-      std::move(instance), std::move(debugMessenger), std::move(physicalDevice),
-      std::move(logicalDevice), std::move(extendedFeatures), std::move(fileLoader),
-      communicationLayer, std::move(presentationPlugin)));
+      logicalDevice, std::move(extendedFeatures), fileLoader, communicationLayer,
+      presentationPlugin));
 }
 
 GCONTEXT_TEMPLATE
@@ -1268,7 +1262,7 @@ void GCONTEXT_CLASS draw() {
 
   CHECK_VKCMD(submitInfoBuilder
                   .withCommandBuffers({_primaryCommandBuffer[_currentFrame].getVkCommandBuffer()})
-                  .submitQueue(_logicalDevice->getUniversalVkQueue(),
+                  .submitQueue(_logicalDevice.getUniversalVkQueue(),
                                _frameFences[_currentFrame].getVkFence()),
               "Failed to submit draw command buffer.");
 
@@ -1315,14 +1309,14 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
       VK_IMAGE_CREATE_FRAGMENT_DENSITY_MAP_OFFSET_BIT_QCOM | VK_IMAGE_CREATE_SUBSAMPLED_BIT_EXT;
 
   auto [resolveAttachment, resolveAttachmentMetadata] = createAttachment(
-      *_logicalDevice, swapchainImageFormat, VK_SAMPLE_COUNT_1_BIT, extent,
+      _logicalDevice, swapchainImageFormat, VK_SAMPLE_COUNT_1_BIT, extent,
       presentResources.numLayers, VK_IMAGE_ASPECT_COLOR_BIT,
       VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, additionalFlags);
   VkImageView resolveView = resolveAttachment.getVkImageView();
   _fdmOffsetProgram.passthroughImageHandle = _bindlessWriter->writeTexture(
       _imageManager.storeImage(std::move(resolveAttachment), resolveAttachmentMetadata),
       _samplerManager->getOrCreateSampler(
-          *_logicalDevice,
+          _logicalDevice,
           SamplerBuilder()
               .withLodRange(0.0f, 0.0f)
               .withMipmapMode(VK_SAMPLER_MIPMAP_MODE_NEAREST)
@@ -1335,7 +1329,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
   attachmentViews.push_back(resolveView);
 
   auto [colorAttachment, colorAttachmentMetadata] = createAttachment(
-      *_logicalDevice, swapchainImageFormat, msaaSamples, extent, presentResources.numLayers,
+      _logicalDevice, swapchainImageFormat, msaaSamples, extent, presentResources.numLayers,
       VK_IMAGE_ASPECT_COLOR_BIT,
       VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT,
       additionalFlags);
@@ -1344,7 +1338,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
       _imageManager.storeImage(std::move(colorAttachment), colorAttachmentMetadata);
 
   auto [depthAtachment, depthAtachmentMetadata] = createAttachment(
-      *_logicalDevice, VK_FORMAT_D24_UNORM_S8_UINT, msaaSamples, extent, presentResources.numLayers,
+      _logicalDevice, VK_FORMAT_D24_UNORM_S8_UINT, msaaSamples, extent, presentResources.numLayers,
       VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT,
       VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT,
       additionalFlags);
@@ -1353,7 +1347,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
       _imageManager.storeImage(std::move(depthAtachment), depthAtachmentMetadata);
 
   const VkPhysicalDeviceFragmentDensityMapPropertiesEXT fdmProperties =
-      _physicalDevice->getFragmentDensityMapProperties();
+      _physicalDevice.getFragmentDensityMapProperties();
   auto [fdmImage, fdmImageMetadata] =
       ImageBuilder()
           .withFormat(VK_FORMAT_R8G8_UNORM)
@@ -1364,7 +1358,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
           .withLayerCount(presentResources.numLayers)
           .withUsage(VK_IMAGE_USAGE_FRAGMENT_DENSITY_MAP_BIT_EXT | VK_IMAGE_USAGE_TRANSFER_DST_BIT)
           .withFlags(VK_IMAGE_CREATE_FRAGMENT_DENSITY_MAP_OFFSET_BIT_QCOM)
-          .buildImageWithMetadata(*_logicalDevice);
+          .buildImageWithMetadata(_logicalDevice);
   _fdmOffsetProgram.texelSize = fdmProperties.minFragmentDensityTexelSize;
 
   {
@@ -1372,7 +1366,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
         BufferBuilder()
             .withSize(fdmImageMetadata.imageExtent.width * fdmImageMetadata.imageExtent.height * 2)
             .withUsage(VK_BUFFER_USAGE_TRANSFER_SRC_BIT)
-            .buildStagingBufferWithMetadata(*_logicalDevice);
+            .buildStagingBufferWithMetadata(_logicalDevice);
     const lib::Buffer<VkBufferImageCopy> copyRegions = fillImageWithCsfDistribution(
         fdmImageMetadata.imageExtent.width, fdmImageMetadata.imageExtent.height,
         presentResources.numLayers, stagingBuffer, stagingBufferMetadata);
@@ -1395,7 +1389,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
   attachmentRefs = lib::Buffer<Ref<Image>>{
     std::move(collorAttachmentHandle), std::move(depthAttachmentHandle), _fdmOffsetProgram.fdmRef};
   _fdmOffsetProgram.granularity =
-      _physicalDevice->getFragmentDensityMapOffsetProperties().fragmentDensityOffsetGranularity;
+      _physicalDevice.getFragmentDensityMapOffsetProperties().fragmentDensityOffsetGranularity;
 
   RenderpassBuilder renderpassBuilder(_fdmOffsetProgram.attachmentLayout);
   if (_communicationLayer.isMultiviewEnabled()) {
@@ -1409,7 +1403,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
           .addOutputAttachment(1)
           .addOutputAttachment(2);
 
-  _fdmOffsetProgram.renderPass = renderpassBuilder.build(*_logicalDevice);
+  _fdmOffsetProgram.renderPass = renderpassBuilder.build(_logicalDevice);
   auto [offscreenFramebuffer, ofscreenFramebufferMetadata] =
       FramebufferBuilder()
           .withAttachments(attachmentViews)
@@ -1432,7 +1426,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFdmOffset(
                      VK_ACCESS_SHADER_READ_BIT)
       .createSubpass()
       .addOutputAttachment(0);
-  _fdmOffsetProgram.passthroughRenderpass = passthroughRenderpassBuilder.build(*_logicalDevice);
+  _fdmOffsetProgram.passthroughRenderpass = passthroughRenderpassBuilder.build(_logicalDevice);
 
   for (VkImageView imageView : imageViews) {
     auto [framebuffer, framebufferMetadata] =
@@ -1473,7 +1467,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFsr(
   std::vector<VkImageView> attachmentViews;
 
   auto [colorAttachment, colorAttachmentMetadata] = createAttachment(
-      *_logicalDevice, swapchainImageFormat, msaaSamples, extent, presentResources.numLayers,
+      _logicalDevice, swapchainImageFormat, msaaSamples, extent, presentResources.numLayers,
       VK_IMAGE_ASPECT_COLOR_BIT,
       VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT);
   attachmentViews.push_back(colorAttachment.getVkImageView());
@@ -1481,7 +1475,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFsr(
       _imageManager.storeImage(std::move(colorAttachment), colorAttachmentMetadata);
 
   auto [depthAtachment, depthAtachmentMetadata] = createAttachment(
-      *_logicalDevice, VK_FORMAT_D24_UNORM_S8_UINT, msaaSamples, extent, presentResources.numLayers,
+      _logicalDevice, VK_FORMAT_D24_UNORM_S8_UINT, msaaSamples, extent, presentResources.numLayers,
       VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT,
       VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSIENT_ATTACHMENT_BIT);
   attachmentViews.push_back(depthAtachment.getVkImageView());
@@ -1489,7 +1483,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFsr(
       _imageManager.storeImage(std::move(depthAtachment), depthAtachmentMetadata);
 
   const VkPhysicalDeviceFragmentShadingRatePropertiesKHR fsrProperties =
-      _physicalDevice->getFragmentShadingRateProperties();
+      _physicalDevice.getFragmentShadingRateProperties();
   auto [fsrImage, fsrImageMetadata] =
       ImageBuilder()
           .withFormat(VK_FORMAT_R8_UINT)
@@ -1502,7 +1496,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFsr(
           .withLayerCount(presentResources.numLayers)
           .withUsage(
               VK_IMAGE_USAGE_FRAGMENT_SHADING_RATE_ATTACHMENT_BIT_KHR | VK_IMAGE_USAGE_STORAGE_BIT)
-          .buildImageWithMetadata(*_logicalDevice);
+          .buildImageWithMetadata(_logicalDevice);
   {
     SingleTimeCommandBuffer handle(*_singleTimeCommandPool);
     handle.transitionImageLayout(
@@ -1518,7 +1512,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFsr(
   attachmentViews.push_back(imageView);
   _computeDescriptorSetWriter.storeImageStorage(imageView, VK_IMAGE_LAYOUT_GENERAL);
   _computeDescriptorSetWriter.writeDescriptorSet(
-      _logicalDevice->getVkDevice(), _computeDescriptorSet.getVkDescriptorSet());
+      _logicalDevice.getVkDevice(), _computeDescriptorSet.getVkDescriptorSet());
   _fsrProgram.fsrRef = _imageManager.storeImage(std::move(fsrImage), fsrImageMetadata);
   attachmentRefs = lib::Buffer<Ref<Image>>{
     std::move(collorAttachmentHandle), std::move(depthAttachmentHandle), _fsrProgram.fsrRef};
@@ -1548,7 +1542,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFsr(
               VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT
                   | VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT,
               VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT)
-          .build(*_logicalDevice);
+          .build(_logicalDevice);
 
   auto imageViews = std::span(reinterpret_cast<const VkImageView*>(presentResources.imageViews),
                               presentResources.imageViewsCount);
@@ -1564,7 +1558,7 @@ void GCONTEXT_CLASS createPresentingResourcesForFsr(
   }
 
   _fsrProgram.fsrMapFillPipeline = _pipelineManager->getPipeline(
-      _pipelineManager->createFragmentShadingRateProgram(*_logicalDevice));
+      _pipelineManager->createFragmentShadingRateProgram(_logicalDevice));
 
   _fsrProgram.graphicsPipelineHandle = _pipelineManager->createPBRProgram(
       _fsrProgram.renderPass, _fsrProgram.attachmentLayout,
@@ -1587,7 +1581,7 @@ void GCONTEXT_CLASS createPresentingResources(
 
 GCONTEXT_TEMPLATE
 void GCONTEXT_CLASS waitDeviceIdle() const {
-  vkDeviceWaitIdle(_logicalDevice->getVkDevice());
+  vkDeviceWaitIdle(_logicalDevice.getVkDevice());
 }
 
 namespace {

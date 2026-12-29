@@ -28,7 +28,7 @@ std::span<const char* const> getGraphicsExtensions() {
 
 std::unique_ptr<GraphicsPlugin> createGraphicsPlugin(XrInstance instance, XrSystemId system) {
 #ifdef XR_USE_GRAPHICS_API_VULKAN
-  return GraphicsPluginVulkan::create(instance, system);
+  return std::make_unique<GraphicsPluginVulkan>(instance, system);
 #endif
   throw std::runtime_error("No supported graphics API detected.");
 }

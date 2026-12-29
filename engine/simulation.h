@@ -1,7 +1,5 @@
 #pragma once
 
-#include <memory>
-
 #include "engine/frame_composer.h"
 #include "engine/input_manager.h"
 #include "engine/timer.h"
@@ -15,9 +13,8 @@ namespace engine {
 class Simulation {
 public:
   Simulation(platform::Window& window, platform::EventsManager& eventsManager,
-             std::unique_ptr<graphics::GraphicsContext> graphicsContext,
-             presentation::Presentation& presentation, FrameComposer& frameComposer,
-             InputManager& inputManager) noexcept;
+             graphics::GraphicsContext& graphicsContext, presentation::Presentation& presentation,
+             FrameComposer& frameComposer, InputManager& inputManager) noexcept;
 
   void run();
 
@@ -30,7 +27,7 @@ private:
   platform::EventsManager& _eventsManager;
   presentation::Presentation& _presentation;
   FrameComposer& _frameComposer;
-  std::unique_ptr<graphics::GraphicsContext> _graphicsContext;
+  graphics::GraphicsContext& _graphicsContext;
 
   InputManager& _inputManager;
 

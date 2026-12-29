@@ -37,6 +37,9 @@
 namespace xr::openxr {
 namespace {
 
+// TODO: Based on selected viewConfigType map swapchain model for graphics layer.
+constexpr uint32_t NUM_LAYERS = 2;
+
 struct SwapchainGroup {
   XrViewConfigurationView configurationView;
   std::vector<uint32_t> viewIndices;
@@ -279,11 +282,9 @@ std::span<const EyeProjection::View> EyeProjection::Data::getViews() const noexc
 
 Presentation::Presentation(
     const platform::System& system, const Core& core, const Session& session,
-    const EventsManager& sessionEventManager,
-    std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
-    std::vector<Swapchain>&& swapchains)
+    const EventsManager& sessionEventManager, std::vector<Swapchain>&& swapchains)
   : _system(system), _core(core), _session(session), _sessionEventManager(sessionEventManager),
-    _communicationLayer(communicationLayer), _eyeProjection(_core.getViewConfigType()),
+    _communicationLayer(NUM_LAYERS), _eyeProjection(_core.getViewConfigType()),
     _swapchains(std::move(swapchains)) {
   _space = Space::create(_session.getXrSession(), XR_REFERENCE_SPACE_TYPE_LOCAL);
   _actionSet = ActionSet::create(_core.getXrInstance(), "eye-gaze", "EyeGaze", 1000);
@@ -300,10 +301,6 @@ Presentation::Presentation(
 std::unique_ptr<Presentation> Presentation::create(
     const platform::System& system, const Core& core, const Session& session,
     const EventsManager& sessionEventManager, GraphicsPlugin& graphicsPlugin) {
-  std::shared_ptr<engine::PresentationGraphicsCommunication> communicationLayer =
-      engine::PresentationGraphicsCommunication::create(2);  // TODO: Based on selected
-                                                             // viewConfigType map swapchain model
-                                                             // for graphics layer.
   std::optional<int64_t> format = graphicsPlugin.selectFirstSupportedSwapchainFormat(
       session.getXrSession(), {graphics::Format::B8G8R8A8_SRGB, graphics::Format::R8G8B8A8_SRGB});
   if (!format.has_value()) {
@@ -331,8 +328,8 @@ std::unique_ptr<Presentation> Presentation::create(
         swapchain.getSwapchain(), *format, configurationView.recommendedImageRectWidth,
         configurationView.recommendedImageRectHeight, viewIndices.size());
   }
-  return std::unique_ptr<Presentation>(new Presentation(
-      system, core, session, sessionEventManager, communicationLayer, std::move(swapchains)));
+  return std::unique_ptr<Presentation>(
+      new Presentation(system, core, session, sessionEventManager, std::move(swapchains)));
 }
 
 bool Presentation::pollActionsAndEvents() {
@@ -433,8 +430,8 @@ void Presentation::renderProjectionLayer(std::function<void()>&& renderingLogic)
     }
   }
   // TODO: Remove the logic related to input.
-  _communicationLayer->setCameraContexts(cameraContexts);
-  _communicationLayer->setScreenPoses(screenPoses);
+  _communicationLayer.setCameraContexts(cameraContexts);
+  _communicationLayer.setScreenPoses(screenPoses);
 
   const XrSwapchainImageAcquireInfo acquireInfo = {.type = XR_TYPE_SWAPCHAIN_IMAGE_ACQUIRE_INFO};
 
@@ -442,7 +439,7 @@ void Presentation::renderProjectionLayer(std::function<void()>&& renderingLogic)
   CHECK_XRCMD(
       xrAcquireSwapchainImage(viewSwapchain.getSwapchain(), &acquireInfo, &swapchainImageIndex),
       "Failed to xrAcquireSwapchainImage.");
-  _communicationLayer->setCurrentSwapchainImageIndex(swapchainImageIndex);
+  _communicationLayer.setCurrentSwapchainImageIndex(swapchainImageIndex);
 
   layerInfo.projectionLayer.space = _space->getXrSpace();
   layerInfo.projectionLayer.viewCount = static_cast<uint32_t>(layerInfo.layerViews.size());
@@ -476,7 +473,7 @@ const void* Presentation::registerActionImpl(std::type_index index) {
 
 engine::PresentationGraphicsCommunication&
 Presentation::getPresentationGraphicsCommunicationLayer() {
-  return *_communicationLayer;
+  return _communicationLayer;
 }
 
 void Presentation::pollActions() {

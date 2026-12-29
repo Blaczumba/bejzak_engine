@@ -15,7 +15,6 @@
 #include <string_view>
 #include <tuple>
 #include <unordered_set>
-#include <utility>
 #include <vector>
 #include <vulkan/vulkan.h>
 
@@ -78,7 +77,7 @@ lib::Buffer<VkExtensionProperties> GetAvailableInstanceExtensions(std::string_vi
   return available_extensions;
 }
 
-std::unique_ptr<graphics::vulkan::Instance> createInstance(
+graphics::vulkan::Instance createInstance(
     std::string_view engineName, std::span<const char* const> requiredExtensions,
     PFN_vkDebugUtilsMessengerCallbackEXT debugCallback, XrInstance xrInstance,
     XrSystemId systemId) {
@@ -150,11 +149,11 @@ std::unique_ptr<graphics::vulkan::Instance> createInstance(
                   xrInstance, &vkInstanceCreateInfoKhr, &vkInstance, &instanceCreateResult),
               "Failed to xrCreateVulkanInstanceKHR.");
   CHECK_VKCMD(instanceCreateResult, "Failed to crete VkInstance.");
-  return graphics::vulkan::Instance::wrapPtr(vkInstance);
+  return graphics::vulkan::Instance::wrap(vkInstance);
 }
 
-std::unique_ptr<graphics::vulkan::PhysicalDevice> createPhysicalDevice(
-    XrInstance xrInstance, XrSystemId systemId, graphics::vulkan::Instance& instance) {
+graphics::vulkan::PhysicalDevice createPhysicalDevice(
+    XrInstance xrInstance, XrSystemId systemId, const graphics::vulkan::Instance& instance) {
   PFN_xrGetVulkanGraphicsDevice2KHR pfn_get_vulkan_graphics_device_khr = nullptr;
   CHECK_XRCMD(xrGetInstanceProcAddr(
                   xrInstance, "xrGetVulkanGraphicsDevice2KHR",
@@ -178,7 +177,7 @@ std::unique_ptr<graphics::vulkan::PhysicalDevice> createPhysicalDevice(
   return graphics::vulkan::PhysicalDevice::wrap(physicalDevice, instance);
 }
 
-std::unique_ptr<graphics::vulkan::LogicalDevice> createLogicalDevice(
+graphics::vulkan::LogicalDevice createLogicalDevice(
     XrInstance xrInstance, XrSystemId systemId,
     const graphics::vulkan::PhysicalDevice& physicalDevice,
     const VkPhysicalDeviceFeatures2& physicalDeviceFeatures, std::span<const char*> extensions) {
@@ -218,7 +217,7 @@ std::unique_ptr<graphics::vulkan::LogicalDevice> createLogicalDevice(
                                          &vulkanDeviceCreateResult),
               "Failed to xrCreateVulkanDeviceKHR.");
   CHECK_VKCMD(vulkanDeviceCreateResult, "Failed to create VkDevice.");
-  return graphics::vulkan::LogicalDevice::wrapPtr(logicalDevice, physicalDevice);
+  return graphics::vulkan::LogicalDevice::wrap(logicalDevice, physicalDevice);
 }
 
 VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(
@@ -242,63 +241,61 @@ lib::Buffer<int64_t> enumerateSwapchainFormats(XrSession session) {
   return swapchainFormats;
 }
 
-}  // namespace
-
-GraphicsPluginVulkan::GraphicsPluginVulkan(
-    std::shared_ptr<graphics::vulkan::Instance> instance,
-    std::shared_ptr<graphics::vulkan::DebugMessenger> debugMessenger,
-    std::shared_ptr<graphics::vulkan::PhysicalDevice> physicalDevice,
-    graphics::vulkan::PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
-    std::shared_ptr<graphics::vulkan::LogicalDevice> logicalDevice) noexcept
-  : _instance(std::move(instance)), _debugMessenger(std::move(debugMessenger)),
-    _physicalDevice(std::move(physicalDevice)), _extendedFeatures(extendedFeatures),
-    _logicalDevice(std::move(logicalDevice)) {
-  _graphicsBinding = XrGraphicsBindingVulkanKHR{
-    .type = XR_TYPE_GRAPHICS_BINDING_VULKAN2_KHR,
-    .instance = _instance->getVkInstance(),
-    .physicalDevice = _physicalDevice->getVkPhysicalDevice(),
-    .device = _logicalDevice->getVkDevice(),
-    .queueFamilyIndex = _physicalDevice->getQueueFamilyIndices().universalFamily};
-}
-
-std::unique_ptr<GraphicsPluginVulkan> GraphicsPluginVulkan::create(
-    XrInstance xrInstance, XrSystemId xrSystemId) {
+graphics::vulkan::Instance createInstance(XrInstance xrInstance, XrSystemId xrSystemId) {
   static constexpr const char* extensions[] = {
     VK_EXT_DEBUG_UTILS_EXTENSION_NAME, VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME};
-  std::shared_ptr<graphics::vulkan::Instance> instance =
-      createInstance("VR BejzakEngine", extensions, debugCallback, xrInstance, xrSystemId);
-  std::shared_ptr<graphics::vulkan::DebugMessenger> debugMessenger;
+  return createInstance("VR BejzakEngine", extensions, debugCallback, xrInstance, xrSystemId);
+}
+
+graphics::vulkan::DebugMessenger createDebugMessenger(const graphics::vulkan::Instance& instance) {
 #ifdef VALIDATION_LAYERS_ENABLED
-  debugMessenger = graphics::vulkan::DebugMessenger::createPtr(*instance, debugCallback);
-#endif
-  std::unique_ptr<graphics::vulkan::PhysicalDevice> physicalDevice =
-      createPhysicalDevice(xrInstance, xrSystemId, *instance);
-  graphics::vulkan::ExtensionsConnector extensionsConnector(*physicalDevice);
+  return graphics::vulkan::DebugMessenger::create(instance, debugCallback);
+#else
+  return graphics::vulkan::DebugMessenger();
+#endif  // VALIDATION_LAYERS_ENABLED
+}
+
+graphics::vulkan::LogicalDevice createLogicalDevice(
+    XrInstance xrInstance, XrSystemId xrSystemId,
+    const graphics::vulkan::PhysicalDevice& physicalDevice,
+    graphics::vulkan::PhysicalDeviceOptionalExtendedFeatures* extendedFeatures) {
+  graphics::vulkan::ExtensionsConnector extensionsConnector(physicalDevice);
   extensionsConnector.withDescriptorIndexingExtension()
       .withBufferDeviceAddressExtension()
       .withIndexTypeUint8Extension()
       .withMultiviewExtension()
       .withSynchronization2();
-  graphics::vulkan::PhysicalDeviceOptionalExtendedFeatures extendedFeatures;
-  const char* fragmentShadingRateAttachmentExtension;
-  std::tie(extendedFeatures.fragmentShadingRateModifier, fragmentShadingRateAttachmentExtension) =
+  std::tie(extendedFeatures->fragmentShadingRateModifier, std::ignore) =
       graphics::vulkan::AttachmentBasedFragmentShadingRateModifier::create(
-          *physicalDevice, extensionsConnector,
+          physicalDevice, extensionsConnector,
           graphics::vulkan::AttachmentBasedFragmentShadingRateModifier::SupportedFeature::
               FRAGMENT_DENSITY_MAP_OFFSET);
 
-  std::unique_ptr<graphics::vulkan::LogicalDevice> logicalDevice = createLogicalDevice(
-      xrInstance, xrSystemId, *physicalDevice, extensionsConnector.getVkPhysicalDeviceFeatures2(),
+  return createLogicalDevice(
+      xrInstance, xrSystemId, physicalDevice, extensionsConnector.getVkPhysicalDeviceFeatures2(),
       extensionsConnector.getAvailableRequestedDeviceExtensions());
-  return std::unique_ptr<GraphicsPluginVulkan>(new GraphicsPluginVulkan(
-      std::move(instance), std::move(debugMessenger), std::move(physicalDevice), extendedFeatures,
-      std::move(logicalDevice)));
+}
+
+}  // namespace
+
+GraphicsPluginVulkan::GraphicsPluginVulkan(XrInstance xrInstance, XrSystemId xrSystemId)
+  : _instance(createInstance(xrInstance, xrSystemId)),
+    _debugMessenger(createDebugMessenger(_instance)),
+    _physicalDevice(createPhysicalDevice(xrInstance, xrSystemId, _instance)),
+    _logicalDevice(
+        createLogicalDevice(xrInstance, xrSystemId, _physicalDevice, &_extendedFeatures)) {
+  _graphicsBinding = XrGraphicsBindingVulkanKHR{
+    .type = XR_TYPE_GRAPHICS_BINDING_VULKAN2_KHR,
+    .instance = _instance.getVkInstance(),
+    .physicalDevice = _physicalDevice.getVkPhysicalDevice(),
+    .device = _logicalDevice.getVkDevice(),
+    .queueFamilyIndex = _physicalDevice.getQueueFamilyIndices().universalFamily};
 }
 
 GraphicsPluginVulkan::~GraphicsPluginVulkan() {
   for (const auto& [swapchain, views] : _swapchainViews) {
     for (VkImageView view : views) {
-      vkDestroyImageView(_logicalDevice->getVkDevice(), view, nullptr);
+      vkDestroyImageView(_logicalDevice.getVkDevice(), view, nullptr);
     }
   }
 }
@@ -360,7 +357,7 @@ void GraphicsPluginVulkan::createSwapchainContext(
                                .baseArrayLayer = 0,
                                .layerCount = layerCount}
         };
-        return _logicalDevice->createImageView(imageViewCreateInfo);
+        return _logicalDevice.createImageView(imageViewCreateInfo);
       });
 
   _presentResources[swapchain] = presentation::PresentResources{
@@ -384,8 +381,7 @@ presentation::PresentResources GraphicsPluginVulkan::getSwapchainContext(XrSwapc
 std::unique_ptr<graphics::GraphicsContext> GraphicsPluginVulkan::createGraphicsContext(
     const platform::System& system, engine::PresentationGraphicsCommunication& communicationLayer) {
   auto graphicsContext = graphics::vulkan::GraphicsContext<true>::create(
-      _instance, _debugMessenger, _physicalDevice, _logicalDevice, _extendedFeatures,
-      system.getFileLoader(), communicationLayer, nullptr);
+      _logicalDevice, _extendedFeatures, system.getFileLoader(), communicationLayer, nullptr);
   for (const presentation::PresentResources& resources : std::views::values(_presentResources)) {
     graphicsContext->createPresentingResources(resources);
   }

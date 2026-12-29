@@ -9,12 +9,11 @@ namespace presentation {
 
 NativeSwapchainPresentation::NativeSwapchainPresentation(
     const platform::System& system, PresentationPlugin& presentationPlugin)
-  : _system(system), _presentationPlugin(presentationPlugin),
-    _communicationLayer(engine::PresentationGraphicsCommunication::create(1)) {}
+  : _system(system), _presentationPlugin(presentationPlugin), _communicationLayer(1) {}
 
 engine::PresentationGraphicsCommunication&
 NativeSwapchainPresentation::getPresentationGraphicsCommunicationLayer() {
-  return *_communicationLayer;
+  return _communicationLayer;
 }
 
 bool NativeSwapchainPresentation::pollActionsAndEvents() {
@@ -22,7 +21,7 @@ bool NativeSwapchainPresentation::pollActionsAndEvents() {
 }
 
 void NativeSwapchainPresentation::beginFrame(FrameInfo* frameInfo) {
-  _communicationLayer->setCurrentSwapchainImageIndex(_presentationPlugin.acquireNextImage());
+  _communicationLayer.setCurrentSwapchainImageIndex(_presentationPlugin.acquireNextImage());
   frameInfo->shouldRender = true;
 }
 

@@ -123,20 +123,6 @@ LogicalDevice LogicalDevice::create(
                        dedicatedTransferQueue, dedicatedComputeQueue, std::move(resourceDestroyer));
 }
 
-std::unique_ptr<LogicalDevice> LogicalDevice::createPtr(
-    const PhysicalDevice& physicalDevice, const VkDeviceCreateInfo& deviceCreateInfo,
-    std::unique_ptr<ResourceDestroyer> resourceDestroyer) {
-  VkDevice logicalDevice;
-  CHECK_VKCMD(vkCreateDevice(
-                  physicalDevice.getVkPhysicalDevice(), &deviceCreateInfo, nullptr, &logicalDevice),
-              "Failed to create LogicalDevice!");
-  auto [universalQueue, dedicatedPresentQueue, dedicatedTransferQueue, dedicatedComputeQueue] =
-      getVkQueues(logicalDevice, physicalDevice.getQueueFamilyIndices());
-  return std::unique_ptr<LogicalDevice>(new LogicalDevice(
-      logicalDevice, physicalDevice, universalQueue, dedicatedPresentQueue, dedicatedTransferQueue,
-      dedicatedComputeQueue, std::move(resourceDestroyer)));
-}
-
 LogicalDevice LogicalDevice::wrap(VkDevice logicalDevice, const PhysicalDevice& physicalDevice,
                                   std::unique_ptr<ResourceDestroyer> resourceDestroyer) {
   assert(logicalDevice != VK_NULL_HANDLE);
@@ -144,17 +130,6 @@ LogicalDevice LogicalDevice::wrap(VkDevice logicalDevice, const PhysicalDevice& 
       getVkQueues(logicalDevice, physicalDevice.getQueueFamilyIndices());
   return LogicalDevice(logicalDevice, physicalDevice, universalQueue, dedicatedPresentQueue,
                        dedicatedTransferQueue, dedicatedComputeQueue, std::move(resourceDestroyer));
-}
-
-std::unique_ptr<LogicalDevice> LogicalDevice::wrapPtr(
-    VkDevice logicalDevice, const PhysicalDevice& physicalDevice,
-    std::unique_ptr<ResourceDestroyer> resourceDestroyer) {
-  assert(logicalDevice != VK_NULL_HANDLE);
-  auto [universalQueue, dedicatedPresentQueue, dedicatedTransferQueue, dedicatedComputeQueue] =
-      getVkQueues(logicalDevice, physicalDevice.getQueueFamilyIndices());
-  return std::unique_ptr<LogicalDevice>(new LogicalDevice(
-      logicalDevice, physicalDevice, universalQueue, dedicatedPresentQueue, dedicatedTransferQueue,
-      dedicatedComputeQueue, std::move(resourceDestroyer)));
 }
 
 VkImageView LogicalDevice::createImageView(const VkImageViewCreateInfo& imageViewCreateInfo) const {
@@ -261,16 +236,6 @@ LogicalDevice LogicalDeviceBuilder::build(const PhysicalDevice& physicalDevice) 
   _deviceCreateInfo.queueCreateInfoCount = static_cast<uint32_t>(queueCreateInfos.size());
   _deviceCreateInfo.pQueueCreateInfos = queueCreateInfos.data();
   return LogicalDevice::create(
-      physicalDevice, _deviceCreateInfo, createResourceDestroyer(_resourceDestroyerType));
-}
-
-std::unique_ptr<LogicalDevice> LogicalDeviceBuilder::buildPtr(
-    const PhysicalDevice& physicalDevice) {
-  const std::vector<VkDeviceQueueCreateInfo> queueCreateInfos =
-      getDeviceQueueCreateInfos(physicalDevice.getQueueFamilyIndices());
-  _deviceCreateInfo.queueCreateInfoCount = static_cast<uint32_t>(queueCreateInfos.size());
-  _deviceCreateInfo.pQueueCreateInfos = queueCreateInfos.data();
-  return LogicalDevice::createPtr(
       physicalDevice, _deviceCreateInfo, createResourceDestroyer(_resourceDestroyerType));
 }
 

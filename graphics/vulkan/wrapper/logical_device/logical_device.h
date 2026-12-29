@@ -28,18 +28,9 @@ public:
       const PhysicalDevice& physicalDevice, const VkDeviceCreateInfo& deviceCreateInfo,
       std::unique_ptr<ResourceDestroyer> resourceDestroyer);
 
-  static std::unique_ptr<LogicalDevice> createPtr(
-      const PhysicalDevice& physicalDevice, const VkDeviceCreateInfo& deviceCreateInfo,
-      std::unique_ptr<ResourceDestroyer> resourceDestroyer);
-
   static LogicalDevice wrap(VkDevice device, const PhysicalDevice& physicalDevice,
                             std::unique_ptr<ResourceDestroyer> resourceDestroyer = std::
                                 make_unique<ThreadedResourceDestroyer>());
-
-  static std::unique_ptr<LogicalDevice> wrapPtr(
-      VkDevice device, const PhysicalDevice& physicalDevice,
-      std::unique_ptr<ResourceDestroyer> resourceDestroyer = std::
-          make_unique<ThreadedResourceDestroyer>());
 
   LogicalDevice(LogicalDevice&& logicalDevice) noexcept;
 
@@ -107,8 +98,6 @@ public:
   LogicalDeviceBuilder& withResourceDestroyerType(ResourceDestroyerType type) noexcept;
 
   LogicalDevice build(const PhysicalDevice& physicalDevice);
-
-  std::unique_ptr<LogicalDevice> buildPtr(const PhysicalDevice& physicalDevice);
 
 private:
   std::optional<VkPhysicalDeviceFeatures2> _physicalDeviceFeatures2;

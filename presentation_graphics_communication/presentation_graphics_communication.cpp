@@ -2,7 +2,6 @@
 
 #include <cstdint>
 #include <initializer_list>
-#include <memory>
 #include <span>
 #include <utility>
 
@@ -11,11 +10,6 @@
 namespace engine {
 
 PresentationGraphicsCommunication::PresentationGraphicsCommunication(uint32_t numLayers) noexcept : _numLayers(numLayers) {}
-
-std::unique_ptr<PresentationGraphicsCommunication> PresentationGraphicsCommunication::create(uint32_t numLayers) {
-  return std::unique_ptr<PresentationGraphicsCommunication>(
-      new PresentationGraphicsCommunication(numLayers));
-}
 
 void PresentationGraphicsCommunication::setCurrentSwapchainImageIndex(
     uint32_t swapchainImageIndex) noexcept {

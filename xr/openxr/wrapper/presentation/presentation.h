@@ -86,9 +86,7 @@ private:
 
 class Presentation final : public presentation::Presentation, public presentation::LayerComposerXr {
   Presentation(const platform::System& system, const Core& core, const Session& session,
-               const EventsManager& sessionEventManager,
-               std::shared_ptr<engine::PresentationGraphicsCommunication>& communicationLayer,
-               std::vector<Swapchain>&& swapchains);
+               const EventsManager& sessionEventManager, std::vector<Swapchain>&& swapchains);
 
 public:
   static std::unique_ptr<Presentation> create(
@@ -146,7 +144,7 @@ private:
   const Session& _session;
   const EventsManager& _sessionEventManager;
 
-  std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;
+  engine::PresentationGraphicsCommunication _communicationLayer;
   EyeProjection _eyeProjection;
   std::vector<Swapchain> _swapchains;
   std::unique_ptr<Space> _space;

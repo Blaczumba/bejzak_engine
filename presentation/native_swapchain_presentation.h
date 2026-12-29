@@ -1,6 +1,5 @@
 #pragma once
 
-#include <memory>
 #include <typeindex>
 
 #include "platform/system.h"
@@ -30,7 +29,7 @@ private:
 
   const platform::System& _system;
   PresentationPlugin& _presentationPlugin;
-  std::shared_ptr<engine::PresentationGraphicsCommunication> _communicationLayer;
+  engine::PresentationGraphicsCommunication _communicationLayer;
 };
 
 }  // namespace presentation

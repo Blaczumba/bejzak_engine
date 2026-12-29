@@ -4,7 +4,6 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
-#include <memory>
 #include <optional>
 #include <ranges>
 #include <span>
@@ -214,25 +213,21 @@ PhysicalDevice::PhysicalDevice(VkPhysicalDevice physicalDevice, const Instance& 
   vkGetPhysicalDeviceProperties2(physicalDevice, &_properties);
 }
 
-std::unique_ptr<PhysicalDevice> PhysicalDevice::create(
-    const Instance& instance, VkSurfaceKHR surface) {
+PhysicalDevice PhysicalDevice::create(const Instance& instance, VkSurfaceKHR surface) {
   const lib::Buffer<VkPhysicalDevice> devices = instance.getAvailablePhysicalDevices();
   const VkPhysicalDevice bestDevice = getBestPhysicalDevice(devices, surface);
   if (bestDevice == VK_NULL_HANDLE) {
     throw EngineException("Failed to find physical device.");
   }
-  return std::unique_ptr<PhysicalDevice>(
-      new PhysicalDevice(bestDevice, instance, findQueueFamilyIndices(bestDevice, surface)));
+  return PhysicalDevice(bestDevice, instance, findQueueFamilyIndices(bestDevice, surface));
 }
 
-std::unique_ptr<PhysicalDevice> PhysicalDevice::wrap(
-    VkPhysicalDevice physicalDevice, const Instance& instance) {
+PhysicalDevice PhysicalDevice::wrap(VkPhysicalDevice physicalDevice, const Instance& instance) {
   if (physicalDevice == VK_NULL_HANDLE) [[unlikely]] {
     throw EngineException("Cannot wrap VK_NULL_HANDLE around PhysicalDevice.");
   }
 
-  return std::unique_ptr<PhysicalDevice>(
-      new PhysicalDevice(physicalDevice, instance, findQueueFamilyIndices(physicalDevice)));
+  return PhysicalDevice(physicalDevice, instance, findQueueFamilyIndices(physicalDevice));
 }
 
 VkPhysicalDevice PhysicalDevice::getVkPhysicalDevice() const noexcept {

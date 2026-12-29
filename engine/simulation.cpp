@@ -1,8 +1,5 @@
 #include "engine/simulation.h"
 
-#include <memory>
-#include <utility>
-
 #include "engine/frame_composer.h"
 #include "engine/input_manager.h"
 #include "graphics/graphics_context.h"
@@ -12,13 +9,12 @@
 
 namespace engine {
 
-Simulation::Simulation(platform::Window& window, platform::EventsManager& eventsManager,
-                       std::unique_ptr<graphics::GraphicsContext> graphicsContext,
-                       presentation::Presentation& presentation, FrameComposer& frameComposer,
-                       InputManager& inputManager) noexcept
+Simulation::Simulation(
+    platform::Window& window, platform::EventsManager& eventsManager,
+    graphics::GraphicsContext& graphicsContext, presentation::Presentation& presentation,
+    FrameComposer& frameComposer, InputManager& inputManager) noexcept
   : _window(window), _eventsManager(eventsManager), _presentation(presentation),
-    _frameComposer(frameComposer), _graphicsContext(std::move(graphicsContext)),
-    _inputManager(inputManager) {}
+    _frameComposer(frameComposer), _graphicsContext(graphicsContext), _inputManager(inputManager) {}
 
 void Simulation::run() {
   presentation::FrameInfo frameInfo;
@@ -31,12 +27,12 @@ void Simulation::run() {
     const float deltaTime = _timer.tick();
     update(deltaTime);
 
-    _graphicsContext->waitCompleteExecution();
+    _graphicsContext.waitCompleteExecution();
 
     _presentation.beginFrame(&frameInfo);
     update(frameInfo);
     if (frameInfo.shouldRender) {
-      _frameComposer.renderLayer(*_graphicsContext, {}, deltaTime);
+      _frameComposer.renderLayer(_graphicsContext, {}, deltaTime);
     }
     _presentation.endFrame();
   }

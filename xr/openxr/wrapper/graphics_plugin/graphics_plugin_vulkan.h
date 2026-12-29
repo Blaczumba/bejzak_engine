@@ -21,22 +21,18 @@
 #include "graphics/vulkan/wrapper/physical_device/physical_device.h"
 #include "graphics_plugin.h"
 #include "lib/buffer/buffer.h"
+#include "lib/types/noncopyable.h"
 #include "platform/system.h"
 #include "presentation/present_resources.h"
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace xr::openxr {
 
-class GraphicsPluginVulkan final : public GraphicsPlugin {
-  GraphicsPluginVulkan(
-      std::shared_ptr<graphics::vulkan::Instance> instance,
-      std::shared_ptr<graphics::vulkan::DebugMessenger> debugMessenger,
-      std::shared_ptr<graphics::vulkan::PhysicalDevice> physicalDevice,
-      graphics::vulkan::PhysicalDeviceOptionalExtendedFeatures extendedFeatures,
-      std::shared_ptr<graphics::vulkan::LogicalDevice> logicalDevice) noexcept;
-
+// Owns the basic Vulkan objects. They point to each other, so the plugin is neither copyable nor
+// movable. It must outlive every object created from it.
+class GraphicsPluginVulkan final : public GraphicsPlugin, private lib::Noncopyable {
 public:
-  static std::unique_ptr<GraphicsPluginVulkan> create(XrInstance xrInstance, XrSystemId xrSystemId);
+  GraphicsPluginVulkan(XrInstance xrInstance, XrSystemId xrSystemId);
 
   ~GraphicsPluginVulkan() override;
 
@@ -58,11 +54,12 @@ public:
       engine::PresentationGraphicsCommunication& cummunicationLayer) override;
 
 private:
-  std::shared_ptr<graphics::vulkan::Instance> _instance;
-  std::shared_ptr<graphics::vulkan::DebugMessenger> _debugMessenger;
-  std::shared_ptr<graphics::vulkan::PhysicalDevice> _physicalDevice;
+  // The order of the members matters: each object depends on the ones declared before it.
+  graphics::vulkan::Instance _instance;
+  graphics::vulkan::DebugMessenger _debugMessenger;
+  graphics::vulkan::PhysicalDevice _physicalDevice;
   graphics::vulkan::PhysicalDeviceOptionalExtendedFeatures _extendedFeatures;
-  std::shared_ptr<graphics::vulkan::LogicalDevice> _logicalDevice;
+  graphics::vulkan::LogicalDevice _logicalDevice;
 
   XrGraphicsBindingVulkanKHR _graphicsBinding;
 

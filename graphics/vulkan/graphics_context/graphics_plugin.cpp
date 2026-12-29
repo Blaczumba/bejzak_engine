@@ -2,7 +2,6 @@
 
 #include <memory>
 #include <tuple>
-#include <utility>
 #include <vector>
 #include <vulkan/vulkan.h>
 
@@ -23,38 +22,30 @@
 #include "presentation_graphics_communication/presentation_graphics_communication.h"
 
 namespace graphics::vulkan {
+namespace {
 
-GraphicsPlugin::GraphicsPlugin(
-    std::shared_ptr<Instance> instance, std::shared_ptr<DebugMessenger> debugMessenger,
-    Surface&& surface, std::shared_ptr<PhysicalDevice> physicalDevice,
-    PhysicalDeviceOptionalExtendedFeatures optionalExtendedFeatures,
-    std::shared_ptr<LogicalDevice> logicalDevice,
-    std::shared_ptr<PresentationPlugin> presentationPlugin) noexcept
-  : _instance(instance), _debugMessenger(debugMessenger), _surface(std::move(surface)),
-    _physicalDevice(physicalDevice), _optionalExtendedFeatures(optionalExtendedFeatures),
-    _logicalDevice(logicalDevice), _presentationPlugin(std::move(presentationPlugin)) {}
-
-std::tuple<std::unique_ptr<GraphicsPlugin>, std::shared_ptr<PresentationPlugin>>
-GraphicsPlugin::create(const platform::Window& window) {
+Instance createInstance(const platform::Window& window) {
   std::vector<const char*> requiredExtensions;
   requiredExtensions.append_range(window.getVulkanExtensions());
 #ifdef VALIDATION_LAYERS_ENABLED
   requiredExtensions.push_back(VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 #endif  // VALIDATION_LAYERS_ENABLED
   requiredExtensions.push_back(VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME);
-  std::shared_ptr<Instance> instance =
-      Instance::createPtr("Bejzak Engine", requiredExtensions, debugCallback1);
-  std::shared_ptr<DebugMessenger> debugMessenger;
-#ifdef VALIDATION_LAYERS_ENABLED
-  debugMessenger = DebugMessenger::createPtr(*instance, debugCallback1);
-#endif
-  Surface surface = Surface::create(*instance, window);
-  std::shared_ptr<PhysicalDevice> physicalDevice =
-      PhysicalDevice::create(*instance, surface.getVkSurface());
+  return Instance::create("Bejzak Engine", requiredExtensions, debugCallback1);
+}
 
-  std::unique_ptr<ExtensionsConnector> extensionsConnector =
-      std::make_unique<ExtensionsConnector>(*physicalDevice);
-  extensionsConnector->withDescriptorIndexingExtension()
+DebugMessenger createDebugMessenger(const Instance& instance) {
+#ifdef VALIDATION_LAYERS_ENABLED
+  return DebugMessenger::create(instance, debugCallback1);
+#else
+  return DebugMessenger();
+#endif  // VALIDATION_LAYERS_ENABLED
+}
+
+LogicalDevice createLogicalDevice(const PhysicalDevice& physicalDevice,
+                                  PhysicalDeviceOptionalExtendedFeatures* extendedFeatures) {
+  ExtensionsConnector extensionsConnector(physicalDevice);
+  extensionsConnector.withDescriptorIndexingExtension()
       .withBufferDeviceAddressExtension()
       .withIndexTypeUint8Extension()
       .withInheritedViewportScissorExtension()  // This should be the optional extension.
@@ -62,38 +53,40 @@ GraphicsPlugin::create(const platform::Window& window) {
       .withStorage8BitExtension()
       .withStorage16BitExtension()
       .withSynchronization2();
-  PhysicalDeviceOptionalExtendedFeatures extendedFeatures;
-  const char* fragmentShadingRateAttachmentExtension;
-  std::tie(extendedFeatures.fragmentShadingRateModifier, fragmentShadingRateAttachmentExtension) =
+  std::tie(extendedFeatures->fragmentShadingRateModifier, std::ignore) =
       AttachmentBasedFragmentShadingRateModifier::create(
-          *physicalDevice, *extensionsConnector,
+          physicalDevice, extensionsConnector,
           AttachmentBasedFragmentShadingRateModifier::SupportedFeature::FRAGMENT_SHADING_RATE);
 
-  std::shared_ptr<LogicalDevice> logicalDevice =
-      LogicalDeviceBuilder()
-          .withPhysicalDeviceFeatures2(extensionsConnector->getVkPhysicalDeviceFeatures2())
-          .withExtensions(extensionsConnector->getAvailableRequestedDeviceExtensions())
+  return LogicalDeviceBuilder()
+      .withPhysicalDeviceFeatures2(extensionsConnector.getVkPhysicalDeviceFeatures2())
+      .withExtensions(extensionsConnector.getAvailableRequestedDeviceExtensions())
 #ifdef VALIDATION_LAYERS_ENABLED
-          .withValidationLayers(validationLayers)
+      .withValidationLayers(validationLayers)
 #endif  // VALIDATION_LAYERS_ENABLED
-          .buildPtr(*physicalDevice);
+      .build(physicalDevice);
+}
 
+}  // namespace
+
+GraphicsPlugin::GraphicsPlugin(const platform::Window& window)
+  : _instance(createInstance(window)), _debugMessenger(createDebugMessenger(_instance)),
+    _surface(Surface::create(_instance, window)),
+    _physicalDevice(PhysicalDevice::create(_instance, _surface.getVkSurface())),
+    _logicalDevice(createLogicalDevice(_physicalDevice, &_optionalExtendedFeatures)) {}
+
+PresentationPlugin GraphicsPlugin::createPresentationPlugin(const platform::Window& window) const {
   const auto [width, height] = window.getFramebufferSize();
-  std::shared_ptr<PresentationPlugin> presentationPlugin =
-      PresentationPlugin::createPtr(*logicalDevice, surface.getVkSurface(), width, height);
-  return {
-    std::unique_ptr<GraphicsPlugin>(new GraphicsPlugin(
-        std::move(instance), std::move(debugMessenger), std::move(surface),
-        std::move(physicalDevice), extendedFeatures, std::move(logicalDevice), presentationPlugin)),
-    presentationPlugin};
+  return PresentationPlugin::create(_logicalDevice, _surface.getVkSurface(), width, height);
 }
 
 std::unique_ptr<graphics::GraphicsContext> GraphicsPlugin::createGraphicsContext(
-    const platform::System& system, engine::PresentationGraphicsCommunication& cummunicationLayer) {
+    const platform::System& system, engine::PresentationGraphicsCommunication& communicationLayer,
+    PresentationPlugin& presentationPlugin) const {
   auto graphicsContext = GraphicsContext<false>::create(
-      _instance, _debugMessenger, _physicalDevice, _logicalDevice, _optionalExtendedFeatures,
-      system.getFileLoader(), cummunicationLayer, _presentationPlugin);
-  graphicsContext->createPresentingResources(_presentationPlugin->getPresentResources());
+      _logicalDevice, _optionalExtendedFeatures, system.getFileLoader(), communicationLayer,
+      &presentationPlugin);
+  graphicsContext->createPresentingResources(presentationPlugin.getPresentResources());
   graphicsContext->initializeResources();
   return graphicsContext;
 }

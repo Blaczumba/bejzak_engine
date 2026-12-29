@@ -3,7 +3,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <span>
 #include <vulkan/vulkan.h>
 
@@ -33,9 +32,6 @@ public:
   PresentationPlugin& operator=(PresentationPlugin&& other) noexcept;
 
   static PresentationPlugin create(
-      const LogicalDevice& logicalDevice, VkSurfaceKHR surface, uint32_t width, uint32_t height);
-
-  static std::unique_ptr<PresentationPlugin> createPtr(
       const LogicalDevice& logicalDevice, VkSurfaceKHR surface, uint32_t width, uint32_t height);
 
   uint32_t acquireNextImage() override;

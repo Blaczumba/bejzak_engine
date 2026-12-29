@@ -2,7 +2,6 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -32,12 +31,16 @@ class PhysicalDevice {
                  const QueueFamilyIndices& queueFamilyIndices) noexcept;
 
 public:
+  // LogicalDevice keeps a pointer to the physical device, so its address must not change.
+  PhysicalDevice(const PhysicalDevice&) = delete;
+
+  PhysicalDevice& operator=(const PhysicalDevice&) = delete;
+
   ~PhysicalDevice() = default;
 
-  static std::unique_ptr<PhysicalDevice> create(const Instance& instance, VkSurfaceKHR surface);
+  static PhysicalDevice create(const Instance& instance, VkSurfaceKHR surface);
 
-  static std::unique_ptr<PhysicalDevice> wrap(
-      VkPhysicalDevice physicalDevice, const Instance& instance);
+  static PhysicalDevice wrap(VkPhysicalDevice physicalDevice, const Instance& instance);
 
   VkPhysicalDevice getVkPhysicalDevice() const noexcept;
 
