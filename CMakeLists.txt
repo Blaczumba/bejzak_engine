@@ -81,7 +81,6 @@ target_link_libraries(BejzakEngineCOMMON INTERFACE
     CommonBuffer
     CommonCamera
     CommonEntityComponentSystem
-    CommonFile
     CommonMath
     CommonModelLoader
     CommonNetworking
@@ -89,6 +88,8 @@ target_link_libraries(BejzakEngineCOMMON INTERFACE
     CommonRef
     CommonScene
     CommonUtil
+
+    LibFile
 
     PlatformEventsManager
     PlatformFileLoader

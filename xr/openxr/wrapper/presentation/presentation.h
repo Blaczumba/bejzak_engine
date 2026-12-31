@@ -118,7 +118,7 @@ private:
     assert(!_factories.contains(typeid(T))
            && "The factor has already been added to the xr::openxr::Presentation.");
     assert(!extensionName.empty());
-    if (_core.isExtensionEnabled(std::string(extensionName))) {
+    if (_core.isExtensionEnabled(extensionName)) {
       _factories.emplace(typeid(T), std::move(factory));
     }
   }

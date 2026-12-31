@@ -45,13 +45,13 @@ Action Action::create(XrActionSet actionSet, const XrActionCreateInfo& createInf
 
 Action::Action(Action&& other) noexcept : _action(std::exchange(other._action, XR_NULL_HANDLE)) {}
 
-Action& Action::operator=(Action&& other) noexcept {
+Action& Action::operator=(Action&& other) {
   if (this == &other) [[unlikely]] {
     return *this;
   }
 
   if (_action != XR_NULL_HANDLE) {
-    xrDestroyAction(_action), "Failed to destroy XrAction.";
+    CHECK_XRCMD(xrDestroyAction(_action), "Failed to destroy XrAction.");
   }
 
   _action = std::exchange(other._action, XR_NULL_HANDLE);

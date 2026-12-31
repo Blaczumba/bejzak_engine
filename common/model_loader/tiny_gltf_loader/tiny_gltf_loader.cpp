@@ -32,7 +32,6 @@
 
 #include "common/buffer/index_buffer_lib.h"
 #include "common/buffer/vertex_buffer_lib.h"
-#include "common/file/file.h"
 #include "common/model_loader/image_loader/image_loader.h"
 #include "common/model_loader/image_loader/types.h"
 #include "common/model_loader/model_loader.h"
@@ -40,6 +39,7 @@
 #include "common/util/geometry.h"
 #include "graphics/asset_manager.h"
 #include "lib/buffer/buffer.h"
+#include "lib/file/file.h"
 #include "platform/file_loader/file_loader.h"
 
 namespace common {
@@ -254,7 +254,7 @@ ImageID loadTexture(LoadContext& ctx, int textureIndex) {
   std::string key =
       image->uri.empty() ?
           std::format("{}#image{}", ctx.sourceName, model.textures[textureIndex].source) :
-          joinPaths(ctx.baseDir, image->uri);
+          lib::file::joinPaths(ctx.baseDir, image->uri);
 
   auto [it, inserted] = ctx.textureCache.try_emplace(key);
   if (inserted) {

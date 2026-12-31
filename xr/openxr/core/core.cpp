@@ -2,11 +2,14 @@
 
 #include <cstdint>
 #include <format>
+#include <functional>
 #include <initializer_list>
 #include <openxr/openxr.h>
+#include <set>
 #include <span>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -86,7 +89,7 @@ XrViewConfigurationType getFirstSupportedViewConfigType(
 }  // namespace
 
 Core::Core(Instance&& instance, System&& system, XrViewConfigurationType viewConfigType,
-           std::unordered_set<std::string>&& enabledExtensions) noexcept
+           std::set<std::string, std::less<>>&& enabledExtensions) noexcept
   : _instance(std::move(instance)), _system(std::move(system)), _viewConfigType(viewConfigType),
     _extensions(std::move(enabledExtensions)) {}
 
@@ -117,7 +120,7 @@ XrViewConfigurationType Core::getViewConfigType() const noexcept {
   return _viewConfigType;
 }
 
-bool Core::isExtensionEnabled(const std::string& extension) const noexcept {
+bool Core::isExtensionEnabled(std::string_view extension) const noexcept {
   return _extensions.contains(extension);
 }
 

@@ -23,7 +23,7 @@ public:
 
   Action(Action&& other) noexcept;
 
-  Action& operator=(Action&& other) noexcept;
+  Action& operator=(Action&& other);
 
   ~Action();
 

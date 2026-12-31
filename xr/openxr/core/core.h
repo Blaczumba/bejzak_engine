@@ -1,8 +1,10 @@
 #pragma once
 
+#include <functional>
 #include <openxr/openxr.h>
+#include <set>
 #include <string>
-#include <unordered_set>
+#include <string_view>
 
 #include "xr/openxr/graphics_context/graphics_api.h"
 #include "xr/openxr/platform/platform.h"
@@ -13,7 +15,7 @@ namespace xr::openxr {
 
 class Core {
   Core(Instance&& instance, System&& system, XrViewConfigurationType viewConfigType,
-       std::unordered_set<std::string>&& enabledExtensions) noexcept;
+       std::set<std::string, std::less<>>&& enabledExtensions) noexcept;
 
 public:
   ~Core() = default;
@@ -30,7 +32,7 @@ public:
 
   XrViewConfigurationType getViewConfigType() const noexcept;
 
-  bool isExtensionEnabled(const std::string& extension) const noexcept;
+  bool isExtensionEnabled(std::string_view extension) const noexcept;
 
 private:
   Instance _instance;
@@ -38,7 +40,8 @@ private:
 
   XrViewConfigurationType _viewConfigType;
 
-  std::unordered_set<std::string> _extensions;
+  // Transparent comparator allows to search by std::string_view.
+  std::set<std::string, std::less<>> _extensions;
 };
 
 }  // namespace xr::openxr

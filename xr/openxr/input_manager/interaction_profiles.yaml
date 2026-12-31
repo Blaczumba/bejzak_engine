@@ -1,4 +1,4 @@
-# Engine-level names, generated into `enum class Input`.
+# Engine-level names. Keep in sync with the *Input / HapticOutput enum classes in xr/types.h.
 inputs:
   primary_click: boolean
   trigger:       float
