@@ -1,11 +1,14 @@
 #include "xr/openxr/input_manager/input_manager.h"
 
 #include <cassert>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <initializer_list>
 #include <openxr/openxr.h>
 #include <ranges>
+#include <ryml.hpp>
+#include <span>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
@@ -14,6 +17,7 @@
 #include "common/ref/ref.h"
 #include "common/ref/ref_traits.h"
 #include "lib/buffer/buffer.h"
+#include "platform/file_loader/file_loader.h"
 #include "xr/action.h"
 #include "xr/input_manager.h"
 #include "xr/openxr/core/core.h"
@@ -45,10 +49,17 @@ constexpr XrActionType translatePlatformXrActionType(ActionType type) {
   }
 }
 
+ryml::Tree parseYamlInPlace(std::span<std::byte> yaml) {
+  return ryml::parse_in_place(ryml::substr(reinterpret_cast<char*>(yaml.data()), yaml.size()));
+}
+
 }  // namespace
 
-InputManager::InputManager(const Core& core, const EventsManager& sessionManager)
-  : _core(core), _sessionManager(sessionManager) {}
+InputManager::InputManager(const Core& core, const EventsManager& sessionManager,
+                           const platform::FileLoader& fileLoader)
+  : _core(core), _sessionManager(sessionManager),
+    _interactionProfilesBuffer(fileLoader.loadFileToBuffer(INTERACTION_PROFILES_PATH)),
+    _interactionProfiles(parseYamlInPlace(_interactionProfilesBuffer)) {}
 
 common::Ref<common::RefType::XrAction> InputManager::allocateAction(
     XrActionSet actionSet, XrActionType type, std::string_view name, std::string_view localizedName,

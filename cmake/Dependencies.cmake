@@ -35,7 +35,15 @@ FetchContent_Declare(tinyobjloader
     URL_HASH SHA256=3b938e14ba80782c12e79244fbde27d97265f6c9131c48019b9174ac0bf55a81
 )
 
-FetchContent_MakeAvailable(glm spdlog tinyobjloader)
+# Throw on malformed YAML instead of calling abort().
+set(RYML_DEFAULT_CALLBACK_USES_EXCEPTIONS ON)
+set(RYML_INSTALL OFF)
+FetchContent_Declare(ryml
+    URL https://github.com/biojppm/rapidyaml/releases/download/v0.16.0/rapidyaml.v0.16.0.src.tgz
+    URL_HASH SHA256=a0ce80a8f4211580c8703e57acb813a28ca6ec80908f6eb926be94be8e98d39d
+)
+
+FetchContent_MakeAvailable(glm spdlog tinyobjloader ryml)
 
 if(NOT ANDROID)
     set(GLFW_BUILD_EXAMPLES OFF)

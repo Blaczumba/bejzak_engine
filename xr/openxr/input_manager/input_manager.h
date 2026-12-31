@@ -1,14 +1,18 @@
 #pragma once
 
+#include <cstddef>
 #include <expected>
 #include <initializer_list>
 #include <openxr/openxr.h>
+#include <ryml.hpp>
 #include <string_view>
 #include <vector>
 
 #include "common/ref/ref.h"
 #include "common/ref/ref_traits.h"
 #include "common/ref/reference_counter_with_metadata.h"
+#include "lib/buffer/buffer.h"
+#include "platform/file_loader/file_loader.h"
 #include "platform/input_manager/input_poller.h"
 #include "xr/action.h"
 #include "xr/input_manager.h"
@@ -23,7 +27,8 @@ namespace xr::openxr {
 
 class InputManager final : public xr::InputManager, public platform::InputPoller {
 public:
-  InputManager(const Core& core, const EventsManager& sessionManager);
+  InputManager(const Core& core, const EventsManager& sessionManager,
+               const platform::FileLoader& fileLoader);
 
   xr::Action<Pose> createActionPose(
       common::Ref<common::RefType::XrActionSet>& actionSet, std::string_view name,
@@ -69,6 +74,10 @@ private:
 
   const Core& _core;
   const EventsManager& _sessionManager;
+
+  // The tree is parsed in place, so its nodes point into the buffer, which has to outlive it.
+  lib::Buffer<std::byte> _interactionProfilesBuffer;
+  ryml::Tree _interactionProfiles;
 
   std::vector<XrActiveActionSet> _activeActionSets;
 

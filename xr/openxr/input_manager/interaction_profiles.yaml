@@ -1,0 +1,52 @@
+# Engine-level names, generated into `enum class Input`.
+inputs:
+  primary_click: boolean
+  trigger:       float
+  squeeze:       float
+  thumbstick:    vector2d
+  face_lower:    boolean
+  face_upper:    boolean
+  menu:          boolean
+  grip_pose:     pose
+  aim_pose:      pose
+  palm_pose:     pose
+  gaze_pose:     pose
+  haptic:        haptic
+
+# Binding `path`:
+#   - starts with /user/ -> full path, used as is
+#   - otherwise          -> combined with every entry of the profile's `user_paths`
+# `extension` is optional on both profiles and bindings.
+profiles:
+  - path: /interaction_profiles/khr/simple_controller
+    user_paths: [/user/hand/left, /user/hand/right]
+    bindings:
+      - { input: primary_click, path: /input/select/click }
+      - { input: menu,          path: /input/menu/click }
+      - { input: grip_pose,     path: /input/grip/pose }
+      - { input: aim_pose,      path: /input/aim/pose }
+      - { input: palm_pose,     path: /input/palm_ext/pose, extension: XR_EXT_palm_pose }
+      - { input: haptic,        path: /output/haptic }
+
+  - path: /interaction_profiles/oculus/touch_controller
+    user_paths: [/user/hand/left, /user/hand/right]
+    bindings:
+      - { input: primary_click, path: /input/trigger/value }
+      - { input: trigger,       path: /input/trigger/value }
+      - { input: squeeze,       path: /input/squeeze/value }
+      - { input: thumbstick,    path: /input/thumbstick }
+      - { input: face_lower,    path: /user/hand/left/input/x/click }
+      - { input: face_lower,    path: /user/hand/right/input/a/click }
+      - { input: face_upper,    path: /user/hand/left/input/y/click }
+      - { input: face_upper,    path: /user/hand/right/input/b/click }
+      - { input: menu,          path: /user/hand/left/input/menu/click }
+      - { input: grip_pose,     path: /input/grip/pose }
+      - { input: aim_pose,      path: /input/aim/pose }
+      - { input: palm_pose,     path: /input/palm_ext/pose, extension: XR_EXT_palm_pose }
+      - { input: haptic,        path: /output/haptic }
+
+  - path: /interaction_profiles/ext/eye_gaze_interaction
+    extension: XR_EXT_eye_gaze_interaction
+    user_paths: []
+    bindings:
+      - { input: gaze_pose, path: /user/eyes_ext/input/gaze_ext/pose }
